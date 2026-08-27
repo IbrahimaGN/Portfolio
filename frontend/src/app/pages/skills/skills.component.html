@@ -1,0 +1,84 @@
+<div class="skills-page animate-fade-in">
+  <!-- PAGE HEADER -->
+  <div class="page-header">
+    <span class="badge"><i class="fa-solid fa-microchip"></i> Expertise</span>
+    <h1 class="page-title">Mes <span class="text-gradient">Compétences Techniques</span></h1>
+    <p class="page-description">
+      Panorama des technologies, frameworks et méthodologies que j'utilise pour concevoir des applications web et logicielles fiables.
+    </p>
+  </div>
+
+  <!-- CATEGORY FILTER PILLS -->
+  <div class="filter-wrapper glass-card">
+    <div class="categories-list">
+      <button 
+        *ngFor="let cat of categories" 
+        (click)="selectedCategory = cat"
+        class="category-pill"
+        [class.active]="selectedCategory === cat"
+      >
+        {{ cat }}
+      </button>
+    </div>
+  </div>
+
+  <!-- LOADING SPINNER -->
+  <div *ngIf="loading" class="loading-container">
+    <div class="spinner"></div>
+    <p>Chargement des compétences...</p>
+  </div>
+
+  <!-- SKILLS GRID -->
+  <div *ngIf="!loading" class="skills-grid">
+    <div *ngFor="let skill of filteredSkills" class="skill-card glass-card-interactive">
+      <div class="skill-header">
+        <div class="skill-icon-wrapper">
+          <i class="fa-solid fa-code"></i>
+        </div>
+        <div class="skill-titles">
+          <h3 class="skill-title">{{ skill.name }}</h3>
+          <span class="skill-badge">{{ skill.category }}</span>
+        </div>
+        <div class="skill-level-text">
+          <span class="skill-percent">{{ skill.level }}%</span>
+          <span class="skill-grade">{{ getLevelLabel(skill.level) }}</span>
+        </div>
+      </div>
+
+      <!-- Animated Progress bar -->
+      <div class="skill-bar-track">
+        <div 
+          class="skill-bar-fill"
+          [style.width.%]="skill.level"
+        ></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HIGHLIGHTS / METHODOLOGIES SECTION -->
+  <div class="methodologies-section glass-card">
+    <h2 class="section-title text-gradient">Méthodologies & Bonnes Pratiques</h2>
+    <div class="methodologies-grid">
+      <div class="methodology-item">
+        <div class="methodology-icon"><i class="fa-solid fa-vial-circle-check"></i></div>
+        <h3>Clean Code & Tests</h3>
+        <p>Développement piloté par les tests (TDD), architecture découplée et code maintenable.</p>
+      </div>
+      <div class="methodology-item">
+        <div class="methodology-icon"><i class="fa-solid fa-cubes"></i></div>
+        <h3>Architecture Modulaire</h3>
+        <p>Micro-services, API RESTful, state management réactif et conteneurisation Docker.</p>
+      </div>
+      <div class="methodology-item">
+        <div class="methodology-icon"><i class="fa-solid fa-shield-halved"></i></div>
+        <h3>Sécurité & Performance</h3>
+        <p>Authentification JWT sécurisée, protection CSRF/XSS, optimisation du bundle web et CDN.</p>
+      </div>
+      <div class="methodology-item">
+        <div class="methodology-icon"><i class="fa-solid fa-users-gear"></i></div>
+        <h3>Agilité & DevOps</h3>
+        <p>Intégration et déploiement continus (CI/CD), Git Flow, revues de code et travail collaboratif.</p>
+      </div>
+    </div>
+  </div>
+</div>

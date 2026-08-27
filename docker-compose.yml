@@ -1,0 +1,62 @@
+version: '3.8'
+
+services:
+  # 1. Base de données PostgreSQL
+  postgres:
+    image: postgres:16-alpine
+    container_name: portfolio_postgres
+    restart: always
+    environment:
+      POSTGRES_USER: portfolio_user
+      POSTGRES_PASSWORD: portfolio_password_123
+      POSTGRES_DB: portfolio_db
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - portfolio_net
+
+  # 2. Backend Node.js / Express API
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: portfolio_backend
+    restart: always
+    environment:
+      PORT: 5000
+      DATABASE_URL: "postgresql://portfolio_user:portfolio_password_123@postgres:5432/portfolio_db?schema=public"
+      JWT_SECRET: "super_secret_jwt_key_for_portfolio_2026"
+      JWT_EXPIRES_IN: "7d"
+      CLOUDINARY_CLOUD_NAME: "${CLOUDINARY_CLOUD_NAME:-demo}"
+      CLOUDINARY_API_KEY: "${CLOUDINARY_API_KEY:-demo}"
+      CLOUDINARY_API_SECRET: "${CLOUDINARY_API_SECRET:-demo}"
+    ports:
+      - "5000:5000"
+    depends_on:
+      - postgres
+    networks:
+      - portfolio_net
+
+  # 3. Frontend Angular Nginx
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: portfolio_frontend
+    restart: always
+    ports:
+      - "80:80"
+      - "4200:80"
+    depends_on:
+      - backend
+    networks:
+      - portfolio_net
+
+volumes:
+  postgres_data:
+
+networks:
+  portfolio_net:
+    driver: bridge

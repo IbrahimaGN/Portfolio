@@ -1,0 +1,171 @@
+<div class="projects-page animate-fade-in">
+  <!-- PAGE HEADER -->
+  <div class="page-header">
+    <span class="badge"><i class="fa-solid fa-code-branch"></i> Portfolio</span>
+    <h1 class="page-title">Mes <span class="text-gradient">Projets & Réalisations</span></h1>
+    <p class="page-description">
+      Explorez une sélection complète de projets frontend, backend, architectures cloud et applications mobiles.
+    </p>
+  </div>
+
+  <!-- FILTERS & SEARCH BAR -->
+  <div class="filters-bar glass-card">
+    <!-- Category Pills -->
+    <div class="categories-list">
+      <button 
+        *ngFor="let cat of categories" 
+        (click)="setCategory(cat)"
+        class="category-pill"
+        [class.active]="selectedCategory === cat"
+      >
+        {{ cat }}
+      </button>
+    </div>
+
+    <!-- Search Input -->
+    <div class="search-box">
+      <i class="fa-solid fa-magnifying-glass search-icon"></i>
+      <input 
+        type="text" 
+        [(ngModel)]="searchQuery" 
+        (input)="onSearchChange()" 
+        placeholder="Rechercher par mot-clé, techno..." 
+        class="search-input"
+      />
+      <button *ngIf="searchQuery" (click)="searchQuery = ''; onSearchChange()" class="clear-btn">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- LOADING SPINNER -->
+  <div *ngIf="loading" class="loading-container">
+    <div class="spinner"></div>
+    <p>Chargement des projets...</p>
+  </div>
+
+  <!-- EMPTY STATE -->
+  <div *ngIf="!loading && filteredProjects.length === 0" class="empty-state glass-card">
+    <i class="fa-solid fa-folder-open empty-icon"></i>
+    <h3>Aucun projet trouvé</h3>
+    <p>Essayez de modifier votre recherche ou vos filtres de catégorie.</p>
+    <button (click)="selectedCategory = 'Tous'; searchQuery = ''; filterProjects()" class="btn-primary">
+      Réinitialiser les filtres
+    </button>
+  </div>
+
+  <!-- PROJECTS GRID -->
+  <div *ngIf="!loading && filteredProjects.length > 0" class="projects-grid">
+    <div 
+      *ngFor="let project of visibleProjects" 
+      class="project-card glass-card-interactive"
+      (click)="openProjectModal(project)"
+    >
+      <div class="project-image-box">
+        <img 
+          [src]="project.coverImage || 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=600&auto=format&fit=crop&q=80'" 
+          [alt]="project.title" 
+          class="project-cover"
+        />
+        <div class="project-overlay">
+          <button class="view-btn">
+            <i class="fa-solid fa-eye"></i> Voir détails
+          </button>
+        </div>
+        <span class="category-tag">{{ project.category }}</span>
+        <span *ngIf="project.featured" class="featured-badge">
+          <i class="fa-solid fa-star"></i> Featured
+        </span>
+      </div>
+
+      <div class="project-info">
+        <h3 class="project-name">{{ project.title }}</h3>
+        <p class="project-summary">{{ project.summary }}</p>
+
+        <div class="tags-container">
+          <span *ngFor="let tag of project.tags" class="tag">{{ tag }}</span>
+        </div>
+
+        <div class="project-actions" (click)="$event.stopPropagation()">
+          <a *ngIf="project.demoUrl" [href]="project.demoUrl" target="_blank" class="action-btn demo" title="Démo Live">
+            <i class="fa-solid fa-arrow-up-right-from-square"></i> Live Demo
+          </a>
+          <a *ngIf="project.githubUrl" [href]="project.githubUrl" target="_blank" class="action-btn github" title="Code GitHub">
+            <i class="fa-brands fa-github"></i> Code
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SHOW MORE / SHOW LESS -->
+  <div *ngIf="!loading && filteredProjects.length > 0" class="show-more-container">
+    <div class="projects-counter">
+      Affichage de <strong>{{ visibleProjects.length }}</strong> sur <strong>{{ filteredProjects.length }}</strong> projets
+    </div>
+    <div class="show-more-actions">
+      <button *ngIf="hasMore" (click)="showMore()" class="btn-show-more">
+        <i class="fa-solid fa-chevron-down"></i>
+        Voir plus de projets
+        <span class="remaining-badge">+{{ remainingCount }}</span>
+      </button>
+      <button *ngIf="!hasMore && filteredProjects.length > PAGE_SIZE" (click)="showLess()" class="btn-show-less">
+        <i class="fa-solid fa-chevron-up"></i>
+        Voir moins
+      </button>
+    </div>
+  </div>
+
+  <!-- PROJECT DETAILS MODAL -->
+  <div *ngIf="selectedProject" class="modal-backdrop" (click)="closeProjectModal()">
+    <div class="modal-content glass-card" (click)="$event.stopPropagation()">
+      <button class="modal-close" (click)="closeProjectModal()">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+
+      <div class="modal-header-image">
+        <img 
+          [src]="selectedProject.coverImage || 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=900&auto=format&fit=crop&q=80'" 
+          [alt]="selectedProject.title" 
+        />
+      </div>
+
+      <div class="modal-body">
+        <div class="modal-title-row">
+          <div>
+            <span class="badge badge-cyan">{{ selectedProject.category }}</span>
+            <h2 class="modal-title">{{ selectedProject.title }}</h2>
+          </div>
+          <div class="modal-links">
+            <a *ngIf="selectedProject.demoUrl" [href]="selectedProject.demoUrl" target="_blank" class="btn-primary">
+              <i class="fa-solid fa-globe"></i> Démo Live
+            </a>
+            <a *ngIf="selectedProject.githubUrl" [href]="selectedProject.githubUrl" target="_blank" class="btn-secondary">
+              <i class="fa-brands fa-github"></i> Code GitHub
+            </a>
+          </div>
+        </div>
+
+        <div class="modal-description">
+          <h3>À propos du projet</h3>
+          <p>{{ selectedProject.description || selectedProject.summary }}</p>
+        </div>
+
+        <div class="modal-tags">
+          <h3>Technologies utilisées</h3>
+          <div class="tags-container">
+            <span *ngFor="let tag of selectedProject.tags" class="tag">{{ tag }}</span>
+          </div>
+        </div>
+
+        <!-- Screenshots Gallery if available -->
+        <div *ngIf="selectedProject.images && selectedProject.images.length > 0" class="modal-gallery">
+          <h3>Galerie de captures d’écran</h3>
+          <div class="gallery-grid">
+            <img *ngFor="let img of selectedProject.images" [src]="img" alt="Capture d'écran" class="gallery-item" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

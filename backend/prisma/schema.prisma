@@ -1,0 +1,90 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  name      String
+  role      String   @default("ADMIN")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Profile {
+  id          String   @id @default(uuid())
+  fullName    String
+  title       String
+  bio         String   @db.Text
+  avatarUrl   String?
+  cvUrl       String?
+  email       String
+  phone       String?
+  location    String?
+  githubUrl   String?
+  linkedinUrl String?
+  twitterUrl  String?
+  status      String?  @default("Open to opportunities")
+  updatedAt   DateTime @updatedAt
+}
+
+model Project {
+  id          String   @id @default(uuid())
+  title       String
+  slug        String   @unique
+  summary     String   @db.Text
+  description String?  @db.Text
+  coverImage  String?
+  images      String[] @default([])
+  demoUrl     String?
+  githubUrl   String?
+  featured    Boolean  @default(false)
+  category    String   @default("Web")
+  tags        String[] @default([])
+  order       Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Skill {
+  id        String   @id @default(uuid())
+  name      String
+  category  String   // e.g., Frontend, Backend, DevOps, Design, Database
+  level     Int      @default(80) // Pourcentage 0-100
+  iconUrl   String?
+  featured  Boolean  @default(false)
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+}
+
+model Experience {
+  id          String   @id @default(uuid())
+  role        String
+  company     String
+  companyUrl  String?
+  location    String?
+  type        String   @default("Full-time") // Full-time, Freelance, Internship, Education
+  startDate   String
+  endDate     String?  // null ou "Present"
+  current     Boolean  @default(false)
+  description String   @db.Text
+  skills      String[] @default([])
+  order       Int      @default(0)
+  createdAt   DateTime @default(now())
+}
+
+model ContactMessage {
+  id        String   @id @default(uuid())
+  name      String
+  email     String
+  subject   String?
+  message   String   @db.Text
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+}

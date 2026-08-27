@@ -1,0 +1,142 @@
+<div class="contact-page animate-fade-in">
+  <!-- PAGE HEADER -->
+  <div class="page-header">
+    <span class="badge"><i class="fa-solid fa-paper-plane"></i> Contact</span>
+    <h1 class="page-title">Restons en <span class="text-gradient">Contact</span></h1>
+    <p class="page-description">
+      Une question, un projet ou une opportunité de collaboration ? Envoyez-moi un message et je vous répondrai rapidement.
+    </p>
+  </div>
+
+  <div class="contact-grid">
+    <!-- DIRECT INFO CARDS -->
+    <div class="contact-info-column">
+      <div class="info-card glass-card">
+        <h3 class="info-card-title">Informations Directes</h3>
+        <p class="info-card-subtitle">Disponible pour missions freelance, CDI et opportunités stimulantes.</p>
+
+        <div class="info-items-list">
+          <div class="contact-method">
+            <div class="method-icon"><i class="fa-solid fa-envelope"></i></div>
+            <div class="method-details">
+              <span class="method-label">Email</span>
+              <span class="method-value">{{ profile?.email || 'contact@example.com' }}</span>
+            </div>
+            <button (click)="copyEmail()" class="copy-btn" [title]="copied ? 'Copié !' : 'Copier l\'adresse email'">
+              <i [class]="copied ? 'fa-solid fa-check text-emerald-400' : 'fa-regular fa-copy'"></i>
+            </button>
+          </div>
+
+          <div *ngIf="profile?.phone" class="contact-method">
+            <div class="method-icon"><i class="fa-solid fa-phone"></i></div>
+            <div class="method-details">
+              <span class="method-label">Téléphone</span>
+              <span class="method-value">{{ profile?.phone }}</span>
+            </div>
+          </div>
+
+          <div class="contact-method">
+            <div class="method-icon"><i class="fa-solid fa-location-dot"></i></div>
+            <div class="method-details">
+              <span class="method-label">Localisation</span>
+              <span class="method-value">{{ profile?.location || 'Paris, France & Remote' }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="social-links-box">
+          <span class="social-title">Retrouvez-moi sur les réseaux</span>
+          <div class="social-icons-row">
+            <a *ngIf="profile?.githubUrl" [href]="profile?.githubUrl" target="_blank" class="social-bubble" title="GitHub">
+              <i class="fa-brands fa-github"></i>
+            </a>
+            <a *ngIf="profile?.linkedinUrl" [href]="profile?.linkedinUrl" target="_blank" class="social-bubble" title="LinkedIn">
+              <i class="fa-brands fa-linkedin-in"></i>
+            </a>
+            <a *ngIf="profile?.twitterUrl" [href]="profile?.twitterUrl" target="_blank" class="social-bubble" title="Twitter / X">
+              <i class="fa-brands fa-x-twitter"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONTACT FORM -->
+    <div class="contact-form-column">
+      <div class="glass-card form-container">
+        <h3 class="form-title">Envoyez-moi un Message</h3>
+
+        <!-- SUCCESS ALERT -->
+        <div *ngIf="successMessage" class="alert alert-success">
+          <i class="fa-solid fa-circle-check"></i>
+          <span>{{ successMessage }}</span>
+        </div>
+
+        <!-- ERROR ALERT -->
+        <div *ngIf="errorMessage" class="alert alert-danger">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+          <span>{{ errorMessage }}</span>
+        </div>
+
+        <form (ngSubmit)="onSubmit()" class="contact-form">
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Votre Nom *</label>
+              <input 
+                type="text" 
+                [(ngModel)]="formData.name" 
+                name="name" 
+                required 
+                placeholder="Ex: Jean Dupont" 
+                class="form-input" 
+              />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Votre Email *</label>
+              <input 
+                type="email" 
+                [(ngModel)]="formData.email" 
+                name="email" 
+                required 
+                placeholder="jean.dupont@example.com" 
+                class="form-input" 
+              />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Sujet</label>
+            <input 
+              type="text" 
+              [(ngModel)]="formData.subject" 
+              name="subject" 
+              placeholder="Ex: Proposition de mission Full Stack / Demande de devis" 
+              class="form-input" 
+            />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Message *</label>
+            <textarea 
+              [(ngModel)]="formData.message" 
+              name="message" 
+              required 
+              rows="5" 
+              placeholder="Décrivez votre projet, vos objectifs et vos délais..." 
+              class="form-textarea"
+            ></textarea>
+          </div>
+
+          <button type="submit" [disabled]="submitting" class="btn-primary submit-btn">
+            <span *ngIf="!submitting">
+              <i class="fa-solid fa-paper-plane"></i> Envoyer le message
+            </span>
+            <span *ngIf="submitting">
+              <i class="fa-solid fa-spinner fa-spin"></i> Envoi en cours...
+            </span>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

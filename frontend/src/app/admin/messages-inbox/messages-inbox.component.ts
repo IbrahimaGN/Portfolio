@@ -1,0 +1,205 @@
+import { Component, OnInit } from '@angular/core';
+import { ApiService } from '../../services/api.service';
+import { ContactMessage } from '../../core/models/portfolio.models';
+
+@Component({
+  selector: 'app-messages-inbox',
+  template: `
+    <div class="manager-page animate-fade-in">
+      <div class="page-heading-row">
+        <div>
+          <h1 class="page-title">Boîte de <span class="text-gradient">Messages</span></h1>
+          <p class="page-subtitle">Consultez les messages reçus depuis le formulaire de contact</p>
+        </div>
+        <span class="badge badge-cyan">{{ unreadCount }} message(s) non lu(s)</span>
+      </div>
+
+      <!-- MESSAGES LIST -->
+      <div class="messages-container">
+        <div *ngIf="loading" class="loading-state">
+          <i class="fa-solid fa-spinner fa-spin"></i> Chargement des messages...
+        </div>
+
+        <div *ngIf="!loading && messages.length === 0" class="empty-state glass-card">
+          <i class="fa-solid fa-inbox empty-icon"></i>
+          <h3>Aucun message</h3>
+          <p>Vous n'avez pas encore reçu de message via le formulaire.</p>
+        </div>
+
+        <div *ngIf="!loading && messages.length > 0" class="messages-stack">
+          <div 
+            *ngFor="let msg of messages" 
+            class="message-card glass-card"
+            [class.unread-border]="!msg.isRead"
+          >
+            <div class="message-top">
+              <div class="sender-info">
+                <div class="sender-avatar">{{ msg.name.charAt(0) }}</div>
+                <div>
+                  <h4 class="sender-name">{{ msg.name }}</h4>
+                  <a [href]="'mailto:' + msg.email" class="sender-email">{{ msg.email }}</a>
+                </div>
+              </div>
+
+              <div class="message-meta-actions">
+                <span class="message-timestamp">{{ msg.createdAt | date:'d MMM y, HH:mm' }}</span>
+                <button 
+                  (click)="toggleRead(msg)" 
+                  class="icon-action-btn"
+                  [title]="msg.isRead ? 'Marquer comme non lu' : 'Marquer comme lu'"
+                >
+                  <i [class]="msg.isRead ? 'fa-regular fa-envelope' : 'fa-solid fa-envelope-open text-cyan-400'"></i>
+                </button>
+                <button (click)="deleteMessage(msg.id!)" class="icon-action-btn delete" title="Supprimer définitivement">
+                  <i class="fa-solid fa-trash-can"></i>
+                </button>
+              </div>
+            </div>
+
+            <div *ngIf="msg.subject" class="message-subject-line">
+              <span class="subject-label">Sujet:</span>
+              <span class="subject-text">{{ msg.subject }}</span>
+            </div>
+
+            <div class="message-body">
+              <p>{{ msg.message }}</p>
+            </div>
+
+            <div class="message-reply-row">
+              <a [href]="'mailto:' + msg.email + '?subject=Re: ' + (msg.subject || 'Votre message sur mon Portfolio')" class="btn-secondary reply-btn">
+                <i class="fa-solid fa-reply"></i> Répondre par Email
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `,
+  styles: [`
+    .manager-page { display: flex; flex-direction: column; gap: 1.5rem; }
+    .page-heading-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+    .page-title { font-size: 1.75rem; font-weight: 800; }
+    .page-subtitle { color: var(--text-muted); font-size: 0.9rem; }
+    .messages-container { display: flex; flex-direction: column; gap: 1rem; }
+    .messages-stack { display: flex; flex-direction: column; gap: 1.25rem; }
+    .message-card {
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      transition: all 0.2s ease;
+      &.unread-border {
+        border-color: rgba(99, 102, 241, 0.5);
+        box-shadow: 0 0 15px rgba(99, 102, 241, 0.15);
+      }
+    }
+    .message-top { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem; }
+    .sender-info { display: flex; align-items: center; gap: 0.85rem; }
+    .sender-avatar {
+      width: 2.75rem;
+      height: 2.75rem;
+      border-radius: 50%;
+      background: var(--gradient-main);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.1rem;
+      text-transform: uppercase;
+    }
+    .sender-name { font-size: 1.05rem; font-weight: 700; }
+    .sender-email { font-size: 0.85rem; color: var(--accent-primary); }
+    .message-meta-actions { display: flex; align-items: center; gap: 0.75rem; }
+    .message-timestamp { font-size: 0.8rem; color: var(--text-muted); font-family: var(--font-mono); }
+    .icon-action-btn {
+      width: 2rem;
+      height: 2rem;
+      border-radius: 0.375rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border: 1px solid var(--glass-border);
+      background: var(--bg-tertiary);
+      color: var(--text-secondary);
+      transition: all 0.2s;
+      &:hover { color: var(--accent-primary); border-color: var(--accent-primary); }
+      &.delete:hover { background: var(--accent-danger); color: #fff; border-color: transparent; }
+    }
+    .message-subject-line {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.9rem;
+    }
+    .subject-label { color: var(--text-muted); font-weight: 600; }
+    .subject-text { font-weight: 700; color: var(--text-primary); }
+    .message-body {
+      background: var(--bg-tertiary);
+      border: 1px solid var(--glass-border);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+      line-height: 1.65;
+      white-space: pre-line;
+    }
+    .message-reply-row { display: flex; justify-content: flex-end; }
+    .reply-btn { font-size: 0.85rem; padding: 0.5rem 1rem; }
+    .loading-state, .empty-state {
+      text-align: center;
+      padding: 3rem;
+      color: var(--text-muted);
+      .empty-icon { font-size: 3rem; margin-bottom: 1rem; color: var(--text-muted); }
+    }
+  `]
+})
+export class MessagesInboxComponent implements OnInit {
+  messages: ContactMessage[] = [];
+  loading = true;
+  unreadCount = 0;
+
+  constructor(private api: ApiService) {}
+
+  ngOnInit(): void {
+    this.loadMessages();
+  }
+
+  loadMessages(): void {
+    this.loading = true;
+    this.api.getMessages().subscribe({
+      next: res => {
+        if (res.success && res.data) {
+          this.messages = res.data;
+          this.unreadCount = this.messages.filter(m => !m.isRead).length;
+        }
+        this.loading = false;
+      },
+      error: () => this.loading = false
+    });
+  }
+
+  toggleRead(msg: ContactMessage): void {
+    if (!msg.id) return;
+    this.api.toggleMessageRead(msg.id).subscribe({
+      next: (res) => {
+        if (res.success && res.data) {
+          msg.isRead = res.data.isRead;
+          this.unreadCount = this.messages.filter(m => !m.isRead).length;
+        }
+      }
+    });
+  }
+
+  deleteMessage(id: string): void {
+    if (confirm('Supprimer ce message définitivement ?')) {
+      this.api.deleteMessage(id).subscribe({
+        next: () => {
+          this.messages = this.messages.filter(m => m.id !== id);
+          this.unreadCount = this.messages.filter(m => !m.isRead).length;
+        }
+      });
+    }
+  }
+}

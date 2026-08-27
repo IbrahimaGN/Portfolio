@@ -1,0 +1,212 @@
+import { Component, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
+import { AuthService } from '../../services/auth.service';
+import { ApiService } from '../../services/api.service';
+
+@Component({
+  selector: 'app-admin-layout',
+  template: `
+    <div class="admin-container">
+      <!-- SIDEBAR -->
+      <aside class="admin-sidebar glass-card">
+        <div class="sidebar-header">
+          <div class="admin-logo">
+            <span class="logo-badge"><i class="fa-solid fa-bolt"></i></span>
+            <span class="logo-title">Admin<span class="text-gradient">Panel</span></span>
+          </div>
+        </div>
+
+        <nav class="sidebar-nav">
+          <a routerLink="/admin/dashboard" routerLinkActive="active" class="nav-item">
+            <i class="fa-solid fa-chart-pie"></i>
+            <span>Tableau de bord</span>
+          </a>
+          <a routerLink="/admin/projects" routerLinkActive="active" class="nav-item">
+            <i class="fa-solid fa-laptop-code"></i>
+            <span>Projets</span>
+          </a>
+          <a routerLink="/admin/skills" routerLinkActive="active" class="nav-item">
+            <i class="fa-solid fa-microchip"></i>
+            <span>Compétences</span>
+          </a>
+          <a routerLink="/admin/experiences" routerLinkActive="active" class="nav-item">
+            <i class="fa-solid fa-timeline"></i>
+            <span>Expériences</span>
+          </a>
+          <a routerLink="/admin/profile" routerLinkActive="active" class="nav-item">
+            <i class="fa-solid fa-user-gear"></i>
+            <span>Profil & Bio</span>
+          </a>
+          <a routerLink="/admin/messages" routerLinkActive="active" class="nav-item">
+            <i class="fa-solid fa-inbox"></i>
+            <span>Messages</span>
+            <span *ngIf="unreadCount > 0" class="unread-pill">{{ unreadCount }}</span>
+          </a>
+        </nav>
+
+        <div class="sidebar-footer">
+          <a routerLink="/" class="nav-item public-link" title="Voir le site public">
+            <i class="fa-solid fa-arrow-up-right-from-square"></i>
+            <span>Voir le site</span>
+          </a>
+          <button (click)="logout()" class="nav-item logout-btn" title="Se déconnecter">
+            <i class="fa-solid fa-arrow-right-from-bracket"></i>
+            <span>Déconnexion</span>
+          </button>
+        </div>
+      </aside>
+
+      <!-- MAIN CONTENT -->
+      <main class="admin-content">
+        <router-outlet></router-outlet>
+      </main>
+    </div>
+  `,
+  styles: [`
+    .admin-container {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 1.5rem;
+      min-height: 85vh;
+      margin-bottom: 2rem;
+
+      @media (max-width: 868px) {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .admin-sidebar {
+      padding: 1.5rem 1rem;
+      display: flex;
+      flex-direction: column;
+      height: fit-content;
+      position: sticky;
+      top: 5.5rem;
+    }
+
+    .sidebar-header {
+      padding-bottom: 1.25rem;
+      margin-bottom: 1rem;
+      border-bottom: 1px solid var(--glass-border);
+    }
+
+    .admin-logo {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-weight: 800;
+      font-size: 1.15rem;
+    }
+
+    .logo-badge {
+      width: 2rem;
+      height: 2rem;
+      border-radius: 0.5rem;
+      background: var(--gradient-main);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+    }
+
+    .sidebar-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      flex: 1;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.75rem 1rem;
+      border-radius: 0.625rem;
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: all 0.2s;
+      cursor: pointer;
+      border: none;
+      background: none;
+      width: 100%;
+      text-align: left;
+
+      i {
+        font-size: 1rem;
+        width: 1.25rem;
+      }
+
+      &:hover {
+        background: rgba(99, 102, 241, 0.08);
+        color: var(--text-primary);
+      }
+
+      &.active {
+        background: var(--gradient-main);
+        color: #ffffff;
+        box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+      }
+    }
+
+    .unread-pill {
+      margin-left: auto;
+      background: var(--accent-danger);
+      color: #ffffff;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.15rem 0.5rem;
+      border-radius: 9999px;
+    }
+
+    .sidebar-footer {
+      margin-top: 2rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--glass-border);
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .public-link {
+      color: var(--accent-secondary);
+    }
+
+    .logout-btn {
+      color: #f87171;
+      &:hover {
+        background: rgba(239, 68, 68, 0.15);
+        color: #ef4444;
+      }
+    }
+
+    .admin-content {
+      min-width: 0;
+    }
+  `]
+})
+export class AdminLayoutComponent implements OnInit {
+  unreadCount = 0;
+
+  constructor(
+    private authService: AuthService,
+    private api: ApiService,
+    private router: Router
+  ) {}
+
+  ngOnInit(): void {
+    this.api.getMessages().subscribe({
+      next: res => {
+        if (res.success && res.data) {
+          this.unreadCount = res.data.filter(m => !m.isRead).length;
+        }
+      }
+    });
+  }
+
+  logout(): void {
+    this.authService.logout();
+    this.router.navigate(['/admin/login']);
+  }
+}

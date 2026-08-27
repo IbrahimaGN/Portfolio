@@ -1,0 +1,72 @@
+<header class="navbar-wrapper">
+  <div class="container">
+    <nav class="navbar glass-card">
+      <!-- Logo -->
+      <a routerLink="/" class="nav-brand" (click)="closeMenu()">
+        <span class="brand-badge">&lt;/&gt;</span>
+        <span class="brand-text">Portfolio<span class="text-gradient">.devData</span></span>
+      </a>
+
+      <!-- Desktop Nav Links -->
+      <div class="nav-links">
+        <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}" class="nav-link">
+          <i class="fa-solid fa-house"></i> Accueil
+        </a>
+        <a routerLink="/projects" routerLinkActive="active" class="nav-link">
+          <i class="fa-solid fa-laptop-code"></i> Projets
+        </a>
+        <a routerLink="/skills" routerLinkActive="active" class="nav-link">
+          <i class="fa-solid fa-microchip"></i> Compétences
+        </a>
+        <a routerLink="/profile" routerLinkActive="active" class="nav-link">
+          <i class="fa-solid fa-user-astronaut"></i> Profil
+        </a>
+        <a routerLink="/contact" routerLinkActive="active" class="nav-link">
+          <i class="fa-solid fa-paper-plane"></i> Contact
+        </a>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="nav-actions">
+        <!-- Theme Toggle -->
+        <button (click)="toggleTheme()" class="icon-btn" [title]="isDark ? 'Passer en mode clair' : 'Passer en mode sombre'">
+          <i [class]="isDark ? 'fa-solid fa-sun' : 'fa-solid fa-moon'"></i>
+        </button>
+
+        <!-- Admin Shortcut -->
+        <a [routerLink]="isLoggedIn ? '/admin/dashboard' : '/admin/login'" class="admin-btn" [title]="isLoggedIn ? 'Tableau de bord Admin' : 'Connexion Admin'">
+          <i class="fa-solid fa-shield-halved"></i>
+          <span class="admin-text">{{ isLoggedIn ? 'Admin' : 'Connexion' }}</span>
+        </a>
+
+        <!-- Mobile Toggle Button -->
+        <button class="mobile-toggle" (click)="toggleMenu()" aria-label="Menu Mobile">
+          <i [class]="isMenuOpen ? 'fa-solid fa-xmark' : 'fa-solid fa-bars-staggered'"></i>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Mobile Drawer Menu -->
+    <div class="mobile-menu glass-card" [class.open]="isMenuOpen">
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}" class="mobile-link" (click)="closeMenu()">
+        <i class="fa-solid fa-house"></i> Accueil
+      </a>
+      <a routerLink="/projects" routerLinkActive="active" class="mobile-link" (click)="closeMenu()">
+        <i class="fa-solid fa-laptop-code"></i> Projets
+      </a>
+      <a routerLink="/skills" routerLinkActive="active" class="mobile-link" (click)="closeMenu()">
+        <i class="fa-solid fa-microchip"></i> Compétences
+      </a>
+      <a routerLink="/profile" routerLinkActive="active" class="mobile-link" (click)="closeMenu()">
+        <i class="fa-solid fa-user-astronaut"></i> Profil
+      </a>
+      <a routerLink="/contact" routerLinkActive="active" class="mobile-link" (click)="closeMenu()">
+        <i class="fa-solid fa-paper-plane"></i> Contact
+      </a>
+      <div class="mobile-divider"></div>
+      <a [routerLink]="isLoggedIn ? '/admin/dashboard' : '/admin/login'" class="mobile-link admin" (click)="closeMenu()">
+        <i class="fa-solid fa-shield-halved"></i> {{ isLoggedIn ? 'Espace Administration' : 'Connexion Admin' }}
+      </a>
+    </div>
+  </div>
+</header>
