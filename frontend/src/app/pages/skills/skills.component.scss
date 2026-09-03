@@ -29,6 +29,13 @@
   padding: 1rem 1.5rem;
   display: flex;
   justify-content: center;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+
+  @media (max-width: 768px) {
+    padding: 0.75rem 0.5rem;
+    justify-content: flex-start;
+  }
 }
 
 .categories-list {
@@ -36,6 +43,14 @@
   flex-wrap: wrap;
   justify-content: center;
   gap: 0.5rem;
+
+  @media (max-width: 768px) {
+    justify-content: flex-start;
+    flex-wrap: nowrap;
+    padding-bottom: 0.25rem;
+    scrollbar-width: none;
+    &::-webkit-scrollbar { display: none; }
+  }
 }
 
 .category-pill {
@@ -48,6 +63,7 @@
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s ease;
+  white-space: nowrap;
 
   &:hover {
     color: var(--text-primary);
@@ -60,12 +76,22 @@
     border-color: transparent;
     box-shadow: 0 4px 12px rgba(99, 102, 241, 0.35);
   }
+
+  @media (max-width: 480px) {
+    padding: 0.4rem 0.85rem;
+    font-size: 0.8rem;
+  }
 }
 
 .skills-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
   gap: 1.5rem;
+
+  @media (max-width: 480px) {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
 }
 
 .skill-card {
@@ -73,6 +99,11 @@
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
+
+  @media (max-width: 480px) {
+    padding: 1.15rem 1rem;
+    gap: 1rem;
+  }
 }
 
 .skill-header {
@@ -92,17 +123,32 @@
   align-items: center;
   justify-content: center;
   font-size: 1.1rem;
+  flex-shrink: 0;
+
+  @media (max-width: 480px) {
+    width: 2.4rem;
+    height: 2.4rem;
+    font-size: 1rem;
+  }
 }
 
 .skill-titles {
   display: flex;
   flex-direction: column;
   flex: 1;
+  min-width: 0;
 }
 
 .skill-title {
-  font-size: 1.1rem;
+  font-size: 1.05rem;
   font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+
+  @media (max-width: 480px) {
+    font-size: 0.95rem;
+  }
 }
 
 .skill-badge {
@@ -114,6 +160,7 @@
   text-align: right;
   display: flex;
   flex-direction: column;
+  flex-shrink: 0;
 }
 
 .skill-percent {
@@ -121,6 +168,10 @@
   font-size: 1rem;
   font-weight: 700;
   color: var(--accent-secondary);
+
+  @media (max-width: 480px) {
+    font-size: 0.9rem;
+  }
 }
 
 .skill-grade {
@@ -150,19 +201,36 @@
   padding: 2.5rem 2rem;
   margin-top: 1.5rem;
   text-align: center;
+
+  @media (max-width: 768px) {
+    padding: 2rem 1.25rem;
+  }
+
+  @media (max-width: 480px) {
+    padding: 1.5rem 1rem;
+  }
 }
 
 .section-title {
-  font-size: 1.75rem;
+  font-size: clamp(1.4rem, 3.5vw, 1.75rem);
   font-weight: 800;
   margin-bottom: 2rem;
+
+  @media (max-width: 480px) {
+    margin-bottom: 1.5rem;
+  }
 }
 
 .methodologies-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
   gap: 2rem;
   text-align: left;
+
+  @media (max-width: 600px) {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
 }
 
 .methodology-item {
@@ -183,14 +251,13 @@
 }
 
 .methodology-icon {
-  width: 3rem;
-  height: 3rem;
+  width: 2.75rem;
+  height: 2.75rem;
   border-radius: 0.75rem;
-  background: rgba(6, 182, 212, 0.12);
-  border: 1px solid rgba(6, 182, 212, 0.3);
-  color: var(--accent-secondary);
+  background: rgba(99, 102, 241, 0.1);
+  color: var(--accent-primary);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.25rem;
+  font-size: 1.2rem;
 }

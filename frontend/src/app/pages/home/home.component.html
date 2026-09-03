@@ -18,7 +18,7 @@
           <h3 class="hero-title text-gradient">{{ profile?.title || 'Développeur Full Stack & Architecte Cloud' }}</h3>
           
           <p class="hero-bio">
-            {{ profile?.bio || 'Passionné par la conception d’applications web et mobiles modernes, scalables et ultra-rapides. Spécialisé en écosystèmes Angular, React, Node.js et infrastructures Docker.' }}
+            {{ profile?.bio || 'Passionné par la conception d’applications web et mobiles modernes, scalables et ultra-rapides. Spécialisé en Développement Data/BI & Développement web et Mobile.' }}
           </p>
 
           <div class="hero-cta">
@@ -40,6 +40,9 @@
             </a>
             <a *ngIf="profile?.linkedinUrl" [href]="profile?.linkedinUrl" target="_blank" class="social-btn" title="LinkedIn">
               <i class="fa-brands fa-linkedin-in"></i>
+            </a>
+            <a href="https://wa.me/221785187505" target="_blank" rel="noopener" class="social-btn" title="WhatsApp">
+              <i class="fa-brands fa-whatsapp"></i>
             </a>
             <a *ngIf="profile?.twitterUrl" [href]="profile?.twitterUrl" target="_blank" class="social-btn" title="Twitter">
               <i class="fa-brands fa-x-twitter"></i>

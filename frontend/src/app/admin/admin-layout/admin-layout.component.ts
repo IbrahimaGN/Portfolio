@@ -69,9 +69,11 @@ import { ApiService } from '../../services/api.service';
       gap: 1.5rem;
       min-height: 85vh;
       margin-bottom: 2rem;
+      width: 100%;
 
       @media (max-width: 868px) {
         grid-template-columns: 1fr;
+        gap: 1rem;
       }
     }
 
@@ -82,12 +84,23 @@ import { ApiService } from '../../services/api.service';
       height: fit-content;
       position: sticky;
       top: 5.5rem;
+
+      @media (max-width: 868px) {
+        position: relative;
+        top: 0;
+        padding: 1rem;
+      }
     }
 
     .sidebar-header {
       padding-bottom: 1.25rem;
       margin-bottom: 1rem;
       border-bottom: 1px solid var(--glass-border);
+
+      @media (max-width: 868px) {
+        padding-bottom: 0.75rem;
+        margin-bottom: 0.75rem;
+      }
     }
 
     .admin-logo {
@@ -115,6 +128,12 @@ import { ApiService } from '../../services/api.service';
       flex-direction: column;
       gap: 0.35rem;
       flex: 1;
+
+      @media (max-width: 868px) {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+      }
     }
 
     .nav-item {
@@ -148,6 +167,13 @@ import { ApiService } from '../../services/api.service';
         color: #ffffff;
         box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
       }
+
+      @media (max-width: 868px) {
+        width: auto;
+        padding: 0.5rem 0.85rem;
+        font-size: 0.825rem;
+        gap: 0.5rem;
+      }
     }
 
     .unread-pill {
@@ -158,6 +184,10 @@ import { ApiService } from '../../services/api.service';
       font-weight: 700;
       padding: 0.15rem 0.5rem;
       border-radius: 9999px;
+
+      @media (max-width: 868px) {
+        margin-left: 0.35rem;
+      }
     }
 
     .sidebar-footer {
@@ -167,6 +197,13 @@ import { ApiService } from '../../services/api.service';
       display: flex;
       flex-direction: column;
       gap: 0.35rem;
+
+      @media (max-width: 868px) {
+        margin-top: 1rem;
+        padding-top: 0.75rem;
+        flex-direction: row;
+        justify-content: space-between;
+      }
     }
 
     .public-link {
@@ -183,6 +220,8 @@ import { ApiService } from '../../services/api.service';
 
     .admin-content {
       min-width: 0;
+      width: 100%;
+      overflow-x: hidden;
     }
   `]
 })

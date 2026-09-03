@@ -10,8 +10,8 @@ import { Profile } from '../../core/models/portfolio.models';
         <div class="glass-card footer-content">
           <div class="footer-top">
             <div class="footer-brand">
-              <h3>Portfolio<span class="text-gradient">.devData</span></h3>
-              <p class="footer-bio">{{ profile?.bio || 'Développeur Full Stack passionné par la création d’expériences web modernes, performantes et intuitives.' }}</p>
+              <h3>Ibgn<span class="text-gradient">.devData</span></h3>
+              <!-- <p class="footer-bio">{{ profile?.bio || 'Développeur Full Stack passionné par la création d’expériences web modernes, performantes et intuitives.' }}</p> -->
             </div>
 
             <div class="footer-socials">
@@ -20,6 +20,9 @@ import { Profile } from '../../core/models/portfolio.models';
               </a>
               <a *ngIf="profile?.linkedinUrl" [href]="profile?.linkedinUrl" target="_blank" rel="noopener" class="social-icon" title="LinkedIn">
                 <i class="fa-brands fa-linkedin-in"></i>
+              </a>
+              <a href="https://wa.me/221785187505" target="_blank" rel="noopener" class="social-icon" title="WhatsApp">
+                <i class="fa-brands fa-whatsapp"></i>
               </a>
               <a *ngIf="profile?.twitterUrl" [href]="profile?.twitterUrl" target="_blank" rel="noopener" class="social-icon" title="Twitter / X">
                 <i class="fa-brands fa-x-twitter"></i>
@@ -33,7 +36,7 @@ import { Profile } from '../../core/models/portfolio.models';
           <div class="footer-divider"></div>
 
           <div class="footer-bottom">
-            <p>&copy; {{ currentYear }} {{ profile?.fullName || 'Portfolio' }}. Tous droits réservés.</p>
+            <p>&copy; {{ currentYear }} {{ profile?.fullName || 'Ibgn' }}. Tous droits réservés.</p>
             <!-- <p class="footer-built">Propulsé par <span class="text-gradient font-bold">Angular & Node.js</span> • Docker Ready</p> -->
           </div>
         </div>
@@ -44,9 +47,18 @@ import { Profile } from '../../core/models/portfolio.models';
     .footer-wrapper {
       margin-top: 5rem;
       padding-bottom: 2rem;
+
+      @media (max-width: 768px) {
+        margin-top: 3.5rem;
+        padding-bottom: 1.5rem;
+      }
     }
     .footer-content {
       padding: 2.5rem 2rem 1.5rem;
+
+      @media (max-width: 768px) {
+        padding: 1.75rem 1.25rem 1.25rem;
+      }
     }
     .footer-top {
       display: flex;
@@ -54,6 +66,13 @@ import { Profile } from '../../core/models/portfolio.models';
       align-items: flex-start;
       gap: 2rem;
       flex-wrap: wrap;
+
+      @media (max-width: 640px) {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 1.25rem;
+      }
     }
     .footer-brand {
       max-width: 450px;
@@ -69,6 +88,8 @@ import { Profile } from '../../core/models/portfolio.models';
     .footer-socials {
       display: flex;
       gap: 0.75rem;
+      flex-wrap: wrap;
+      justify-content: center;
     }
     .social-icon {
       width: 2.5rem;
@@ -94,6 +115,10 @@ import { Profile } from '../../core/models/portfolio.models';
       height: 1px;
       background: var(--glass-border);
       margin: 2rem 0 1.25rem;
+
+      @media (max-width: 640px) {
+        margin: 1.25rem 0 1rem;
+      }
     }
     .footer-bottom {
       display: flex;
@@ -103,6 +128,11 @@ import { Profile } from '../../core/models/portfolio.models';
       gap: 1rem;
       font-size: 0.85rem;
       color: var(--text-muted);
+
+      @media (max-width: 640px) {
+        justify-content: center;
+        text-align: center;
+      }
     }
     .font-bold {
       font-weight: 700;

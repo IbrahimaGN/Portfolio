@@ -299,6 +299,12 @@ import { Experience } from '../../core/models/portfolio.models';
       &:hover {
         border-color: rgba(99, 102, 241, 0.4);
       }
+
+      @media (max-width: 580px) {
+        grid-template-columns: 1fr;
+        padding: 1rem;
+        gap: 0.85rem;
+      }
     }
 
     .exp-order-badge {
@@ -311,6 +317,13 @@ import { Experience } from '../../core/models/portfolio.models';
       border-radius: 0.75rem;
       padding: 0.5rem 0.6rem;
       gap: 0.25rem;
+
+      @media (max-width: 580px) {
+        flex-direction: row;
+        justify-content: space-between;
+        width: 100%;
+        padding: 0.4rem 0.75rem;
+      }
     }
 
     .order-number {
@@ -323,6 +336,11 @@ import { Experience } from '../../core/models/portfolio.models';
       display: flex;
       flex-direction: column;
       gap: 0.2rem;
+
+      @media (max-width: 580px) {
+        flex-direction: row;
+        gap: 0.4rem;
+      }
     }
 
     .arrow-btn {
@@ -393,8 +411,23 @@ import { Experience } from '../../core/models/portfolio.models';
       align-items: center;
       justify-content: center;
       padding: 1.5rem;
+
+      @media (max-width: 600px) {
+        padding: 0.5rem;
+      }
     }
-    .modal-card { max-width: 650px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 2rem; }
+    .modal-card { 
+      max-width: 650px; 
+      width: 100%; 
+      max-height: 90vh; 
+      overflow-y: auto; 
+      padding: 2rem; 
+
+      @media (max-width: 600px) {
+        padding: 1.25rem 1rem;
+        border-radius: 1rem;
+      }
+    }
     .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
     .close-btn { background: none; border: none; color: var(--text-muted); font-size: 1.25rem; cursor: pointer; }
     .modal-form { display: flex; flex-direction: column; gap: 1.25rem; }
