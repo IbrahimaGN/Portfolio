@@ -1,13 +1,14 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject, Observable, tap } from 'rxjs';
+import { environment } from '../../environments/environment';
 import { ApiResponse } from '../core/models/portfolio.models';
 
 @Injectable({
   providedIn: 'root'
 })
 export class AuthService {
-  private apiUrl = '/api/auth'; // Relative URL via Nginx proxy or direct
+  private apiUrl = `${environment.apiUrl}/auth`;
   private tokenKey = 'portfolio_jwt_token';
   private userKey = 'portfolio_user';
 
@@ -17,12 +18,7 @@ export class AuthService {
   private currentUserSubject = new BehaviorSubject<any>(this.getStoredUser());
   public currentUser$ = this.currentUserSubject.asObservable();
 
-  constructor(private http: HttpClient) {
-    // If running in development without proxy, ensure base path
-    if (window.location.port === '4200') {
-      this.apiUrl = 'http://localhost:5000/api/auth';
-    }
-  }
+  constructor(private http: HttpClient) {}
 
   private hasToken(): boolean {
     return !!localStorage.getItem(this.tokenKey);
