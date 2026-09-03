@@ -9,9 +9,13 @@ const prisma = new PrismaClient();
 async function main() {
   console.log('🌱 Synchronisation complète des projets GitHub & CV pour Ibrahima GNINGUE...');
 
-  const adminEmail = process.env.ADMIN_EMAIL || 'gningkhalilo49@gmail.com';
-  const adminPassword = process.env.ADMIN_PASSWORD || 'AdminPassword123!';
-  const adminName = 'Ibrahima GNINGUE';
+  const adminEmail = process.env.ADMIN_EMAIL;
+  const adminPassword = process.env.ADMIN_PASSWORD;
+  const adminName = process.env.ADMIN_NAME;
+
+  if (!adminEmail || !adminPassword || !adminName) {
+    throw new Error('ADMIN_EMAIL, ADMIN_PASSWORD et ADMIN_NAME doivent être définis dans l’environnement pour exécuter le seed.');
+  }
 
   // 1. Compte Administrateur
   const salt = await bcrypt.genSalt(10);

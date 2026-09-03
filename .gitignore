@@ -53,6 +53,7 @@ Thumbs.db
 # DOCKER
 # ========================
 .dockerignore
+docker-backups/
 
 # ========================
 # MISC

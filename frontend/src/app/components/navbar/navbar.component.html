@@ -33,12 +33,6 @@
           <i [class]="isDark ? 'fa-solid fa-sun' : 'fa-solid fa-moon'"></i>
         </button>
 
-        <!-- Admin Shortcut -->
-        <a [routerLink]="isLoggedIn ? '/admin/dashboard' : '/admin/login'" class="admin-btn" [title]="isLoggedIn ? 'Tableau de bord Admin' : 'Connexion Admin'">
-          <i class="fa-solid fa-shield-halved"></i>
-          <span class="admin-text">{{ isLoggedIn ? 'Admin' : 'Connexion' }}</span>
-        </a>
-
         <!-- Mobile Toggle Button -->
         <button class="mobile-toggle" (click)="toggleMenu()" aria-label="Menu Mobile">
           <i [class]="isMenuOpen ? 'fa-solid fa-xmark' : 'fa-solid fa-bars-staggered'"></i>
@@ -62,10 +56,6 @@
       </a>
       <a routerLink="/contact" routerLinkActive="active" class="mobile-link" (click)="closeMenu()">
         <i class="fa-solid fa-paper-plane"></i> Contact
-      </a>
-      <div class="mobile-divider"></div>
-      <a [routerLink]="isLoggedIn ? '/admin/dashboard' : '/admin/login'" class="mobile-link admin" (click)="closeMenu()">
-        <i class="fa-solid fa-shield-halved"></i> {{ isLoggedIn ? 'Espace Administration' : 'Connexion Admin' }}
       </a>
     </div>
   </div>
