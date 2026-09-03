@@ -294,7 +294,7 @@ export class ProfileManagerComponent implements OnInit {
           this.uploadingAvatar = false;
           if (res.success && res.url) {
             this.profile.avatarUrl = res.url;
-            this.showAlert('Avatar téléversé avec succès', true);
+            this.persistUploadedUrl('avatarUrl', res.url, 'Avatar téléversé avec succès');
           }
         },
         error: () => this.uploadingAvatar = false
@@ -311,12 +311,26 @@ export class ProfileManagerComponent implements OnInit {
           this.uploadingCv = false;
           if (res.success && res.url) {
             this.profile.cvUrl = res.url;
-            this.showAlert('CV téléversé avec succès', true);
+            this.persistUploadedUrl('cvUrl', res.url, 'CV téléversé avec succès');
           }
         },
         error: () => this.uploadingCv = false
       });
     }
+  }
+
+  private persistUploadedUrl(field: 'avatarUrl' | 'cvUrl', url: string, successMessage: string): void {
+    this.api.updateProfile({ ...this.profile, [field]: url }).subscribe({
+      next: (res) => {
+        if (res.success) {
+          this.profile = { ...this.profile, ...(res.data || {}), [field]: url };
+          this.showAlert(successMessage, true);
+        } else {
+          this.showAlert(res.message || 'Le fichier a été téléversé, mais le profil n’a pas été enregistré.', false);
+        }
+      },
+      error: () => this.showAlert('Le fichier a été téléversé, mais le profil n’a pas été enregistré.', false)
+    });
   }
 
   saveProfile(): void {
