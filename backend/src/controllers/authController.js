@@ -2,6 +2,12 @@ import bcrypt from 'bcryptjs';
 import prisma from '../config/db.js';
 import { signerJeton } from '../config/jwt.js';
 
+// Coût bcrypt utilisé pour le hachage des mots de passe
+const COUT_BCRYPT = 12;
+// Hash factice constant (coût 12, mot de passe aléatoire inconnu) : comparé lorsque l'e-mail est inconnu
+// pour que le temps de réponse ne révèle pas l'existence d'un compte
+const HASH_FACTICE = '$2a$12$npJnX1Ou6dgPpaQ2pnW3M.u1Rw4EkWKgC6gDuAYP8Ud8iCc0aViv6';
+
 const generateToken = (id) => {
   return signerJeton({ id });
 };
@@ -13,7 +19,7 @@ export const login = async (req, res, next) => {
   try {
     const { email, password } = req.body;
 
-    if (!email || !password) {
+    if (typeof email !== 'string' || typeof password !== 'string' || !email || !password) {
       return res.status(400).json({
         success: false,
         message: 'Veuillez fournir un e-mail et un mot de passe.',
@@ -25,6 +31,8 @@ export const login = async (req, res, next) => {
     });
 
     if (!user) {
+      // Comparaison factice pour un temps de réponse équivalent à celui d'un compte existant
+      await bcrypt.compare(password, HASH_FACTICE);
       return res.status(401).json({
         success: false,
         message: 'Identifiants invalides.',
@@ -75,10 +83,25 @@ export const changePassword = async (req, res, next) => {
   try {
     const { currentPassword, newPassword } = req.body;
 
-    if (!currentPassword || !newPassword) {
+    if (typeof currentPassword !== 'string' || typeof newPassword !== 'string' || !currentPassword || !newPassword) {
       return res.status(400).json({
         success: false,
         message: 'Veuillez renseigner le mot de passe actuel et le nouveau mot de passe.',
+      });
+    }
+
+    // bcrypt tronque au-delà de 72 octets (et non 72 caractères : accents et emojis comptent plusieurs octets)
+    if (newPassword.length < 12 || Buffer.byteLength(newPassword, 'utf8') > 72) {
+      return res.status(400).json({
+        success: false,
+        message: 'Le nouveau mot de passe doit contenir entre 12 et 72 caractères.',
+      });
+    }
+
+    if (newPassword === currentPassword) {
+      return res.status(400).json({
+        success: false,
+        message: 'Le nouveau mot de passe doit être différent du mot de passe actuel.',
       });
     }
 
@@ -94,8 +117,7 @@ export const changePassword = async (req, res, next) => {
       });
     }
 
-    const salt = await bcrypt.genSalt(10);
-    const hashedPassword = await bcrypt.hash(newPassword, salt);
+    const hashedPassword = await bcrypt.hash(newPassword, COUT_BCRYPT);
 
     await prisma.user.update({
       where: { id: req.user.id },

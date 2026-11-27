@@ -12,26 +12,51 @@ import { verifierConfigurationJwt } from './config/jwt.js';
 
 const app = express();
 const PORT = process.env.PORT || 5000;
+const enProduction = process.env.NODE_ENV === 'production';
+const swaggerActif = !enProduction || process.env.SWAGGER_ENABLED === 'true';
 
-// Security Middlewares (désactivation de la CSP stricte sur /api-docs pour Swagger UI)
-app.use(
-  helmet({
-    contentSecurityPolicy: false,
-  })
-);
-// CORS configuration: allow single or multiple client origins via env.
-const rawClient = process.env.CLIENT_URL || process.env.CLIENT_URLS || '';
-const allowedOrigins = rawClient.split(',').map(s => s.trim()).filter(Boolean);
+// Nombre de proxys devant l'API (Render : 1 par défaut, ajustable via TRUST_PROXY sans changer le code).
+// Nécessaire pour que les limiteurs voient la vraie IP du visiteur (vérifiable via GET /health → "ip").
+const sautsProxy = Number.parseInt(process.env.TRUST_PROXY ?? '1', 10);
+app.set('trust proxy', Number.isInteger(sautsProxy) && sautsProxy >= 0 ? sautsProxy : 1);
+
+// Security Middlewares : helmet par défaut (avec CSP) partout, CSP désactivée uniquement pour Swagger UI
+const helmetParDefaut = helmet();
+const helmetDocumentation = helmet({ contentSecurityPolicy: false });
+app.use((req, res, next) => {
+  const middleware = req.path.startsWith('/api-docs') ? helmetDocumentation : helmetParDefaut;
+  middleware(req, res, next);
+});
+
+// CORS configuration : CLIENT_URL et CLIENT_URLS sont fusionnées (origines séparées par des virgules)
+const allowedOrigins = [
+  ...new Set(
+    [process.env.CLIENT_URL, process.env.CLIENT_URLS]
+      .filter(Boolean)
+      .join(',')
+      .split(',')
+      .map((s) => s.trim().replace(/\/+$/, '')) // une origine n'a jamais de "/" final
+      .filter(Boolean)
+  ),
+];
+
+if (enProduction && allowedOrigins.length === 0) {
+  console.warn(
+    '⚠️  Aucune origine CORS configurée (CLIENT_URL / CLIENT_URLS) : toutes les requêtes navigateur cross-origin seront refusées.'
+  );
+}
 
 app.use(
   cors({
     origin: function (origin, callback) {
       // allow non-browser requests (e.g., server-to-server, curl)
       if (!origin) return callback(null, true);
-      // if no origins configured, allow all (useful for quick dev)
-      if (allowedOrigins.length === 0 || allowedOrigins.includes('*')) return callback(null, true);
-      if (allowedOrigins.includes(origin)) return callback(null, true);
-      return callback(new Error('CORS policy: origin not allowed'));
+      if (allowedOrigins.includes('*') || allowedOrigins.includes(origin)) return callback(null, true);
+      // si aucune origine n'est configurée : tout autoriser en développement uniquement
+      if (allowedOrigins.length === 0 && !enProduction) return callback(null, true);
+      const erreurCors = new Error('Origine non autorisée par la politique CORS.');
+      erreurCors.status = 403;
+      return callback(erreurCors);
     },
     credentials: true,
   })
@@ -48,12 +73,14 @@ const limiter = rateLimit({
 });
 app.use('/api', limiter);
 
-// Body Parser
-app.use(express.json({ limit: '10mb' }));
-app.use(express.urlencoded({ extended: true, limit: '10mb' }));
+// Body Parser (les fichiers passent par Multer en multipart et ne sont pas concernés par cette limite)
+app.use(express.json({ limit: '100kb' }));
+app.use(express.urlencoded({ extended: true, limit: '100kb' }));
 
-// Documentation Interactive Swagger UI
-app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
+// Documentation Interactive Swagger UI (désactivée en production sauf si SWAGGER_ENABLED=true)
+if (swaggerActif) {
+  app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
+}
 
 // Root & Health Check Routes
 app.get('/', (req, res) => {
@@ -64,6 +91,8 @@ app.get('/health', (req, res) => {
   res.status(200).json({
     status: 'OK',
     message: 'Portfolio Backend API est fonctionnelle',
+    // IP vue par l'API (celle de l'appelant) : permet de vérifier le réglage TRUST_PROXY derrière Render
+    ip: req.ip,
     timestamp: new Date().toISOString(),
   });
 });
@@ -93,5 +122,7 @@ try {
 app.listen(PORT, () => {
   console.log(`🚀 Serveur backend démarré en mode ${process.env.NODE_ENV || 'development'} sur le port ${PORT}`);
   console.log(`📡 URL API : http://localhost:${PORT}/api`);
-  console.log(`📚 Documentation Swagger : http://localhost:${PORT}/api-docs`);
+  if (swaggerActif) {
+    console.log(`📚 Documentation Swagger : http://localhost:${PORT}/api-docs`);
+  }
 });

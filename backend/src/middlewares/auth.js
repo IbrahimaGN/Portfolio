@@ -5,8 +5,9 @@ export const protect = async (req, res, next) => {
   try {
     let token;
 
-    if (req.headers.authorization && req.headers.authorization.startsWith('Bearer')) {
-      token = req.headers.authorization.split(' ')[1];
+    // Format exigé : "Bearer <jeton>" (avec l'espace)
+    if (req.headers.authorization && req.headers.authorization.startsWith('Bearer ')) {
+      token = req.headers.authorization.slice('Bearer '.length).trim();
     }
 
     if (!token) {
@@ -33,10 +34,10 @@ export const protect = async (req, res, next) => {
     req.user = user;
     next();
   } catch (error) {
+    // Le détail de l'erreur n'est pas transmis au client
     return res.status(401).json({
       success: false,
       message: 'Jeton expiré ou non valide.',
-      error: error.message,
     });
   }
 };

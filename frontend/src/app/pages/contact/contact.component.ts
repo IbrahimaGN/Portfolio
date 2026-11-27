@@ -23,7 +23,8 @@ export class ContactComponent implements OnInit {
     name: '',
     email: '',
     subject: '',
-    message: ''
+    message: '',
+    website: '' // champ piège anti-robots (caché, doit rester vide)
   };
 
   submitting = false;
@@ -58,7 +59,7 @@ export class ContactComponent implements OnInit {
         this.submitting = false;
         if (res.success) {
           this.successMessage = 'Votre message a bien été envoyé ! Je vous répondrai dans les plus brefs délais.';
-          this.formData = { name: '', email: '', subject: '', message: '' };
+          this.formData = { name: '', email: '', subject: '', message: '', website: '' };
         } else {
           this.errorMessage = res.message || 'Une erreur est survenue lors de l’envoi.';
         }

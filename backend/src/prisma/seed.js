@@ -6,7 +6,18 @@ dotenv.config();
 
 const prisma = new PrismaClient();
 
+const COUT_BCRYPT = 12;
+const LONGUEUR_MIN_MOT_DE_PASSE = 12;
+
 async function main() {
+  // Garde-fou : le seed EFFACE les données, il ne s'exécute pas en production sans --force explicite
+  if (process.env.NODE_ENV === 'production' && !process.argv.includes('--force')) {
+    throw new Error(
+      'Seed refusé : NODE_ENV=production. Ce script EFFACE puis recrée le profil, les expériences, les compétences et les projets. ' +
+        'Si vous voulez vraiment l’exécuter sur la base de production, relancez-le avec l’argument --force (node src/prisma/seed.js --force).'
+    );
+  }
+
   console.log('🌱 Synchronisation complète des projets GitHub & CV pour Ibrahima GNINGUE...');
 
   const adminEmail = process.env.ADMIN_EMAIL;
@@ -17,15 +28,19 @@ async function main() {
     throw new Error('ADMIN_EMAIL, ADMIN_PASSWORD et ADMIN_NAME doivent être définis dans l’environnement pour exécuter le seed.');
   }
 
-  // 1. Compte Administrateur
-  const salt = await bcrypt.genSalt(10);
-  const hashedPassword = await bcrypt.hash(adminPassword, salt);
+  if (adminPassword.startsWith('a_remplacer') || adminPassword.length < LONGUEUR_MIN_MOT_DE_PASSE) {
+    throw new Error(
+      `ADMIN_PASSWORD refusé : valeur d’exemple ou moins de ${LONGUEUR_MIN_MOT_DE_PASSE} caractères. Choisissez un mot de passe robuste.`
+    );
+  }
+
+  // 1. Compte Administrateur (le mot de passe n'est défini qu'à la création, jamais réécrit)
+  const hashedPassword = await bcrypt.hash(adminPassword, COUT_BCRYPT);
 
   await prisma.user.upsert({
     where: { email: adminEmail },
     update: {
       name: adminName,
-      password: hashedPassword,
       role: 'ADMIN',
     },
     create: {

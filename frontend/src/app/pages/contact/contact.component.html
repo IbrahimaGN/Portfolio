@@ -82,6 +82,12 @@
         </div>
 
         <form (ngSubmit)="onSubmit()" class="contact-form">
+          <!-- Champ piège anti-robots : invisible pour les visiteurs, doit rester vide -->
+          <div aria-hidden="true" style="position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden;">
+            <label>Ne pas remplir
+              <input type="text" name="website" [(ngModel)]="formData.website" tabindex="-1" autocomplete="off">
+            </label>
+          </div>
           <div class="form-row">
             <div class="form-group">
               <label class="form-label">Votre Nom *</label>

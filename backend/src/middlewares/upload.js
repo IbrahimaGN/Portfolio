@@ -26,7 +26,9 @@ const fileFilter = (req, file, cb) => {
   if (allowedMimeTypes.includes(file.mimetype)) {
     cb(null, true);
   } else {
-    cb(new Error('Format de fichier non pris en charge (images ou PDF uniquement).'), false);
+    const erreurFormat = new Error('Format de fichier non pris en charge (images ou PDF uniquement).');
+    erreurFormat.status = 400;
+    cb(erreurFormat, false);
   }
 };
 

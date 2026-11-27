@@ -20,13 +20,39 @@ export class AuthService {
 
   constructor(private http: HttpClient) {}
 
+  // Un jeton n'est valable que s'il existe et n'est pas expiré (champ "exp" du JWT)
   private hasToken(): boolean {
-    return !!localStorage.getItem(this.tokenKey);
+    const token = localStorage.getItem(this.tokenKey);
+    if (!token) {
+      return false;
+    }
+    try {
+      const charge = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+      const { exp } = JSON.parse(atob(charge));
+      if (typeof exp === 'number' && exp * 1000 <= Date.now()) {
+        localStorage.removeItem(this.tokenKey);
+        localStorage.removeItem(this.userKey);
+        return false;
+      }
+      return true;
+    } catch {
+      // Jeton illisible : on le considère comme invalide
+      localStorage.removeItem(this.tokenKey);
+      return false;
+    }
   }
 
   private getStoredUser(): any {
     const user = localStorage.getItem(this.userKey);
-    return user ? JSON.parse(user) : null;
+    if (!user) {
+      return null;
+    }
+    try {
+      return JSON.parse(user);
+    } catch {
+      localStorage.removeItem(this.userKey);
+      return null;
+    }
   }
 
   getToken(): string | null {

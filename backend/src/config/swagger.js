@@ -9,13 +9,13 @@ const options = {
       description: 'API RESTful complète pour la gestion dynamique du Portfolio Moderne et du Panneau d’Administration.',
       contact: {
         name: 'Portfolio Support',
-        email: 'admin@portfolio.com',
       },
     },
     servers: [
       {
-        url: 'http://localhost:5000',
-        description: 'Serveur de Développement Local',
+        // URL relative : la documentation cible le serveur qui la sert (ou API_PUBLIC_URL si définie)
+        url: process.env.API_PUBLIC_URL || '/',
+        description: 'Serveur courant',
       },
     ],
     components: {
@@ -33,7 +33,7 @@ const options = {
           properties: {
             id: { type: 'string', example: '40b59ccf-cc89-4ca7-a6a2-a32197235dbc' },
             name: { type: 'string', example: 'Portfolio Admin' },
-            email: { type: 'string', example: 'admin@portfolio.com' },
+            email: { type: 'string', example: 'utilisateur@example.com' },
             role: { type: 'string', example: 'ADMIN' },
           },
         },
@@ -142,8 +142,8 @@ const options = {
                   type: 'object',
                   required: ['email', 'password'],
                   properties: {
-                    email: { type: 'string', example: 'admin@portfolio.com' },
-                    password: { type: 'string', example: 'AdminPassword123!' },
+                    email: { type: 'string', example: 'utilisateur@example.com' },
+                    password: { type: 'string', example: 'votre_mot_de_passe' },
                   },
                 },
               },
