@@ -32,18 +32,13 @@ frontend/.angular/
 frontend/coverage/
 
 # ========================
-# PRISMA
-# ========================
-backend/src/prisma/migrations/dev.db
-backend/src/prisma/*.db
-
-# ========================
 # OS / EDITOR
 # ========================
 .DS_Store
 Thumbs.db
 .idea/
 .vscode/
+.claude/
 *.suo
 *.ntvs*
 *.njsproj

@@ -1,4 +1,10 @@
-version: '3.8'
+# Stack locale complète : PostgreSQL + API Express + frontend Angular (Nginx).
+# Les ports ne sont publiés que sur 127.0.0.1 (inaccessibles depuis le réseau local).
+# Mot de passe PostgreSQL : variable POSTGRES_PASSWORD (shell ou fichier .env à la racine),
+# valeur de développement par défaut sinon. Il n'est pris en compte qu'à la création du volume.
+# Il est inséré tel quel dans les URL de connexion : évitez les caractères @ : / # ? %.
+# Les migrations ne sont pas appliquées automatiquement au démarrage :
+#   docker compose exec backend npx prisma migrate deploy
 
 services:
   # 1. Base de données PostgreSQL
@@ -8,12 +14,18 @@ services:
     restart: always
     environment:
       POSTGRES_USER: portfolio_user
-      POSTGRES_PASSWORD: portfolio_password_123
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-portfolio_password_123}
       POSTGRES_DB: portfolio_db
     ports:
-      - "5433:5432"
+      - "127.0.0.1:5433:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U portfolio_user -d portfolio_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
     networks:
       - portfolio_net
 
@@ -28,15 +40,18 @@ services:
       - ./backend/.env
     environment:
       PORT: 5000
-      DATABASE_URL: "postgresql://portfolio_user:portfolio_password_123@postgres:5432/portfolio_db?schema=public"
+      DATABASE_URL: "postgresql://portfolio_user:${POSTGRES_PASSWORD:-portfolio_password_123}@postgres:5432/portfolio_db?schema=public"
+      # Base locale sans pooler : l'URL directe est identique à DATABASE_URL
+      DIRECT_URL: "postgresql://portfolio_user:${POSTGRES_PASSWORD:-portfolio_password_123}@postgres:5432/portfolio_db?schema=public"
     ports:
-      - "5000:5000"
+      - "127.0.0.1:5000:5000"
     depends_on:
-      - postgres
+      postgres:
+        condition: service_healthy
     networks:
       - portfolio_net
 
-  # 3. Frontend Angular Nginx
+  # 3. Frontend Angular Nginx (appelle l'API via le proxy /api -> backend:5000)
   frontend:
     build:
       context: ./frontend
@@ -44,8 +59,7 @@ services:
     container_name: portfolio_frontend
     restart: always
     ports:
-      - "80:80"
-      - "4200:80"
+      - "127.0.0.1:4200:80"
     depends_on:
       - backend
     networks:

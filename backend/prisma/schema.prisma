@@ -4,7 +4,9 @@ generator client {
 
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL")
+  url       = env("DATABASE_URL")
+  // URL directe (non poolée) utilisée par Prisma Migrate. En local : même valeur que DATABASE_URL.
+  directUrl = env("DIRECT_URL")
 }
 
 model User {

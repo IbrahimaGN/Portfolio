@@ -1,0 +1,3 @@
+# Les migrations Prisma doivent garder des fins de ligne LF : leur somme de contrôle
+# doit être identique sous Windows et sur Render (Linux)
+*.sql text eol=lf

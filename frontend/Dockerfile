@@ -14,8 +14,8 @@ RUN npm ci
 # Copy source code
 COPY . .
 
-# Build the Angular application for production
-RUN npm run build -- --configuration production
+# Build the Angular application for Docker (API relative "/api", proxied by Nginx to the backend container)
+RUN npm run build -- --configuration docker
 
 # ==============================================================================
 # STAGE 2: Serve the compiled app with Nginx Alpine
@@ -27,6 +27,7 @@ RUN rm -rf /usr/share/nginx/html/*
 
 # Copy custom Nginx configuration
 COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY security-headers.conf /etc/nginx/snippets/security-headers.conf
 
 # Copy compiled Angular build output from Stage 1
 COPY --from=build /app/dist/portfolio-frontend /usr/share/nginx/html

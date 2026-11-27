@@ -59,10 +59,10 @@ Portfolio professionnel moderne développé en **Angular 17** (frontend) et **No
 ### Backend
 | Technologie | Version | Rôle |
 |---|---|---|
-| **Node.js** | 18 LTS | Runtime serveur |
+| **Node.js** | 22 LTS | Runtime serveur |
 | **Express.js** | 4.x | Framework API REST |
-| **Prisma ORM** | 5.x | Accès base de données typé |
-| **PostgreSQL** | 15 | Base de données relationnelle |
+| **Prisma ORM** | 5.x | Accès base de données typé, migrations versionnées |
+| **PostgreSQL** | 16 | Base de données relationnelle |
 | **JWT** | — | Authentification stateless |
 | **Bcrypt** | — | Hachage des mots de passe |
 | **Cloudinary** | — | Stockage et gestion des médias |
@@ -109,16 +109,18 @@ Portfolio/
 │
 ├── 📦 backend/                     # API REST Node.js
 │   ├── prisma/
-│   │   └── schema.prisma           # Schéma BDD (User, Profile, Project, Skill, Experience, ContactMessage)
+│   │   ├── schema.prisma           # Schéma BDD (User, Profile, Project, Skill, Experience, ContactMessage)
+│   │   └── migrations/             # Migrations SQL versionnées (0_init = schéma initial)
 │   └── src/
 │       ├── config/
 │       │   ├── cloudinary.js       # Configuration Cloudinary
 │       │   └── swagger.js          # Spec OpenAPI / Swagger
 │       ├── controllers/            # Logique métier (profile, projects, skills, experiences, auth, contact)
 │       ├── middlewares/
-│       │   ├── auth.middleware.js  # Vérification JWT
+│       │   ├── auth.js             # Vérification JWT (protect)
 │       │   ├── errorHandler.js     # Gestionnaire global d'erreurs
-│       │   └── upload.middleware.js # Multer + Cloudinary
+│       │   ├── rateLimiters.js     # Limiteurs de requêtes
+│       │   └── upload.js           # Multer + Cloudinary
 │       ├── prisma/
 │       │   └── seed.js             # Données initiales (profil, 19 projets, compétences, expériences)
 │       ├── routes/
@@ -150,11 +152,12 @@ Portfolio/
 │       │       ├── api.service.ts  # Tous les appels HTTP backend
 │       │       └── auth.service.ts # Authentification JWT
 │       ├── environments/
-│       │   ├── environment.ts      # Dev (localhost:5000)
-│       │   └── environment.prod.ts # Prod (Render URL)
+│       │   ├── environment.ts        # Dev (localhost:5000)
+│       │   ├── environment.prod.ts   # Prod (Render URL)
+│       │   └── environment.docker.ts # Docker (/api, proxifié par Nginx vers le backend local)
 │       └── styles.scss             # Thèmes globaux, variables SCSS, responsive
 │
-├── 🐳 docker-compose.yml           # PostgreSQL local pour le développement
+├── 🐳 docker-compose.yml           # Stack locale complète (PostgreSQL 16 + backend + frontend Nginx)
 └── .gitignore
 ```
 
@@ -162,10 +165,11 @@ Portfolio/
 
 ## 📌 Prérequis
 
-- [Node.js](https://nodejs.org/) `>= 18.x`
+- [Node.js](https://nodejs.org/) `22.x` pour le backend (champ `engines` de `backend/package.json`, image Docker `node:22-slim`, Render)
+  - le frontend (Angular 16) n'est officiellement supporté que sur Node 16/18 : son image Docker reste en `node:18-alpine` en attendant la migration d'Angular
 - [npm](https://npmjs.com/) `>= 9.x`
-- [Angular CLI](https://angular.io/cli) `>= 17`
-- [Docker Desktop](https://www.docker.com/products/docker-desktop/) (pour la base PostgreSQL en local)
+- Angular CLI 16 : celle du projet, via `npx ng` (aucune installation globale nécessaire)
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/) (base PostgreSQL locale ou stack complète)
 - Un compte [Cloudinary](https://cloudinary.com/) gratuit
 
 ---
@@ -179,11 +183,17 @@ git clone https://github.com/IbrahimaGN/Portfolio.git
 cd Portfolio
 ```
 
+> 🐳 Le projet n'a qu'**un seul** `docker-compose.yml`, à la racine. Il décrit la stack complète (`postgres`, `backend`, `frontend`) ; on peut n'en démarrer que la base. Les ports ne sont publiés que sur `127.0.0.1` : PostgreSQL `5433`, API `5000`, frontend Docker `4200`.
+
 ### 2. Démarrer PostgreSQL en local (Docker)
 
 ```bash
-docker compose up -d
+# Depuis la racine
+docker compose up -d postgres
+# ou depuis backend/ : npm run db:up   (arrêt : npm run db:down)
 ```
+
+Le mot de passe PostgreSQL vient de la variable `POSTGRES_PASSWORD` (shell ou fichier `.env` à la racine), avec `portfolio_password_123` par défaut. Il n'est pris en compte qu'à la **création** du volume `portfolio_postgres_data` : si vous le changez ensuite, le mot de passe réel de la base ne change pas.
 
 ### 3. Backend
 
@@ -192,36 +202,74 @@ cd backend
 
 # Créer le fichier d'environnement
 cp .env.example .env
-# (Remplir .env avec vos clés)
+# (Remplir .env avec vos clés ; DATABASE_URL et DIRECT_URL pointent sur localhost:5433)
 
 npm install
-npx prisma db push
-npm run db:seed
+npm run db:deploy     # applique les migrations de prisma/migrations
+npm run db:seed       # première initialisation uniquement : efface et recrée le contenu
 npm run dev
 ```
 
 > ✅ API disponible sur `http://localhost:5000`
 > 📚 Swagger UI : `http://localhost:5000/api-docs`
 
+**Base créée avant les migrations** (schéma appliqué par l'ancien `prisma db push`, cas du volume Docker existant) : `migrate deploy` refuserait une base non vide (erreur `P3005`). Marquez une seule fois la migration initiale comme déjà appliquée, puis déployez normalement :
+
+```bash
+npm run db:baseline   # = prisma migrate resolve --applied 0_init (une seule fois par base)
+npm run db:deploy
+```
+
 ### 4. Frontend
 
 ```bash
 cd frontend
 npm install
-ng serve
+npx ng serve
 ```
 
-> ✅ Frontend disponible sur `http://localhost:4200`
+> ✅ Frontend disponible sur `http://localhost:4200` (API appelée sur `http://localhost:5000/api`). Si le conteneur `portfolio_frontend` tourne déjà sur ce port, arrêtez-le d'abord : `docker compose stop frontend`.
+
+### 5. Variante : stack complète dans Docker
+
+```bash
+# Depuis la racine
+docker compose up -d --build
+
+# Les migrations ne sont PAS appliquées automatiquement au démarrage du conteneur :
+docker compose exec backend npx prisma migrate deploy
+# (volume créé avant les migrations : une seule fois avant, docker compose exec backend npx prisma migrate resolve --applied 0_init)
+```
+
+- Frontend : `http://localhost:4200`. L'image est construite avec `--configuration docker` (`environment.docker.ts`, `apiUrl: '/api'`) : Nginx proxifie `/api/` vers `http://backend:5000/api/`, le frontend Docker appelle donc le **backend local** et non l'API Render.
+- Le backend lit `backend/.env`, mais `DATABASE_URL` et `DIRECT_URL` y sont remplacées par l'adresse interne `postgres:5432`.
+- Postgres dispose d'un `healthcheck` (`pg_isready`) : le backend ne démarre qu'une fois la base prête.
+
+### 6. Modifier le schéma de la base
+
+1. Modifier `backend/prisma/schema.prisma`.
+2. Générer et appliquer la migration sur la base locale :
+   ```bash
+   cd backend
+   npm run db:migrate -- --name ajout_xxx
+   ```
+   Cela crée `prisma/migrations/<horodatage>_ajout_xxx/migration.sql`, l'applique et régénère le client Prisma.
+3. Committer le schéma **et** le dossier `prisma/migrations/`.
+4. Au déploiement, Render applique les migrations en attente (`prisma migrate deploy`).
+
+> ⚠️ `npm run db:push` (`prisma db push`) est **réservé au prototypage** sur une base jetable : il ne crée aucune migration et désynchronise l'historique. Ne l'utilisez jamais sur Neon. De même, `db:migrate` (`migrate dev`) ne se lance qu'en local, jamais sur la base de production.
 
 ---
 
 ## 🔑 Variables d'Environnement
 
-Créez un fichier `.env` dans `backend/` :
+Créez un fichier `.env` dans `backend/` (modèle : `backend/.env.example`) :
 
 ```env
-# Base de données
-DATABASE_URL="postgresql://postgres:postgres@localhost:5432/portfolio_db"
+# Base de données (PostgreSQL du docker-compose.yml racine, port publié 5433)
+DATABASE_URL="postgresql://portfolio_user:portfolio_password_123@localhost:5433/portfolio_db?schema=public"
+# URL directe pour Prisma Migrate : en local, même valeur que DATABASE_URL
+DIRECT_URL="postgresql://portfolio_user:portfolio_password_123@localhost:5433/portfolio_db?schema=public"
 
 # Serveur
 PORT=5000
@@ -252,6 +300,17 @@ CLIENT_URL=http://localhost:4200
 
 > ⚠️ Ne jamais committer `.env` — il est listé dans `.gitignore`.
 
+**`DATABASE_URL` / `DIRECT_URL`** :
+
+| Variable | Utilisée par | Local (Docker) | Neon (production) |
+|---|---|---|---|
+| `DATABASE_URL` | l'application (Prisma Client) | `...@localhost:5433/portfolio_db` | URL **poolée** (hôte en `-pooler`) |
+| `DIRECT_URL` | Prisma Migrate (`migrate dev`/`deploy`/`resolve`, `db push`) | même valeur que `DATABASE_URL` | même URL **sans** `-pooler` dans le nom d'hôte |
+
+`DIRECT_URL` est déclarée dans le `datasource` du schéma (`directUrl`) : toutes les commandes Prisma qui lisent la configuration de la base (`migrate *`, `db push`, `validate`, `studio`) échouent avec l'erreur `P1012 Environment variable not found: DIRECT_URL` si elle manque. `prisma generate` et l'API en fonctionnement n'en ont pas besoin.
+
+Côté Docker, `POSTGRES_PASSWORD` (facultative, shell ou `.env` racine) fixe le mot de passe PostgreSQL du `docker-compose.yml` ; s'il diffère de la valeur par défaut, reportez-le dans `DATABASE_URL`/`DIRECT_URL` de `backend/.env`.
+
 ---
 
 ## 🌍 Déploiement en Production (Gratuit — 0€)
@@ -266,7 +325,41 @@ CLIENT_URL=http://localhost:4200
 
 1. Créer un compte sur **[neon.tech](https://neon.tech)** via GitHub (aucune carte)
 2. Créer un projet `portfolio-db` — Région `Frankfurt`
-3. Copier la **Connection String (pooled)**
+3. Copier les **deux** Connection Strings :
+   - **poolée** (option *Connection pooling* activée, hôte en `...-pooler...`) → `DATABASE_URL`
+   - **directe** (même URL sans `-pooler`) → `DIRECT_URL`, utilisée par les migrations
+
+#### Baseline unique de la base Neon existante
+
+Le schéma de Neon a été créé par `prisma db push`, sans historique de migrations. Avant de passer Render sur `prisma migrate deploy`, il faut marquer **une seule fois** la migration initiale `0_init` comme déjà appliquée, depuis votre poste :
+
+```bash
+cd backend
+
+# 1. Contrôle (lecture seule) : doit afficher "No difference detected."
+DATABASE_URL="<neon poolée>" DIRECT_URL="<neon sans -pooler>" npx prisma migrate diff --from-url "<neon sans -pooler>" --to-schema-datamodel prisma/schema.prisma --exit-code
+
+# 2. Baseline (une seule fois)
+DATABASE_URL="<neon poolée>" DIRECT_URL="<neon sans -pooler>" npx prisma migrate resolve --applied 0_init
+
+# 3. Vérification : "Database schema is up to date!"
+DATABASE_URL="<neon poolée>" DIRECT_URL="<neon sans -pooler>" npx prisma migrate status
+```
+
+En PowerShell : `$env:DATABASE_URL="<neon poolée>"; $env:DIRECT_URL="<neon sans -pooler>"`, puis les mêmes commandes `npx prisma ...`, et enfin `Remove-Item Env:DATABASE_URL, Env:DIRECT_URL`. Les variables définies ainsi priment sur celles de `backend/.env`.
+
+> 🔒 Les URL tapées dans le terminal restent dans l'historique PowerShell (`(Get-PSReadLineOption).HistorySavePath`). Après la baseline, supprimez-y les lignes concernées.
+
+#### Ordre de bascule pour un déploiement Render existant
+
+1. Baseline Neon ci-dessus (contrôle → `resolve` → `status`).
+2. Sur Render, ajouter `DIRECT_URL` (sans effet sur la version en ligne).
+3. Sur Render, remplacer la Build Command par `npm install && npx prisma migrate deploy`.
+4. Pousser le code.
+
+Si un build échoue (`P1012` : `DIRECT_URL` manquante, `P3005` : baseline non faite), Render garde la version précédente en ligne : corrigez puis relancez *Manual Deploy*.
+
+> ⚠️ Si l'étape 1 affiche des différences, n'exécutez pas la baseline : la base Neon ne correspond pas à `0_init` et il faut d'abord comprendre l'écart. Si la Build Command est changée **avant** la baseline, `migrate deploy` échoue avec `P3005` (base non vide).
 
 ### ⚙️ Étape 2 — Render (Backend)
 
@@ -278,11 +371,15 @@ CLIENT_URL=http://localhost:4200
 |---|---|
 | Root Directory | `backend` |
 | Runtime | `Node` |
-| Build Command | `npm install && npx prisma generate && npx prisma db push` |
+| Build Command | `npm install && npx prisma migrate deploy` |
 | Start Command | `npm start` |
 | Instance Type | `Free` |
 
-4. Ajouter les variables d'environnement : `DATABASE_URL` (Neon), `JWT_SECRET`, `ADMIN_*`, `CLOUDINARY_*`, **`NODE_ENV=production`** et **`CLIENT_URL=https://<votre-site>.vercel.app`** (sans elle, le site Vercel est bloqué par CORS).
+   - Le CLI `prisma` est une dépendance de production (fixée en 5.22.0) : avec `NODE_ENV=production`, `npm install` n'installe pas les devDependencies.
+   - `npm install` génère le client Prisma (script `postinstall`), `prisma migrate deploy` applique les migrations en attente de `prisma/migrations/` (aucune action s'il n'y en a pas).
+   - Version de Node : Render lit le champ `"engines": { "node": "22.x" }` de `backend/package.json`.
+
+4. Ajouter les variables d'environnement : `DATABASE_URL` (Neon, URL poolée), **`DIRECT_URL`** (Neon, URL sans `-pooler` ; sans elle la Build Command échoue en `P1012`), `JWT_SECRET`, `ADMIN_*`, `CLOUDINARY_*`, **`NODE_ENV=production`** et **`CLIENT_URL=https://<votre-site>.vercel.app`** (sans elle, le site Vercel est bloqué par CORS).
 
 > ⚠️ Ne mettez **pas** le seed dans la Build Command : il efface le profil, les expériences, les compétences et les projets. Il refuse d'ailleurs de tourner en production. Pour la toute première initialisation uniquement : `NODE_ENV=development node src/prisma/seed.js` depuis le Shell Render (ou `node src/prisma/seed.js --force`).
 
@@ -299,6 +396,8 @@ CLIENT_URL=http://localhost:4200
 | Output Directory | `dist/portfolio-frontend` |
 
 4. Cliquer sur **Deploy** ✅
+
+`frontend/vercel.json` gère le fallback SPA (`rewrites` vers `/index.html`, appliqué seulement si aucun fichier statique ne correspond), les en-têtes de sécurité (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`) et un cache long `immutable` sur les fichiers `.js`/`.css` hachés par Angular. Le build Vercel utilise la configuration `production` (`environment.prod.ts`, API Render).
 
 ---
 
