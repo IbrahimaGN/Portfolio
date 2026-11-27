@@ -1,8 +1,7 @@
 // Détermine le statut HTTP et le message à renvoyer selon le type d'erreur
 const analyserErreur = (err, res) => {
-  // Cloudinary transmet son statut dans http_code
-  let statusCode =
-    err.status || err.statusCode || err.http_code || (res.statusCode >= 400 ? res.statusCode : 500);
+  // Le statut d'un SDK externe (ex. http_code de Cloudinary) n'est jamais relayé : upload.js le convertit
+  let statusCode = err.status || err.statusCode || (res.statusCode >= 400 ? res.statusCode : 500);
   let message = err.message || 'Erreur interne du serveur';
 
   if (err.type === 'entity.parse.failed') {
@@ -66,7 +65,8 @@ export const errorHandler = (err, req, res, next) => {
 
   res.status(statusCode).json({
     success: false,
-    message: enProduction && statusCode >= 500 ? 'Erreur interne du serveur.' : message,
+    // En production, un message 5xx est masqué sauf s'il a été rédigé pour le client (err.expose)
+    message: enProduction && statusCode >= 500 && err.expose !== true ? 'Erreur interne du serveur.' : message,
     stack: enProduction ? undefined : err.stack,
   });
 };

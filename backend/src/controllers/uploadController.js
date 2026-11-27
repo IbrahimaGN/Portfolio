@@ -9,7 +9,7 @@ export const uploadFile = (req, res) => {
     });
   }
 
-  // Multer Cloudinary storage attache l'URL sécurisée dans req.file.path
+  // Le moteur de stockage de middlewares/upload.js place l'URL sécurisée Cloudinary dans req.file.path
   return res.status(200).json({
     success: true,
     message: 'Fichier téléversé avec succès sur Cloudinary',
