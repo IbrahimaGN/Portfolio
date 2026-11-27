@@ -1,6 +1,8 @@
 import { Component, OnInit } from '@angular/core';
+import { NgForm } from '@angular/forms';
 import { ApiService } from '../../services/api.service';
 import { Profile } from '../../core/models/portfolio.models';
+import { AdminAlertService } from '../shared/admin-alert.service';
 
 @Component({
   selector: 'app-profile-manager',
@@ -13,15 +15,23 @@ import { Profile } from '../../core/models/portfolio.models';
         </div>
       </div>
 
-      <!-- ALERTS -->
-      <div *ngIf="alertMessage" class="alert" [class.alert-success]="isSuccess" [class.alert-danger]="!isSuccess">
-        <i [class]="isSuccess ? 'fa-solid fa-circle-check' : 'fa-solid fa-triangle-exclamation'"></i>
-        <span>{{ alertMessage }}</span>
+      <!-- ÉTAT DE CHARGEMENT DU PROFIL -->
+      <div *ngIf="chargement" class="glass-card load-state">
+        <span><i class="fa-solid fa-spinner fa-spin"></i> Chargement du profil...</span>
+      </div>
+
+      <div *ngIf="erreurChargement" class="glass-card load-state load-error" role="alert">
+        <span><i class="fa-solid fa-triangle-exclamation"></i> Impossible de charger le profil. Le formulaire reste verrouillé pour ne pas écraser vos données.</span>
+        <button type="button" (click)="loadProfile()" class="btn-secondary">
+          <i class="fa-solid fa-rotate-right"></i> Réessayer
+        </button>
       </div>
 
       <div class="glass-card profile-form-card">
-        <form (ngSubmit)="saveProfile()" class="profile-form">
-          
+        <form #profileForm="ngForm" (ngSubmit)="saveProfile(profileForm)">
+        <!-- Tout le formulaire (uploads compris) est désactivé tant que le profil n'est pas chargé -->
+        <fieldset class="profile-form" [disabled]="!charge">
+                    
           <!-- AVATAR & CV UPLOAD SECTION -->
           <div class="media-section">
             <!-- Avatar -->
@@ -34,19 +44,21 @@ import { Profile } from '../../core/models/portfolio.models';
                 />
               </div>
               <div class="avatar-inputs">
-                <label class="form-label">Photo de profil / Avatar</label>
+                <label class="form-label" for="profile-avatarUrl">Photo de profil / Avatar</label>
                 <div class="upload-input-row">
-                  <input 
-                    type="text" 
-                    [(ngModel)]="profile.avatarUrl" 
-                    name="avatarUrl" 
-                    class="form-input" 
-                    placeholder="URL ou téléversez ci-contre" 
+                  <input
+                    type="text"
+                    id="profile-avatarUrl"
+                    [(ngModel)]="profile.avatarUrl"
+                    name="avatarUrl"
+                    maxlength="500"
+                    class="form-input"
+                    placeholder="URL ou téléversez ci-contre"
                   />
-                  <label class="btn-secondary upload-btn">
+                  <label class="btn-secondary upload-btn" [class.is-disabled]="!charge || uploadingAvatar">
                     <i class="fa-solid fa-camera"></i>
                     <span>{{ uploadingAvatar ? 'Upload...' : 'Photo' }}</span>
-                    <input type="file" (change)="onAvatarSelected($event)" accept="image/*" class="file-hidden" />
+                    <input type="file" (change)="onAvatarSelected($event)" [disabled]="!charge || uploadingAvatar" accept="image/*" class="file-hidden" aria-label="Téléverser une photo de profil" />
                   </label>
                 </div>
               </div>
@@ -54,19 +66,21 @@ import { Profile } from '../../core/models/portfolio.models';
 
             <!-- CV PDF -->
             <div class="cv-field-box">
-              <label class="form-label">Curriculum Vitae (PDF)</label>
+              <label class="form-label" for="profile-cvUrl">Curriculum Vitae (PDF)</label>
               <div class="upload-input-row">
-                <input 
-                  type="text" 
-                  [(ngModel)]="profile.cvUrl" 
-                  name="cvUrl" 
-                  class="form-input" 
-                  placeholder="URL du CV ou téléversez un PDF" 
+                <input
+                  type="text"
+                  id="profile-cvUrl"
+                  [(ngModel)]="profile.cvUrl"
+                  name="cvUrl"
+                  maxlength="500"
+                  class="form-input"
+                  placeholder="URL du CV ou téléversez un PDF"
                 />
-                <label class="btn-secondary upload-btn">
+                <label class="btn-secondary upload-btn" [class.is-disabled]="!charge || uploadingCv">
                   <i class="fa-solid fa-file-pdf"></i>
                   <span>{{ uploadingCv ? 'Upload...' : 'Uploader CV' }}</span>
-                  <input type="file" (change)="onCvSelected($event)" accept="application/pdf,image/*" class="file-hidden" />
+                  <input type="file" (change)="onCvSelected($event)" [disabled]="!charge || uploadingCv" accept="application/pdf,image/*" class="file-hidden" aria-label="Téléverser le CV" />
                 </label>
               </div>
               <p class="field-hint">Hébergé et servi via Cloudinary CDN</p>
@@ -75,11 +89,13 @@ import { Profile } from '../../core/models/portfolio.models';
 
           <div class="form-row">
             <div class="form-group">
-              <label class="form-label">Nom Complet *</label>
+              <label class="form-label" for="profile-fullName">Nom Complet *</label>
               <input 
                 type="text" 
-                [(ngModel)]="profile.fullName" 
-                name="fullName" 
+                id="profile-fullName"
+                [(ngModel)]="profile.fullName"
+                name="fullName"
+                maxlength="100"  
                 required 
                 class="form-input" 
                 placeholder="Alexandre Dupont" 
@@ -87,11 +103,13 @@ import { Profile } from '../../core/models/portfolio.models';
             </div>
 
             <div class="form-group">
-              <label class="form-label">Titre Professionnel / Métier *</label>
+              <label class="form-label" for="profile-title">Titre Professionnel / Métier *</label>
               <input 
                 type="text" 
-                [(ngModel)]="profile.title" 
-                name="title" 
+                id="profile-title"
+                [(ngModel)]="profile.title"
+                name="title"
+                maxlength="150"  
                 required 
                 class="form-input" 
                 placeholder="Lead Développeur Full Stack" 
@@ -100,10 +118,12 @@ import { Profile } from '../../core/models/portfolio.models';
           </div>
 
           <div class="form-group">
-            <label class="form-label">Bio & Présentation *</label>
+            <label class="form-label" for="profile-bio">Bio & Présentation *</label>
             <textarea 
-              [(ngModel)]="profile.bio" 
-              name="bio" 
+              id="profile-bio"
+              [(ngModel)]="profile.bio"
+              name="bio"
+              maxlength="5000"  
               required 
               rows="5" 
               class="form-textarea" 
@@ -113,11 +133,14 @@ import { Profile } from '../../core/models/portfolio.models';
 
           <div class="form-row">
             <div class="form-group">
-              <label class="form-label">Email de Contact *</label>
+              <label class="form-label" for="profile-email">Email de Contact *</label>
               <input 
-                type="email" 
-                [(ngModel)]="profile.email" 
-                name="email" 
+                type="email"
+                email
+                id="profile-email"
+                [(ngModel)]="profile.email"
+                name="email"
+                maxlength="254"  
                 required 
                 class="form-input" 
                 placeholder="contact@portfolio.com" 
@@ -125,11 +148,13 @@ import { Profile } from '../../core/models/portfolio.models';
             </div>
 
             <div class="form-group">
-              <label class="form-label">Numéro de Téléphone</label>
+              <label class="form-label" for="profile-phone">Numéro de Téléphone</label>
               <input 
                 type="text" 
-                [(ngModel)]="profile.phone" 
-                name="phone" 
+                id="profile-phone"
+                [(ngModel)]="profile.phone"
+                name="phone"
+                maxlength="30"  
                 class="form-input" 
                 placeholder="+33 6 12 34 56 78" 
               />
@@ -138,22 +163,26 @@ import { Profile } from '../../core/models/portfolio.models';
 
           <div class="form-row">
             <div class="form-group">
-              <label class="form-label">Localisation / Ville</label>
+              <label class="form-label" for="profile-location">Localisation / Ville</label>
               <input 
                 type="text" 
-                [(ngModel)]="profile.location" 
-                name="location" 
+                id="profile-location"
+                [(ngModel)]="profile.location"
+                name="location"
+                maxlength="150"  
                 class="form-input" 
                 placeholder="Paris, France (Full Remote disponible)" 
               />
             </div>
 
             <div class="form-group">
-              <label class="form-label">Statut Actuel</label>
+              <label class="form-label" for="profile-status">Statut Actuel</label>
               <input 
                 type="text" 
-                [(ngModel)]="profile.status" 
-                name="status" 
+                id="profile-status"
+                [(ngModel)]="profile.status"
+                name="status"
+                maxlength="150"  
                 class="form-input" 
                 placeholder="Disponible pour nouveaux projets" 
               />
@@ -166,22 +195,26 @@ import { Profile } from '../../core/models/portfolio.models';
             
             <div class="form-row">
               <div class="form-group">
-                <label class="form-label"><i class="fa-brands fa-github"></i> URL GitHub</label>
+                <label class="form-label" for="profile-githubUrl"><i class="fa-brands fa-github"></i> URL GitHub</label>
                 <input 
                   type="text" 
-                  [(ngModel)]="profile.githubUrl" 
-                  name="githubUrl" 
+                  id="profile-githubUrl"
+                  [(ngModel)]="profile.githubUrl"
+                  name="githubUrl"
+                  maxlength="500"  
                   class="form-input" 
                   placeholder="https://github.com/mon-compte" 
                 />
               </div>
 
               <div class="form-group">
-                <label class="form-label"><i class="fa-brands fa-linkedin"></i> URL LinkedIn</label>
+                <label class="form-label" for="profile-linkedinUrl"><i class="fa-brands fa-linkedin"></i> URL LinkedIn</label>
                 <input 
                   type="text" 
-                  [(ngModel)]="profile.linkedinUrl" 
-                  name="linkedinUrl" 
+                  id="profile-linkedinUrl"
+                  [(ngModel)]="profile.linkedinUrl"
+                  name="linkedinUrl"
+                  maxlength="500"  
                   class="form-input" 
                   placeholder="https://linkedin.com/in/mon-profil" 
                 />
@@ -189,11 +222,13 @@ import { Profile } from '../../core/models/portfolio.models';
             </div>
 
             <div class="form-group">
-              <label class="form-label"><i class="fa-brands fa-x-twitter"></i> URL Twitter / X</label>
+              <label class="form-label" for="profile-twitterUrl"><i class="fa-brands fa-x-twitter"></i> URL Twitter / X</label>
               <input 
                 type="text" 
-                [(ngModel)]="profile.twitterUrl" 
-                name="twitterUrl" 
+                id="profile-twitterUrl"
+                [(ngModel)]="profile.twitterUrl"
+                name="twitterUrl"
+                maxlength="500"  
                 class="form-input" 
                 placeholder="https://twitter.com/mon-compte" 
               />
@@ -201,11 +236,12 @@ import { Profile } from '../../core/models/portfolio.models';
           </div>
 
           <div class="form-actions">
-            <button type="submit" [disabled]="saving" class="btn-primary">
+            <button type="submit" [disabled]="saving || !charge" class="btn-primary">
               <span *ngIf="!saving"><i class="fa-solid fa-floppy-disk"></i> Enregistrer le profil</span>
               <span *ngIf="saving"><i class="fa-solid fa-spinner fa-spin"></i> Sauvegarde en cours...</span>
             </button>
           </div>
+        </fieldset>
         </form>
       </div>
     </div>
@@ -216,7 +252,10 @@ import { Profile } from '../../core/models/portfolio.models';
     .page-title { font-size: 1.75rem; font-weight: 800; }
     .page-subtitle { color: var(--text-muted); font-size: 0.9rem; }
     .profile-form-card { padding: 2rem; }
-    .profile-form { display: flex; flex-direction: column; gap: 1.5rem; }
+    .profile-form { display: flex; flex-direction: column; gap: 1.5rem; border: none; margin: 0; padding: 0; min-width: 0; }
+    .profile-form:disabled { opacity: 0.6; }
+    .load-state { padding: 1rem 1.25rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem; color: var(--text-muted); }
+    .load-error { color: var(--text-danger); }
     .media-section {
       display: grid;
       grid-template-columns: 1.2fr 1fr;
@@ -238,9 +277,10 @@ import { Profile } from '../../core/models/portfolio.models';
     .avatar-inputs { flex: 1; }
     .upload-input-row { display: flex; gap: 0.5rem; }
     .upload-btn { cursor: pointer; position: relative; white-space: nowrap; }
+    .upload-btn.is-disabled { opacity: 0.5; cursor: not-allowed; pointer-events: none; }
     .file-hidden { display: none; }
     .cv-field-box { display: flex; flex-direction: column; justify-content: center; }
-    .field-hint { font-size: 0.75rem; color: var(--text-muted); margin-top: 0.35rem; }
+    .field-hint { margin-top: 0.35rem; }
     .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
     @media (max-width: 600px) { .form-row { grid-template-columns: 1fr; } }
     .socials-section {
@@ -252,9 +292,6 @@ import { Profile } from '../../core/models/portfolio.models';
     }
     .section-subheading { font-size: 1.05rem; font-weight: 700; }
     .form-actions { display: flex; justify-content: flex-end; padding-top: 1rem; border-top: 1px solid var(--glass-border); }
-    .alert { display: flex; align-items: center; gap: 0.5rem; padding: 0.75rem 1rem; border-radius: 0.5rem; font-size: 0.85rem; }
-    .alert-success { background: rgba(16, 185, 129, 0.15); color: #34d399; }
-    .alert-danger { background: rgba(239, 68, 68, 0.15); color: #f87171; }
   `]
 })
 export class ProfileManagerComponent implements OnInit {
@@ -265,29 +302,50 @@ export class ProfileManagerComponent implements OnInit {
     email: ''
   };
 
+  // Tant que le profil n'est pas chargé, aucun enregistrement n'est possible
+  // (sinon le PUT enverrait des champs vides et écraserait le profil en base)
+  chargement = false;
+  charge = false;
+  erreurChargement = false;
+
   saving = false;
   uploadingAvatar = false;
   uploadingCv = false;
-  alertMessage = '';
-  isSuccess = true;
 
-  constructor(private api: ApiService) {}
+  constructor(private api: ApiService, private alertService: AdminAlertService) {}
 
   ngOnInit(): void {
     this.loadProfile();
   }
 
   loadProfile(): void {
-    this.api.getProfile().subscribe(res => {
-      if (res.success && res.data) {
-        this.profile = { ...res.data };
+    this.chargement = true;
+    this.charge = false;
+    this.erreurChargement = false;
+    this.api.getProfile().subscribe({
+      next: res => {
+        this.chargement = false;
+        if (res.success) {
+          // data peut être null si aucun profil n'existe encore : le formulaire sert alors à le créer
+          if (res.data) {
+            this.profile = { ...res.data };
+          }
+          this.charge = true;
+        } else {
+          this.erreurChargement = true;
+        }
+      },
+      error: () => {
+        this.chargement = false;
+        this.erreurChargement = true;
       }
     });
   }
 
   onAvatarSelected(event: any): void {
     const file: File = event.target.files[0];
-    if (file) {
+    event.target.value = '';
+    if (file && this.charge) {
       this.uploadingAvatar = true;
       this.api.uploadFile(file).subscribe({
         next: (res) => {
@@ -295,16 +353,22 @@ export class ProfileManagerComponent implements OnInit {
           if (res.success && res.url) {
             this.profile.avatarUrl = res.url;
             this.persistUploadedUrl('avatarUrl', res.url, 'Avatar téléversé avec succès');
+          } else {
+            this.alertService.erreur(res.message || 'Le téléversement de l’avatar a échoué.');
           }
         },
-        error: () => this.uploadingAvatar = false
+        error: (err) => {
+          this.uploadingAvatar = false;
+          this.alertService.erreurHttp(err, 'Le téléversement de l’avatar a échoué.');
+        }
       });
     }
   }
 
   onCvSelected(event: any): void {
     const file: File = event.target.files[0];
-    if (file) {
+    event.target.value = '';
+    if (file && this.charge) {
       this.uploadingCv = true;
       this.api.uploadFile(file).subscribe({
         next: (res) => {
@@ -312,48 +376,62 @@ export class ProfileManagerComponent implements OnInit {
           if (res.success && res.url) {
             this.profile.cvUrl = res.url;
             this.persistUploadedUrl('cvUrl', res.url, 'CV téléversé avec succès');
+          } else {
+            this.alertService.erreur(res.message || 'Le téléversement du CV a échoué.');
           }
         },
-        error: () => this.uploadingCv = false
+        error: (err) => {
+          this.uploadingCv = false;
+          this.alertService.erreurHttp(err, 'Le téléversement du CV a échoué.');
+        }
       });
     }
   }
 
+  // N'envoie que le champ modifié : le backend ne met à jour que les champs fournis
   private persistUploadedUrl(field: 'avatarUrl' | 'cvUrl', url: string, successMessage: string): void {
-    this.api.updateProfile({ ...this.profile, [field]: url }).subscribe({
+    // Aucun profil en base : un envoi partiel créerait un profil public avec des valeurs fictives
+    if (!this.profile.id) {
+      this.alertService.succes('Fichier téléversé : cliquez sur « Enregistrer » pour créer le profil avec ce fichier.');
+      return;
+    }
+    this.api.updateProfile({ [field]: url }).subscribe({
       next: (res) => {
         if (res.success) {
-          this.profile = { ...this.profile, ...(res.data || {}), [field]: url };
-          this.showAlert(successMessage, true);
+          this.profile = { ...this.profile, [field]: url, id: res.data?.id ?? this.profile.id };
+          this.alertService.succes(successMessage);
         } else {
-          this.showAlert(res.message || 'Le fichier a été téléversé, mais le profil n’a pas été enregistré.', false);
+          this.alertService.erreur(res.message || 'Le fichier a été téléversé, mais le profil n’a pas été enregistré.');
         }
       },
-      error: () => this.showAlert('Le fichier a été téléversé, mais le profil n’a pas été enregistré.', false)
+      error: (err) => this.alertService.erreurHttp(err, 'Le fichier a été téléversé, mais le profil n’a pas été enregistré.')
     });
   }
 
-  saveProfile(): void {
+  saveProfile(form: NgForm): void {
+    if (!this.charge) {
+      return;
+    }
+    if (form.invalid) {
+      form.control.markAllAsTouched();
+      this.alertService.erreur('Veuillez corriger les champs en erreur (champs * obligatoires, email valide).');
+      return;
+    }
+
     this.saving = true;
     this.api.updateProfile(this.profile).subscribe({
       next: (res) => {
         this.saving = false;
         if (res.success) {
-          this.showAlert('Profil enregistré avec succès !', true);
+          this.alertService.succes('Profil enregistré avec succès !');
         } else {
-          this.showAlert(res.message || 'Erreur lors de la sauvegarde', false);
+          this.alertService.erreur(res.message || 'Erreur lors de la sauvegarde');
         }
       },
       error: (err) => {
         this.saving = false;
-        this.showAlert(err.error?.message || 'Erreur serveur', false);
+        this.alertService.erreurHttp(err, 'Erreur serveur');
       }
     });
-  }
-
-  private showAlert(msg: string, success: boolean): void {
-    this.alertMessage = msg;
-    this.isSuccess = success;
-    setTimeout(() => this.alertMessage = '', 4000);
   }
 }

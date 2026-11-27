@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { NgForm } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 
@@ -13,43 +14,63 @@ import { AuthService } from '../../services/auth.service';
           <p>Connectez-vous pour gérer votre portfolio en temps réel</p>
         </div>
 
-        <div *ngIf="errorMessage" class="error-alert">
+        <div *ngIf="errorMessage" class="error-alert" role="alert">
           <i class="fa-solid fa-circle-exclamation"></i>
           <span>{{ errorMessage }}</span>
         </div>
 
-        <form (ngSubmit)="onLogin()" class="login-form">
+        <form #loginForm="ngForm" (ngSubmit)="onLogin(loginForm)" class="login-form">
           <div class="form-group">
-            <label class="form-label">Adresse Email</label>
+            <label class="form-label" for="login-email">Adresse Email</label>
             <div class="input-with-icon">
-              <i class="fa-solid fa-envelope"></i>
-              <input 
-                type="email" 
-                [(ngModel)]="email" 
-                name="email" 
-                required 
-                placeholder="admin@portfolio.com" 
-                class="form-input" 
+              <i class="fa-solid fa-envelope" aria-hidden="true"></i>
+              <input
+                type="email"
+                id="login-email"
+                [(ngModel)]="email"
+                #emailCtrl="ngModel"
+                name="email"
+                required
+                email
+                maxlength="254"
+                autocomplete="username"
+                placeholder="admin@portfolio.com"
+                class="form-input"
               />
             </div>
+            <span *ngIf="emailCtrl.invalid && (emailCtrl.touched || loginForm.submitted)" class="field-error">
+              {{ emailCtrl.errors?.['required'] ? 'L’adresse email est obligatoire.' : 'Adresse email invalide.' }}
+            </span>
           </div>
 
           <div class="form-group">
-            <label class="form-label">Mot de passe</label>
+            <label class="form-label" for="login-password">Mot de passe</label>
             <div class="input-with-icon">
-              <i class="fa-solid fa-lock"></i>
-              <input 
-                [type]="showPassword ? 'text' : 'password'" 
-                [(ngModel)]="password" 
-                name="password" 
-                required 
-                placeholder="••••••••••••" 
-                class="form-input" 
+              <i class="fa-solid fa-lock" aria-hidden="true"></i>
+              <input
+                [type]="showPassword ? 'text' : 'password'"
+                id="login-password"
+                [(ngModel)]="password"
+                #passwordCtrl="ngModel"
+                name="password"
+                required
+                autocomplete="current-password"
+                placeholder="••••••••••••"
+                class="form-input"
               />
-              <button type="button" (click)="showPassword = !showPassword" class="eye-toggle">
-                <i [class]="showPassword ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye'"></i>
+              <button
+                type="button"
+                (click)="showPassword = !showPassword"
+                class="eye-toggle"
+                [attr.aria-label]="showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'"
+                [attr.aria-pressed]="showPassword"
+              >
+                <i [class]="showPassword ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye'" aria-hidden="true"></i>
               </button>
             </div>
+            <span *ngIf="passwordCtrl.invalid && (passwordCtrl.touched || loginForm.submitted)" class="field-error">
+              Le mot de passe est obligatoire.
+            </span>
           </div>
 
           <button type="submit" [disabled]="loading" class="btn-primary submit-btn">
@@ -173,9 +194,10 @@ export class AdminLoginComponent {
 
   constructor(private authService: AuthService, private router: Router) {}
 
-  onLogin(): void {
-    if (!this.email || !this.password) {
-      this.errorMessage = 'Veuillez saisir votre email et votre mot de passe.';
+  onLogin(form: NgForm): void {
+    if (form.invalid) {
+      form.control.markAllAsTouched();
+      this.errorMessage = 'Veuillez saisir une adresse email valide et votre mot de passe.';
       return;
     }
 

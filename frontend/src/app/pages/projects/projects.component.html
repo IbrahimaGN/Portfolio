@@ -30,12 +30,19 @@
         [(ngModel)]="searchQuery" 
         (input)="onSearchChange()" 
         placeholder="Rechercher par mot-clé, techno..." 
+        aria-label="Rechercher un projet par mot-clé ou technologie"
         class="search-input"
       />
-      <button *ngIf="searchQuery" (click)="searchQuery = ''; onSearchChange()" class="clear-btn">
-        <i class="fa-solid fa-xmark"></i>
+      <button *ngIf="searchQuery" type="button" (click)="searchQuery = ''; onSearchChange()" class="clear-btn" aria-label="Effacer la recherche">
+        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
       </button>
     </div>
+  </div>
+
+  <!-- CONTENU HORS LIGNE (API injoignable : projets de repli) -->
+  <div *ngIf="!loading && horsLigne" class="status-banner" role="status">
+    <i class="fa-solid fa-wifi" aria-hidden="true"></i>
+    <span>Contenu hors ligne : impossible de joindre le serveur, une sélection enregistrée de projets est affichée.</span>
   </div>
 
   <!-- LOADING SPINNER -->
@@ -87,10 +94,10 @@
         </div>
 
         <div class="project-actions" (click)="$event.stopPropagation()">
-          <a *ngIf="project.demoUrl" [href]="project.demoUrl" target="_blank" class="action-btn demo" title="Démo Live">
+          <a *ngIf="project.demoUrl" [href]="project.demoUrl" target="_blank" rel="noopener noreferrer" class="action-btn demo" title="Démo Live">
             <i class="fa-solid fa-arrow-up-right-from-square"></i> Live Demo
           </a>
-          <a *ngIf="project.githubUrl" [href]="project.githubUrl" target="_blank" class="action-btn github" title="Code GitHub">
+          <a *ngIf="project.githubUrl" [href]="project.githubUrl" target="_blank" rel="noopener noreferrer" class="action-btn github" title="Code GitHub">
             <i class="fa-brands fa-github"></i> Code
           </a>
         </div>
@@ -118,9 +125,9 @@
 
   <!-- PROJECT DETAILS MODAL -->
   <div *ngIf="selectedProject" class="modal-backdrop" (click)="closeProjectModal()">
-    <div class="modal-content glass-card" (click)="$event.stopPropagation()">
-      <button class="modal-close" (click)="closeProjectModal()">
-        <i class="fa-solid fa-xmark"></i>
+    <div class="modal-content glass-card" (click)="$event.stopPropagation()" role="dialog" aria-modal="true" aria-labelledby="project-detail-title">
+      <button type="button" class="modal-close" (click)="closeProjectModal()" aria-label="Fermer">
+        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
       </button>
 
       <div class="modal-header-image">
@@ -134,13 +141,13 @@
         <div class="modal-title-row">
           <div>
             <span class="badge badge-cyan">{{ selectedProject.category }}</span>
-            <h2 class="modal-title">{{ selectedProject.title }}</h2>
+            <h2 class="modal-title" id="project-detail-title">{{ selectedProject.title }}</h2>
           </div>
           <div class="modal-links">
-            <a *ngIf="selectedProject.demoUrl" [href]="selectedProject.demoUrl" target="_blank" class="btn-primary">
+            <a *ngIf="selectedProject.demoUrl" [href]="selectedProject.demoUrl" target="_blank" rel="noopener noreferrer" class="btn-primary">
               <i class="fa-solid fa-globe"></i> Démo Live
             </a>
-            <a *ngIf="selectedProject.githubUrl" [href]="selectedProject.githubUrl" target="_blank" class="btn-secondary">
+            <a *ngIf="selectedProject.githubUrl" [href]="selectedProject.githubUrl" target="_blank" rel="noopener noreferrer" class="btn-secondary">
               <i class="fa-brands fa-github"></i> Code GitHub
             </a>
           </div>

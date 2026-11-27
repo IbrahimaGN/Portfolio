@@ -1,4 +1,6 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import { NavigationEnd, NavigationError, Router } from '@angular/router';
+import { Subscription } from 'rxjs';
 import { ThemeService } from './services/theme.service';
 
 @Component({
@@ -6,12 +8,46 @@ import { ThemeService } from './services/theme.service';
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.scss']
 })
-export class AppComponent implements OnInit {
+export class AppComponent implements OnInit, OnDestroy {
   title = 'portfolio-frontend';
 
-  constructor(private themeService: ThemeService) {}
+  // Sur /admin, la navbar et le footer publics sont masqués (l'admin a son propre menu)
+  isAdminRoute = this.estRouteAdmin(window.location.pathname);
+
+  private navigationSub?: Subscription;
+
+  constructor(private themeService: ThemeService, private router: Router) {}
 
   ngOnInit(): void {
     this.themeService.initTheme();
+
+    this.navigationSub = this.router.events.subscribe(event => {
+      if (event instanceof NavigationEnd) {
+        this.isAdminRoute = this.estRouteAdmin(event.urlAfterRedirects);
+      } else if (event instanceof NavigationError && this.estEchecChargementModule(event.error)) {
+        // Après un redéploiement, un onglet resté ouvert réclame un ancien fichier JS qui n'existe plus :
+        // on recharge la page sur l'URL demandée pour récupérer la nouvelle version
+        // (une seule fois par minute, pour éviter une boucle si le réseau est coupé)
+        const cle = 'rechargement_module';
+        const dernier = Number(sessionStorage.getItem(cle) || 0);
+        if (Date.now() - dernier > 60_000) {
+          sessionStorage.setItem(cle, String(Date.now()));
+          window.location.assign(event.url);
+        }
+      }
+    });
+  }
+
+  private estEchecChargementModule(erreur: unknown): boolean {
+    const texte = String((erreur as { message?: string })?.message ?? erreur);
+    return /ChunkLoadError|Loading chunk [\w-]+ failed|Failed to fetch dynamically imported module/i.test(texte);
+  }
+
+  ngOnDestroy(): void {
+    this.navigationSub?.unsubscribe();
+  }
+
+  private estRouteAdmin(url: string): boolean {
+    return url === '/admin' || url.startsWith('/admin/') || url.startsWith('/admin?');
   }
 }

@@ -29,19 +29,26 @@
       <!-- Action Buttons -->
       <div class="nav-actions">
         <!-- Theme Toggle -->
-        <button (click)="toggleTheme()" class="icon-btn" [title]="isDark ? 'Passer en mode clair' : 'Passer en mode sombre'">
-          <i [class]="isDark ? 'fa-solid fa-sun' : 'fa-solid fa-moon'"></i>
+        <button type="button" (click)="toggleTheme()" class="icon-btn" [title]="isDark ? 'Passer en mode clair' : 'Passer en mode sombre'" [attr.aria-label]="isDark ? 'Passer en mode clair' : 'Passer en mode sombre'">
+          <i [class]="isDark ? 'fa-solid fa-sun' : 'fa-solid fa-moon'" aria-hidden="true"></i>
         </button>
 
         <!-- Mobile Toggle Button -->
-        <button class="mobile-toggle" (click)="toggleMenu()" aria-label="Menu Mobile">
-          <i [class]="isMenuOpen ? 'fa-solid fa-xmark' : 'fa-solid fa-bars-staggered'"></i>
+        <button
+          type="button"
+          class="mobile-toggle"
+          (click)="toggleMenu()"
+          [attr.aria-label]="isMenuOpen ? 'Fermer le menu' : 'Ouvrir le menu'"
+          [attr.aria-expanded]="isMenuOpen"
+          aria-controls="mobile-menu"
+        >
+          <i [class]="isMenuOpen ? 'fa-solid fa-xmark' : 'fa-solid fa-bars-staggered'" aria-hidden="true"></i>
         </button>
       </div>
     </nav>
 
     <!-- Mobile Drawer Menu -->
-    <div class="mobile-menu glass-card" [class.open]="isMenuOpen">
+    <div id="mobile-menu" class="mobile-menu glass-card" [class.open]="isMenuOpen">
       <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}" class="mobile-link" (click)="closeMenu()">
         <i class="fa-solid fa-house"></i> Accueil
       </a>

@@ -11,6 +11,12 @@
         </span>
       </div>
 
+      <!-- API injoignable : les informations affichées sont celles enregistrées dans le site -->
+      <div *ngIf="erreurProfil" class="status-banner" role="status" style="margin-bottom: 1.25rem;">
+        <i class="fa-solid fa-wifi" aria-hidden="true"></i>
+        <span>Contenu hors ligne : les informations de profil n'ont pas pu être actualisées.</span>
+      </div>
+
       <div class="hero-grid">
         <div class="hero-text">
           <h2 class="hero-greeting">Bonjour, je suis</h2>
@@ -35,16 +41,16 @@
 
           <!-- Social Quick Links -->
           <div class="hero-socials">
-            <a *ngIf="profile?.githubUrl" [href]="profile?.githubUrl" target="_blank" class="social-btn" title="GitHub">
+            <a *ngIf="profile?.githubUrl" [href]="profile?.githubUrl" target="_blank" rel="noopener noreferrer" class="social-btn" title="GitHub">
               <i class="fa-brands fa-github"></i>
             </a>
-            <a *ngIf="profile?.linkedinUrl" [href]="profile?.linkedinUrl" target="_blank" class="social-btn" title="LinkedIn">
+            <a *ngIf="profile?.linkedinUrl" [href]="profile?.linkedinUrl" target="_blank" rel="noopener noreferrer" class="social-btn" title="LinkedIn">
               <i class="fa-brands fa-linkedin-in"></i>
             </a>
-            <a href="https://wa.me/221785187505" target="_blank" rel="noopener" class="social-btn" title="WhatsApp">
+            <a href="https://wa.me/221785187505" target="_blank" rel="noopener noreferrer" class="social-btn" title="WhatsApp">
               <i class="fa-brands fa-whatsapp"></i>
             </a>
-            <a *ngIf="profile?.twitterUrl" [href]="profile?.twitterUrl" target="_blank" class="social-btn" title="Twitter">
+            <a *ngIf="profile?.twitterUrl" [href]="profile?.twitterUrl" target="_blank" rel="noopener noreferrer" class="social-btn" title="Twitter">
               <i class="fa-brands fa-x-twitter"></i>
             </a>
             <a *ngIf="profile?.email" [href]="'mailto:' + profile?.email" class="social-btn" title="Email">
@@ -103,6 +109,11 @@
       <p class="section-subtitle">Découvrez une sélection de mes réalisations les plus marquantes.</p>
     </div>
 
+    <div *ngIf="erreurProjets" class="status-banner status-error" role="status">
+      <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+      <span>Impossible de charger les projets pour le moment.</span>
+    </div>
+
     <div class="projects-grid">
       <div *ngFor="let project of featuredProjects" class="project-card glass-card-interactive">
         <div class="project-image-container">
@@ -112,10 +123,10 @@
             class="project-image"
           />
           <div class="project-overlay">
-            <a *ngIf="project.demoUrl" [href]="project.demoUrl" target="_blank" class="overlay-btn" title="Voir la démo en direct">
+            <a *ngIf="project.demoUrl" [href]="project.demoUrl" target="_blank" rel="noopener noreferrer" class="overlay-btn" title="Voir la démo en direct">
               <i class="fa-solid fa-arrow-up-right-from-square"></i>
             </a>
-            <a *ngIf="project.githubUrl" [href]="project.githubUrl" target="_blank" class="overlay-btn" title="Code source GitHub">
+            <a *ngIf="project.githubUrl" [href]="project.githubUrl" target="_blank" rel="noopener noreferrer" class="overlay-btn" title="Code source GitHub">
               <i class="fa-brands fa-github"></i>
             </a>
           </div>
@@ -154,6 +165,11 @@
       </div>
       <h2 class="section-title">Compétences & <span class="text-gradient">Technologies</span></h2>
       <p class="section-subtitle">Technologies de pointe utilisées au quotidien pour créer des solutions robustes.</p>
+    </div>
+
+    <div *ngIf="erreurCompetences" class="status-banner status-error" role="status">
+      <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+      <span>Impossible de charger les compétences pour le moment.</span>
     </div>
 
     <div class="skills-grid">

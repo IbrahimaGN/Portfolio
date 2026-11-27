@@ -1,6 +1,9 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, HostListener, OnInit } from '@angular/core';
+import { NgForm } from '@angular/forms';
 import { ApiService } from '../../services/api.service';
 import { Skill } from '../../core/models/portfolio.models';
+import { CATEGORIES_COMPETENCES, categoriesAvecValeur } from '../../core/constants/categories';
+import { AdminAlertService } from '../shared/admin-alert.service';
 
 @Component({
   selector: 'app-skills-manager',
@@ -16,10 +19,13 @@ import { Skill } from '../../core/models/portfolio.models';
         </button>
       </div>
 
-      <!-- ALERTS -->
-      <div *ngIf="alertMessage" class="alert" [class.alert-success]="isSuccess" [class.alert-danger]="!isSuccess">
-        <i [class]="isSuccess ? 'fa-solid fa-circle-check' : 'fa-solid fa-triangle-exclamation'"></i>
-        <span>{{ alertMessage }}</span>
+      <div *ngIf="loading" class="glass-card state-box">
+        <i class="fa-solid fa-spinner fa-spin"></i> Chargement des compétences...
+      </div>
+
+      <div *ngIf="!loading && loadError" class="glass-card state-box">
+        <p>Impossible de charger les compétences pour le moment.</p>
+        <button type="button" (click)="loadSkills()" class="btn-secondary"><i class="fa-solid fa-rotate-right"></i> Réessayer</button>
       </div>
 
       <!-- SKILLS GRID -->
@@ -31,11 +37,11 @@ import { Skill } from '../../core/models/portfolio.models';
               <span class="skill-category">{{ skill.category }}</span>
             </div>
             <div class="card-actions">
-              <button (click)="openEditModal(skill)" class="icon-action-btn edit" title="Modifier">
-                <i class="fa-solid fa-pen-to-square"></i>
+              <button type="button" (click)="openEditModal(skill)" class="icon-action-btn edit" title="Modifier" [attr.aria-label]="'Modifier la compétence ' + skill.name">
+                <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
               </button>
-              <button (click)="deleteSkill(skill.id!)" class="icon-action-btn delete" title="Supprimer">
-                <i class="fa-solid fa-trash-can"></i>
+              <button type="button" (click)="deleteSkill(skill.id!)" class="icon-action-btn delete" title="Supprimer" [attr.aria-label]="'Supprimer la compétence ' + skill.name">
+                <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
               </button>
             </div>
           </div>
@@ -59,20 +65,22 @@ import { Skill } from '../../core/models/portfolio.models';
 
       <!-- CREATE / EDIT MODAL -->
       <div *ngIf="showModal" class="modal-backdrop" (click)="closeModal()">
-        <div class="modal-card glass-card" (click)="$event.stopPropagation()">
+        <div class="modal-card glass-card" (click)="$event.stopPropagation()" role="dialog" aria-modal="true" aria-labelledby="skill-modal-title">
           <div class="modal-header">
-            <h3>{{ isEditing ? 'Modifier la compétence' : 'Ajouter une compétence' }}</h3>
-            <button class="close-btn" (click)="closeModal()"><i class="fa-solid fa-xmark"></i></button>
+            <h3 id="skill-modal-title">{{ isEditing ? 'Modifier la compétence' : 'Ajouter une compétence' }}</h3>
+            <button type="button" class="close-btn" (click)="closeModal()" aria-label="Fermer"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
           </div>
 
-          <form (ngSubmit)="saveSkill()" class="modal-form">
+          <form #skillForm="ngForm" (ngSubmit)="saveSkill(skillForm)" class="modal-form">
             <div class="form-group">
-              <label class="form-label">Nom de la technologie / compétence *</label>
-              <input 
-                type="text" 
-                [(ngModel)]="currentSkill.name" 
-                name="name" 
-                required 
+              <label class="form-label" for="skill-name">Nom de la technologie / compétence *</label>
+              <input
+                type="text"
+                id="skill-name"
+                [(ngModel)]="currentSkill.name"
+                name="name"
+                required
+                maxlength="100"  
                 class="form-input" 
                 placeholder="Ex: Angular, PostgreSQL, Docker..." 
               />
@@ -80,25 +88,23 @@ import { Skill } from '../../core/models/portfolio.models';
 
             <div class="form-row">
               <div class="form-group">
-                <label class="form-label">Catégorie *</label>
-                <select [(ngModel)]="currentSkill.category" name="category" required class="form-select">
-                  <option value="Frontend">Frontend</option>
-                  <option value="Backend">Backend</option>
-                  <option value="Database">Database</option>
-                  <option value="DevOps">DevOps</option>
-                  <option value="Design & UX">Design & UX</option>
-                  <option value="Tools">Outils / Méthodes</option>
+                <label class="form-label" for="skill-category">Catégorie *</label>
+                <select id="skill-category" [(ngModel)]="currentSkill.category" name="category" required class="form-select">
+                  <option *ngFor="let cat of categoriesDisponibles" [value]="cat">{{ cat }}</option>
                 </select>
               </div>
 
               <div class="form-group">
-                <label class="form-label">Niveau de maîtrise ({{ currentSkill.level }}%) *</label>
-                <input 
-                  type="range" 
-                  min="10" 
-                  max="100" 
-                  [(ngModel)]="currentSkill.level" 
-                  name="level" 
+                <label class="form-label" for="skill-level">Niveau de maîtrise ({{ currentSkill.level }}%) *</label>
+                <input
+                  type="range"
+                  id="skill-level"
+                  min="0"
+                  max="100"
+                  step="1"
+                  required
+                  [(ngModel)]="currentSkill.level"
+                  name="level"  
                   class="range-slider" 
                 />
               </div>
@@ -197,34 +203,43 @@ import { Skill } from '../../core/models/portfolio.models';
     .close-btn { background: none; border: none; color: var(--text-muted); font-size: 1.25rem; cursor: pointer; }
     .modal-form { display: flex; flex-direction: column; gap: 1.25rem; }
     .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    @media (max-width: 600px) { .form-row { grid-template-columns: 1fr; } }
+    .state-box { padding: 1.5rem; text-align: center; color: var(--text-muted); display: flex; flex-direction: column; align-items: center; gap: 0.75rem; }
     .range-slider { width: 100%; margin-top: 0.5rem; accent-color: var(--accent-primary); }
     .checkbox-row { margin: 0.25rem 0; }
     .checkbox-label { display: flex; align-items: center; gap: 0.5rem; cursor: pointer; font-size: 0.85rem; }
     .modal-actions { display: flex; justify-content: flex-end; gap: 0.75rem; padding-top: 1rem; border-top: 1px solid var(--glass-border); }
-    .alert { display: flex; align-items: center; gap: 0.5rem; padding: 0.75rem 1rem; border-radius: 0.5rem; font-size: 0.85rem; }
-    .alert-success { background: rgba(16, 185, 129, 0.15); color: #34d399; }
-    .alert-danger { background: rgba(239, 68, 68, 0.15); color: #f87171; }
   `]
 })
 export class SkillsManagerComponent implements OnInit {
   skills: Skill[] = [];
   loading = true;
+  loadError = false;
   showModal = false;
   isEditing = false;
   saving = false;
-  alertMessage = '';
-  isSuccess = true;
+
+  categoriesDisponibles: string[] = [...CATEGORIES_COMPETENCES];
 
   currentSkill: Skill = this.getBlankSkill();
 
-  constructor(private api: ApiService) {}
+  constructor(private api: ApiService, private alertService: AdminAlertService) {}
 
   ngOnInit(): void {
     this.loadSkills();
   }
 
+  // Fermeture de la modale avec la touche Échap
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    if (this.showModal) {
+      this.closeModal();
+    }
+  }
+
   loadSkills(): void {
     this.loading = true;
+    this.loadError = false;
     this.api.getSkills().subscribe({
       next: res => {
         if (res.success && res.data) {
@@ -232,7 +247,11 @@ export class SkillsManagerComponent implements OnInit {
         }
         this.loading = false;
       },
-      error: () => this.loading = false
+      error: err => {
+        this.loading = false;
+        this.loadError = true;
+        this.alertService.erreurHttp(err, 'Impossible de charger les compétences.');
+      }
     });
   }
 
@@ -248,12 +267,15 @@ export class SkillsManagerComponent implements OnInit {
   openCreateModal(): void {
     this.isEditing = false;
     this.currentSkill = this.getBlankSkill();
+    this.categoriesDisponibles = [...CATEGORIES_COMPETENCES];
     this.showModal = true;
   }
 
   openEditModal(skill: Skill): void {
     this.isEditing = true;
     this.currentSkill = { ...skill };
+    // Une catégorie inconnue en base reste proposée pour ne pas vider le select
+    this.categoriesDisponibles = categoriesAvecValeur(CATEGORIES_COMPETENCES, skill.category);
     this.showModal = true;
   }
 
@@ -261,23 +283,37 @@ export class SkillsManagerComponent implements OnInit {
     this.showModal = false;
   }
 
-  saveSkill(): void {
+  saveSkill(form: NgForm): void {
+    if (form.invalid) {
+      form.control.markAllAsTouched();
+      this.alertService.erreur('Veuillez renseigner le nom et la catégorie de la compétence.');
+      return;
+    }
+
+    // Le niveau doit être un entier compris entre 0 et 100
+    const niveau = Number(this.currentSkill.level);
+    if (!Number.isFinite(niveau) || niveau < 0 || niveau > 100) {
+      this.alertService.erreur('Le niveau de maîtrise doit être compris entre 0 et 100.');
+      return;
+    }
+    this.currentSkill.level = Math.round(niveau);
+
     this.saving = true;
     if (this.isEditing && this.currentSkill.id) {
       this.api.updateSkill(this.currentSkill.id, this.currentSkill).subscribe({
         next: (res) => {
           this.saving = false;
           if (res.success) {
-            this.showAlert('Compétence mise à jour !', true);
+            this.alertService.succes('Compétence mise à jour !');
             this.closeModal();
             this.loadSkills();
           } else {
-            this.showAlert(res.message || 'Erreur lors de la mise à jour', false);
+            this.alertService.erreur(res.message || 'Erreur lors de la mise à jour');
           }
         },
         error: (err) => {
           this.saving = false;
-          this.showAlert(err.error?.message || 'Erreur serveur', false);
+          this.alertService.erreurHttp(err, 'Erreur serveur');
         }
       });
     } else {
@@ -285,16 +321,16 @@ export class SkillsManagerComponent implements OnInit {
         next: (res) => {
           this.saving = false;
           if (res.success) {
-            this.showAlert('Compétence ajoutée avec succès !', true);
+            this.alertService.succes('Compétence ajoutée avec succès !');
             this.closeModal();
             this.loadSkills();
           } else {
-            this.showAlert(res.message || 'Erreur lors de l’ajout', false);
+            this.alertService.erreur(res.message || 'Erreur lors de l’ajout');
           }
         },
         error: (err) => {
           this.saving = false;
-          this.showAlert(err.error?.message || 'Erreur serveur', false);
+          this.alertService.erreurHttp(err, 'Erreur serveur');
         }
       });
     }
@@ -304,16 +340,11 @@ export class SkillsManagerComponent implements OnInit {
     if (confirm('Supprimer cette compétence ?')) {
       this.api.deleteSkill(id).subscribe({
         next: () => {
-          this.showAlert('Compétence supprimée avec succès', true);
+          this.alertService.succes('Compétence supprimée avec succès');
           this.loadSkills();
-        }
+        },
+        error: (err) => this.alertService.erreurHttp(err, 'La suppression de la compétence a échoué.')
       });
     }
-  }
-
-  private showAlert(msg: string, success: boolean): void {
-    this.alertMessage = msg;
-    this.isSuccess = success;
-    setTimeout(() => this.alertMessage = '', 4000);
   }
 }

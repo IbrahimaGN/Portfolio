@@ -47,16 +47,16 @@
         <div class="social-links-box">
           <span class="social-title">Retrouvez-moi sur les réseaux</span>
           <div class="social-icons-row">
-            <a *ngIf="profile?.githubUrl" [href]="profile?.githubUrl" target="_blank" class="social-bubble" title="GitHub">
+            <a *ngIf="profile?.githubUrl" [href]="profile?.githubUrl" target="_blank" rel="noopener noreferrer" class="social-bubble" title="GitHub">
               <i class="fa-brands fa-github"></i>
             </a>
-            <a *ngIf="profile?.linkedinUrl" [href]="profile?.linkedinUrl" target="_blank" class="social-bubble" title="LinkedIn">
+            <a *ngIf="profile?.linkedinUrl" [href]="profile?.linkedinUrl" target="_blank" rel="noopener noreferrer" class="social-bubble" title="LinkedIn">
               <i class="fa-brands fa-linkedin-in"></i>
             </a>
-            <a href="https://wa.me/221785187505" target="_blank" rel="noopener" class="social-bubble" title="WhatsApp">
+            <a href="https://wa.me/221785187505" target="_blank" rel="noopener noreferrer" class="social-bubble" title="WhatsApp">
               <i class="fa-brands fa-whatsapp"></i>
             </a>
-            <a *ngIf="profile?.twitterUrl" [href]="profile?.twitterUrl" target="_blank" class="social-bubble" title="Twitter / X">
+            <a *ngIf="profile?.twitterUrl" [href]="profile?.twitterUrl" target="_blank" rel="noopener noreferrer" class="social-bubble" title="Twitter / X">
               <i class="fa-brands fa-x-twitter"></i>
             </a>
           </div>
@@ -70,72 +70,110 @@
         <h3 class="form-title">Envoyez-moi un Message</h3>
 
         <!-- SUCCESS ALERT -->
-        <div *ngIf="successMessage" class="alert alert-success">
+        <div *ngIf="successMessage" class="alert alert-success" role="status">
           <i class="fa-solid fa-circle-check"></i>
           <span>{{ successMessage }}</span>
         </div>
 
         <!-- ERROR ALERT -->
-        <div *ngIf="errorMessage" class="alert alert-danger">
+        <div *ngIf="errorMessage" class="alert alert-danger" role="alert">
           <i class="fa-solid fa-triangle-exclamation"></i>
           <span>{{ errorMessage }}</span>
         </div>
 
-        <form (ngSubmit)="onSubmit()" class="contact-form">
+        <form #f="ngForm" (ngSubmit)="onSubmit(f)" class="contact-form">
           <!-- Champ piège anti-robots : invisible pour les visiteurs, doit rester vide -->
           <div aria-hidden="true" style="position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden;">
             <label>Ne pas remplir
               <input type="text" name="website" [(ngModel)]="formData.website" tabindex="-1" autocomplete="off">
             </label>
           </div>
+          <!-- Contraintes alignées sur la validation du backend (contactController) -->
           <div class="form-row">
             <div class="form-group">
-              <label class="form-label">Votre Nom *</label>
-              <input 
-                type="text" 
-                [(ngModel)]="formData.name" 
-                name="name" 
-                required 
-                placeholder="Ex: Jean Dupont" 
-                class="form-input" 
+              <label class="form-label" for="contact-name">Votre Nom *</label>
+              <input
+                type="text"
+                id="contact-name"
+                [(ngModel)]="formData.name"
+                #nameCtrl="ngModel"
+                name="name"
+                required
+                minlength="2"
+                maxlength="100"
+                autocomplete="name"
+                placeholder="Ex: Jean Dupont"
+                class="form-input"
+                [attr.aria-invalid]="nameCtrl.invalid && nameCtrl.touched"
+                [attr.aria-describedby]="nameCtrl.invalid && nameCtrl.touched ? 'contact-name-error' : null"
               />
+              <span *ngIf="nameCtrl.invalid && nameCtrl.touched" id="contact-name-error" class="field-error">
+                {{ nameCtrl.errors?.['required'] ? 'Le nom est obligatoire.' : 'Le nom doit contenir entre 2 et 100 caractères.' }}
+              </span>
             </div>
             <div class="form-group">
-              <label class="form-label">Votre Email *</label>
-              <input 
-                type="email" 
-                [(ngModel)]="formData.email" 
-                name="email" 
-                required 
-                placeholder="jean.dupont@example.com" 
-                class="form-input" 
+              <label class="form-label" for="contact-email">Votre Email *</label>
+              <input
+                type="email"
+                id="contact-email"
+                [(ngModel)]="formData.email"
+                #emailCtrl="ngModel"
+                name="email"
+                required
+                maxlength="254"
+                pattern="[^\s@]+@[^\s@]+\.[^\s@]{2,}"
+                autocomplete="email"
+                placeholder="jean.dupont@example.com"
+                class="form-input"
+                [attr.aria-invalid]="emailCtrl.invalid && emailCtrl.touched"
+                [attr.aria-describedby]="emailCtrl.invalid && emailCtrl.touched ? 'contact-email-error' : null"
               />
+              <span *ngIf="emailCtrl.invalid && emailCtrl.touched" id="contact-email-error" class="field-error">
+                {{ emailCtrl.errors?.['required'] ? 'L’adresse email est obligatoire.' : 'Veuillez saisir une adresse email valide (ex. nom@domaine.com).' }}
+              </span>
             </div>
           </div>
 
           <div class="form-group">
-            <label class="form-label">Sujet</label>
-            <input 
-              type="text" 
-              [(ngModel)]="formData.subject" 
-              name="subject" 
-              placeholder="Ex: Proposition de mission Full Stack / Demande de devis" 
-              class="form-input" 
+            <label class="form-label" for="contact-subject">Sujet</label>
+            <input
+              type="text"
+              id="contact-subject"
+              [(ngModel)]="formData.subject"
+              #subjectCtrl="ngModel"
+              name="subject"
+              maxlength="200"
+              placeholder="Ex: Proposition de mission Full Stack / Demande de devis"
+              class="form-input"
             />
+            <span *ngIf="subjectCtrl.invalid && subjectCtrl.touched" class="field-error">
+              Le sujet ne doit pas dépasser 200 caractères.
+            </span>
           </div>
 
           <div class="form-group">
-            <label class="form-label">Message *</label>
-            <textarea 
-              [(ngModel)]="formData.message" 
-              name="message" 
-              required 
-              rows="5" 
-              placeholder="Décrivez votre projet, vos objectifs et vos délais..." 
+            <label class="form-label" for="contact-message">Message *</label>
+            <textarea
+              id="contact-message"
+              [(ngModel)]="formData.message"
+              #messageCtrl="ngModel"
+              name="message"
+              required
+              minlength="10"
+              maxlength="5000"
+              rows="5"
+              placeholder="Décrivez votre projet, vos objectifs et vos délais..."
               class="form-textarea"
+              [attr.aria-invalid]="messageCtrl.invalid && messageCtrl.touched"
+              [attr.aria-describedby]="messageCtrl.invalid && messageCtrl.touched ? 'contact-message-error contact-message-counter' : 'contact-message-counter'"
             ></textarea>
+            <span *ngIf="messageCtrl.invalid && messageCtrl.touched" id="contact-message-error" class="field-error">
+              {{ messageCtrl.errors?.['required'] ? 'Le message est obligatoire.' : 'Le message doit contenir entre 10 et 5000 caractères.' }}
+            </span>
+            <span id="contact-message-counter" class="char-counter">{{ formData.message?.length || 0 }} / 5000 (10 minimum)</span>
           </div>
 
+          <!-- Bouton actif même si le formulaire est incomplet : la soumission affiche les erreurs champ par champ -->
           <button type="submit" [disabled]="submitting" class="btn-primary submit-btn">
             <span *ngIf="!submitting">
               <i class="fa-solid fa-paper-plane"></i> Envoyer le message

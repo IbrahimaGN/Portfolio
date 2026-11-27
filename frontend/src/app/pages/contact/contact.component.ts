@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { NgForm } from '@angular/forms';
 import { ApiService } from '../../services/api.service';
 import { Profile } from '../../core/models/portfolio.models';
 
@@ -44,9 +45,17 @@ export class ContactComponent implements OnInit {
     });
   }
 
-  onSubmit(): void {
-    if (!this.formData.name || !this.formData.email || !this.formData.message) {
-      this.errorMessage = 'Veuillez remplir tous les champs obligatoires (*).';
+  onSubmit(form: NgForm): void {
+    if (form.invalid) {
+      form.control.markAllAsTouched();
+      this.errorMessage = 'Veuillez corriger les champs signalés avant l’envoi.';
+      return;
+    }
+
+    // Le serveur compte les caractères après suppression des espaces de début et de fin
+    if (this.formData.name.trim().length < 2 || this.formData.message.trim().length < 10) {
+      form.control.markAllAsTouched();
+      this.errorMessage = 'Le nom (2 caractères) et le message (10 caractères) ne peuvent pas être composés uniquement d’espaces.';
       return;
     }
 
@@ -59,7 +68,8 @@ export class ContactComponent implements OnInit {
         this.submitting = false;
         if (res.success) {
           this.successMessage = 'Votre message a bien été envoyé ! Je vous répondrai dans les plus brefs délais.';
-          this.formData = { name: '', email: '', subject: '', message: '', website: '' };
+          // Vide les champs et réinitialise les états touched (pas de messages d'erreur après l'envoi)
+          form.resetForm({ name: '', email: '', subject: '', message: '', website: '' });
         } else {
           this.errorMessage = res.message || 'Une erreur est survenue lors de l’envoi.';
         }

@@ -15,16 +15,16 @@ import { Profile } from '../../core/models/portfolio.models';
             </div>
 
             <div class="footer-socials">
-              <a *ngIf="profile?.githubUrl" [href]="profile?.githubUrl" target="_blank" rel="noopener" class="social-icon" title="GitHub">
+              <a *ngIf="profile?.githubUrl" [href]="profile?.githubUrl" target="_blank" rel="noopener noreferrer" class="social-icon" title="GitHub">
                 <i class="fa-brands fa-github"></i>
               </a>
-              <a *ngIf="profile?.linkedinUrl" [href]="profile?.linkedinUrl" target="_blank" rel="noopener" class="social-icon" title="LinkedIn">
+              <a *ngIf="profile?.linkedinUrl" [href]="profile?.linkedinUrl" target="_blank" rel="noopener noreferrer" class="social-icon" title="LinkedIn">
                 <i class="fa-brands fa-linkedin-in"></i>
               </a>
-              <a href="https://wa.me/221785187505" target="_blank" rel="noopener" class="social-icon" title="WhatsApp">
+              <a href="https://wa.me/221785187505" target="_blank" rel="noopener noreferrer" class="social-icon" title="WhatsApp">
                 <i class="fa-brands fa-whatsapp"></i>
               </a>
-              <a *ngIf="profile?.twitterUrl" [href]="profile?.twitterUrl" target="_blank" rel="noopener" class="social-icon" title="Twitter / X">
+              <a *ngIf="profile?.twitterUrl" [href]="profile?.twitterUrl" target="_blank" rel="noopener noreferrer" class="social-icon" title="Twitter / X">
                 <i class="fa-brands fa-x-twitter"></i>
               </a>
               <a *ngIf="profile?.email" [href]="'mailto:' + profile?.email" class="social-icon" title="Envoyer un email">
@@ -37,6 +37,9 @@ import { Profile } from '../../core/models/portfolio.models';
 
           <div class="footer-bottom">
             <p>&copy; {{ currentYear }} {{ profile?.fullName || 'Ibgn' }}. Tous droits réservés.</p>
+            <p *ngIf="erreurProfil" class="footer-offline">
+              <i class="fa-solid fa-wifi" aria-hidden="true"></i> Liens de profil indisponibles pour le moment.
+            </p>
             <!-- <p class="footer-built">Propulsé par <span class="text-gradient font-bold">Angular & Node.js</span> • Docker Ready</p> -->
           </div>
         </div>
@@ -137,10 +140,15 @@ import { Profile } from '../../core/models/portfolio.models';
     .font-bold {
       font-weight: 700;
     }
+    .footer-offline {
+      font-size: 0.8rem;
+      color: var(--text-warning);
+    }
   `]
 })
 export class FooterComponent implements OnInit {
   profile: Profile | null = null;
+  erreurProfil = false;
   currentYear = new Date().getFullYear();
 
   constructor(private api: ApiService) {}
@@ -151,7 +159,8 @@ export class FooterComponent implements OnInit {
         if (res.success && res.data) {
           this.profile = res.data;
         }
-      }
+      },
+      error: () => this.erreurProfil = true
     });
   }
 }

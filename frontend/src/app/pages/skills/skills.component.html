@@ -22,6 +22,12 @@
     </div>
   </div>
 
+  <!-- CONTENU HORS LIGNE (API injoignable : compétences de repli) -->
+  <div *ngIf="!loading && horsLigne" class="status-banner" role="status">
+    <i class="fa-solid fa-wifi" aria-hidden="true"></i>
+    <span>Contenu hors ligne : impossible de joindre le serveur, une sélection enregistrée de compétences est affichée.</span>
+  </div>
+
   <!-- LOADING SPINNER -->
   <div *ngIf="loading" class="loading-container">
     <div class="spinner"></div>

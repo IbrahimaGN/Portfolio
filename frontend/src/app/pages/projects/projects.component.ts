@@ -1,6 +1,7 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, HostListener, OnInit } from '@angular/core';
 import { ApiService } from '../../services/api.service';
 import { Project } from '../../core/models/portfolio.models';
+import { CATEGORIES_PROJETS } from '../../core/constants/categories';
 
 @Component({
   selector: 'app-projects',
@@ -15,21 +16,12 @@ export class ProjectsComponent implements OnInit {
   readonly PAGE_SIZE = 3;
   displayCount = this.PAGE_SIZE;
 
-  categories: string[] = [
-    'Tous',
-    'Business Intelligence',
-    'Data Science & IA',
-    'Data Engineering',
-    'Fullstack',
-    'Backend',
-    'Frontend',
-    'Mobile',
-    'DevOps',
-    'Web'
-  ];
+  categories: string[] = ['Tous', ...CATEGORIES_PROJETS];
   selectedCategory = 'Tous';
   searchQuery = '';
   loading = true;
+  // API injoignable : on affiche les projets de repli, signalés comme contenu hors ligne
+  horsLigne = false;
 
   selectedProject: Project | null = null;
 
@@ -39,20 +31,45 @@ export class ProjectsComponent implements OnInit {
     this.loadProjects();
   }
 
+  // Fermeture de la modale de détail avec la touche Échap
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    if (this.selectedProject) {
+      this.closeProjectModal();
+    }
+  }
+
+  // Onglets de filtre : seulement les catégories qui ont au moins un projet (ordre de la liste commune,
+  // puis les catégories inconnues éventuellement présentes en base)
+  private majCategories(): void {
+    const presentes = new Set(this.projects.map(p => p.category).filter(Boolean));
+    const connues = CATEGORIES_PROJETS.filter(c => presentes.has(c));
+    const autres = [...presentes].filter(c => !(CATEGORIES_PROJETS as readonly string[]).includes(c));
+    this.categories = ['Tous', ...connues, ...autres];
+    if (!this.categories.includes(this.selectedCategory)) {
+      this.selectedCategory = 'Tous';
+    }
+  }
+
   loadProjects(): void {
     this.loading = true;
+    this.horsLigne = false;
     this.api.getProjects().subscribe({
       next: res => {
         if (res.success && res.data && res.data.length > 0) {
           this.projects = res.data;
         } else {
           this.projects = this.getDefaultProjects();
+          this.horsLigne = !res.success;
         }
+        this.majCategories();
         this.filterProjects();
         this.loading = false;
       },
       error: () => {
         this.projects = this.getDefaultProjects();
+        this.horsLigne = true;
+        this.majCategories();
         this.filterProjects();
         this.loading = false;
       }
@@ -362,7 +379,9 @@ export class ProjectsComponent implements OnInit {
   showLess(): void {
     this.displayCount = this.PAGE_SIZE;
     this.updateVisible();
-    window.scrollTo({ top: 400, behavior: 'smooth' });
+    // Le CSS « prefers-reduced-motion » n'agit pas sur un défilement demandé en JavaScript
+    const mouvementsReduits = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 400, behavior: mouvementsReduits ? 'auto' : 'smooth' });
   }
 
   openProjectModal(project: Project): void {

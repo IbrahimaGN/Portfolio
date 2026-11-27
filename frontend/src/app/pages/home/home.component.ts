@@ -25,6 +25,11 @@ export class HomeComponent implements OnInit {
   experiences: Experience[] = [];
   loading = true;
 
+  // Échecs de chargement signalés à l'écran (au lieu de sections vides silencieuses)
+  erreurProfil = false;
+  erreurProjets = false;
+  erreurCompetences = false;
+
   stats = [
     { value: '4+', label: 'Années d’Expérience & Projets', icon: 'fa-solid fa-chart-line' },
     { value: '20+', label: 'Dashboards BI & Apps Web', icon: 'fa-solid fa-layer-group' },
@@ -45,7 +50,8 @@ export class HomeComponent implements OnInit {
     this.api.getProfile().subscribe({
       next: res => { 
         if (res.success && res.data) this.profile = res.data; 
-      }
+      },
+      error: () => this.erreurProfil = true
     });
 
     // Load Featured Projects
@@ -57,7 +63,8 @@ export class HomeComponent implements OnInit {
             this.featuredProjects = res.data.slice(0, 3);
           }
         }
-      }
+      },
+      error: () => this.erreurProjets = true
     });
 
     // Load Featured Skills
@@ -69,7 +76,8 @@ export class HomeComponent implements OnInit {
             this.featuredSkills = res.data.slice(0, 8);
           }
         }
-      }
+      },
+      error: () => this.erreurCompetences = true
     });
 
     // Load Experiences

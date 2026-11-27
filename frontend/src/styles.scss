@@ -9,7 +9,7 @@
   --bg-tertiary: #f1f5f9;
   --text-primary: #0f172a;
   --text-secondary: #475569;
-  --text-muted: #94a3b8;
+  --text-muted: #5b6b80; /* ≥ 4.9:1 sur les fonds clairs (#f8fafc, #f1f5f9, #ffffff) */
   
   --accent-primary: #6366f1; /* Indigo */
   --accent-secondary: #06b6d4; /* Cyan */
@@ -24,6 +24,17 @@
 
   --card-bg: #ffffff;
   --card-border: #e2e8f0;
+
+  /* Champs de formulaire (texte #0f172a sur #ffffff ≈ 17.8:1, placeholder ≈ 4.8:1) */
+  --input-bg: #ffffff;
+  --input-bg-focus: #ffffff;
+  --input-border: #8494a8;
+  --input-placeholder: #64748b;
+
+  /* Textes de statut lisibles sur fond clair (≥ 5:1) */
+  --text-danger: #b91c1c;
+  --text-success: #047857;
+  --text-warning: #92400e;
   
   --gradient-main: linear-gradient(135deg, #6366f1 0%, #a855f7 50%, #06b6d4 100%);
   --gradient-glow: linear-gradient(135deg, rgba(99, 102, 241, 0.15), rgba(6, 182, 212, 0.15));
@@ -39,7 +50,7 @@
   --bg-tertiary: #1e293b;
   --text-primary: #f8fafc;
   --text-secondary: #cbd5e1;
-  --text-muted: #64748b;
+  --text-muted: #8b9ab0; /* ≥ 5.1:1 sur les fonds sombres (#090d16, #0f172a, #1e293b) */
 
   --glass-bg: rgba(15, 23, 42, 0.65);
   --glass-border: rgba(255, 255, 255, 0.08);
@@ -47,6 +58,16 @@
 
   --card-bg: rgba(15, 23, 42, 0.6);
   --card-border: rgba(255, 255, 255, 0.07);
+
+  /* Champs de formulaire (texte #f8fafc ≈ 17.7:1, placeholder #94a3b8 ≈ 7.2:1) */
+  --input-bg: rgba(15, 23, 42, 0.6);
+  --input-bg-focus: rgba(15, 23, 42, 0.8);
+  --input-border: rgba(255, 255, 255, 0.16);
+  --input-placeholder: #94a3b8;
+
+  --text-danger: #f87171;
+  --text-success: #34d399;
+  --text-warning: #fbbf24;
 
   --gradient-glow: linear-gradient(135deg, rgba(99, 102, 241, 0.25), rgba(6, 182, 212, 0.2));
 }
@@ -347,8 +368,8 @@ a {
 .form-input, .form-textarea, .form-select {
   width: 100%;
   padding: 0.75rem 1rem;
-  background: rgba(15, 23, 42, 0.4);
-  border: 1px solid var(--glass-border);
+  background: var(--input-bg);
+  border: 1px solid var(--input-border);
   border-radius: 0.75rem;
   color: var(--text-primary);
   font-family: inherit;
@@ -358,15 +379,64 @@ a {
   box-sizing: border-box;
 }
 
-.dark .form-input, .dark .form-textarea, .dark .form-select {
-  background: rgba(15, 23, 42, 0.6);
-  border-color: rgba(255, 255, 255, 0.1);
+.form-input::placeholder, .form-textarea::placeholder {
+  color: var(--input-placeholder);
+  opacity: 1;
 }
 
 .form-input:focus, .form-textarea:focus, .form-select:focus {
   border-color: var(--accent-primary);
   box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
-  background: rgba(15, 23, 42, 0.8);
+  background: var(--input-bg-focus);
+}
+
+.form-input:disabled, .form-textarea:disabled, .form-select:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Champ invalide : signalé après passage dans le champ ou tentative d'envoi */
+.form-input.ng-invalid.ng-touched, .form-textarea.ng-invalid.ng-touched, .form-select.ng-invalid.ng-touched,
+.ng-submitted .form-input.ng-invalid, .ng-submitted .form-textarea.ng-invalid, .ng-submitted .form-select.ng-invalid {
+  border-color: var(--accent-danger);
+}
+
+.field-error {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--text-danger);
+}
+
+.field-hint {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.char-counter {
+  align-self: flex-end;
+  font-size: 0.75rem;
+  font-family: var(--font-mono);
+  color: var(--text-muted);
+}
+
+/* Bandeau discret : contenu indisponible ou affiché hors ligne (données de repli) */
+.status-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.65rem 1rem;
+  border-radius: 0.75rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--text-warning);
+  background: rgba(245, 158, 11, 0.1);
+  border: 1px solid rgba(245, 158, 11, 0.3);
+
+  &.status-error {
+    color: var(--text-danger);
+    background: rgba(239, 68, 68, 0.08);
+    border-color: rgba(239, 68, 68, 0.3);
+  }
 }
 
 .form-textarea {
@@ -399,5 +469,24 @@ a {
 @media (max-width: 768px) {
   .grid-cols-auto {
     grid-template-columns: 1fr;
+  }
+}
+
+/* ==========================================================================
+   ACCESSIBILITÉ : MOUVEMENTS RÉDUITS
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
   }
 }

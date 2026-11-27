@@ -1,6 +1,8 @@
 import { Component, OnInit } from '@angular/core';
 import { ApiService } from '../../services/api.service';
 import { ContactMessage } from '../../core/models/portfolio.models';
+import { AdminAlertService } from '../shared/admin-alert.service';
+import { MessagesNonLusService } from '../shared/messages-non-lus.service';
 
 @Component({
   selector: 'app-messages-inbox',
@@ -20,7 +22,14 @@ import { ContactMessage } from '../../core/models/portfolio.models';
           <i class="fa-solid fa-spinner fa-spin"></i> Chargement des messages...
         </div>
 
-        <div *ngIf="!loading && messages.length === 0" class="empty-state glass-card">
+        <div *ngIf="!loading && loadError" class="empty-state glass-card">
+          <i class="fa-solid fa-triangle-exclamation empty-icon"></i>
+          <h3>Messages indisponibles</h3>
+          <p>Impossible de charger les messages pour le moment.</p>
+          <button type="button" (click)="loadMessages()" class="btn-secondary retry-btn"><i class="fa-solid fa-rotate-right"></i> Réessayer</button>
+        </div>
+
+        <div *ngIf="!loading && !loadError && messages.length === 0" class="empty-state glass-card">
           <i class="fa-solid fa-inbox empty-icon"></i>
           <h3>Aucun message</h3>
           <p>Vous n'avez pas encore reçu de message via le formulaire.</p>
@@ -37,21 +46,23 @@ import { ContactMessage } from '../../core/models/portfolio.models';
                 <div class="sender-avatar">{{ msg.name.charAt(0) }}</div>
                 <div>
                   <h4 class="sender-name">{{ msg.name }}</h4>
-                  <a [href]="'mailto:' + msg.email" class="sender-email">{{ msg.email }}</a>
+                  <a [href]="lienEmail(msg)" class="sender-email">{{ msg.email }}</a>
                 </div>
               </div>
 
               <div class="message-meta-actions">
                 <span class="message-timestamp">{{ msg.createdAt | date:'d MMM y, HH:mm' }}</span>
-                <button 
-                  (click)="toggleRead(msg)" 
+                <button
+                  type="button"
+                  (click)="toggleRead(msg)"
                   class="icon-action-btn"
                   [title]="msg.isRead ? 'Marquer comme non lu' : 'Marquer comme lu'"
+                  [attr.aria-label]="msg.isRead ? 'Marquer comme non lu' : 'Marquer comme lu'"
                 >
-                  <i [class]="msg.isRead ? 'fa-regular fa-envelope' : 'fa-solid fa-envelope-open text-cyan-400'"></i>
+                  <i [class]="msg.isRead ? 'fa-regular fa-envelope' : 'fa-solid fa-envelope-open text-cyan-400'" aria-hidden="true"></i>
                 </button>
-                <button (click)="deleteMessage(msg.id!)" class="icon-action-btn delete" title="Supprimer définitivement">
-                  <i class="fa-solid fa-trash-can"></i>
+                <button type="button" (click)="deleteMessage(msg.id!)" class="icon-action-btn delete" title="Supprimer définitivement" [attr.aria-label]="'Supprimer définitivement le message de ' + msg.name">
+                  <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
                 </button>
               </div>
             </div>
@@ -66,7 +77,7 @@ import { ContactMessage } from '../../core/models/portfolio.models';
             </div>
 
             <div class="message-reply-row">
-              <a [href]="'mailto:' + msg.email + '?subject=Re: ' + (msg.subject || 'Votre message sur mon Portfolio')" class="btn-secondary reply-btn">
+              <a [href]="lienReponse(msg)" class="btn-secondary reply-btn">
                 <i class="fa-solid fa-reply"></i> Répondre par Email
               </a>
             </div>
@@ -152,15 +163,21 @@ import { ContactMessage } from '../../core/models/portfolio.models';
       padding: 3rem;
       color: var(--text-muted);
       .empty-icon { font-size: 3rem; margin-bottom: 1rem; color: var(--text-muted); }
+      .retry-btn { margin-top: 1rem; }
     }
   `]
 })
 export class MessagesInboxComponent implements OnInit {
   messages: ContactMessage[] = [];
   loading = true;
+  loadError = false;
   unreadCount = 0;
 
-  constructor(private api: ApiService) {}
+  constructor(
+    private api: ApiService,
+    private alertService: AdminAlertService,
+    private nonLusService: MessagesNonLusService
+  ) {}
 
   ngOnInit(): void {
     this.loadMessages();
@@ -168,16 +185,32 @@ export class MessagesInboxComponent implements OnInit {
 
   loadMessages(): void {
     this.loading = true;
+    this.loadError = false;
     this.api.getMessages().subscribe({
       next: res => {
         if (res.success && res.data) {
           this.messages = res.data;
-          this.unreadCount = this.messages.filter(m => !m.isRead).length;
+          this.majNonLus();
         }
         this.loading = false;
       },
-      error: () => this.loading = false
+      error: err => {
+        this.loading = false;
+        this.loadError = true;
+        this.alertService.erreurHttp(err, 'Impossible de charger les messages.');
+      }
     });
+  }
+
+  // Liens mailto : email et sujet encodés (un sujet contenant « & » ou « ? » ne casse plus le lien)
+  lienEmail(msg: ContactMessage): string {
+    // Le « @ » reste littéral (RFC 6068) : seules la partie locale et le domaine sont encodés
+    return 'mailto:' + msg.email.split('@').map(encodeURIComponent).join('@');
+  }
+
+  lienReponse(msg: ContactMessage): string {
+    const sujet = 'Re: ' + (msg.subject || 'Votre message sur mon Portfolio');
+    return this.lienEmail(msg) + '?subject=' + encodeURIComponent(sujet);
   }
 
   toggleRead(msg: ContactMessage): void {
@@ -186,9 +219,10 @@ export class MessagesInboxComponent implements OnInit {
       next: (res) => {
         if (res.success && res.data) {
           msg.isRead = res.data.isRead;
-          this.unreadCount = this.messages.filter(m => !m.isRead).length;
+          this.majNonLus();
         }
-      }
+      },
+      error: (err) => this.alertService.erreurHttp(err, 'Impossible de modifier le statut du message.')
     });
   }
 
@@ -197,9 +231,17 @@ export class MessagesInboxComponent implements OnInit {
       this.api.deleteMessage(id).subscribe({
         next: () => {
           this.messages = this.messages.filter(m => m.id !== id);
-          this.unreadCount = this.messages.filter(m => !m.isRead).length;
-        }
+          this.majNonLus();
+          this.alertService.succes('Message supprimé');
+        },
+        error: (err) => this.alertService.erreurHttp(err, 'La suppression du message a échoué.')
       });
     }
+  }
+
+  // Met à jour le compteur local et le badge du menu
+  private majNonLus(): void {
+    this.unreadCount = this.messages.filter(m => !m.isRead).length;
+    this.nonLusService.definir(this.unreadCount);
   }
 }

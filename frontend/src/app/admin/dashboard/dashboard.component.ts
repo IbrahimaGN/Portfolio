@@ -1,6 +1,8 @@
 import { Component, OnInit } from '@angular/core';
 import { ApiService } from '../../services/api.service';
-import { Project, Skill, Experience, ContactMessage } from '../../core/models/portfolio.models';
+import { ContactMessage } from '../../core/models/portfolio.models';
+import { AdminAlertService } from '../shared/admin-alert.service';
+import { MessagesNonLusService } from '../shared/messages-non-lus.service';
 
 @Component({
   selector: 'app-admin-dashboard',
@@ -16,37 +18,37 @@ import { Project, Skill, Experience, ContactMessage } from '../../core/models/po
         <div class="metric-card glass-card">
           <div class="metric-icon projects-icon"><i class="fa-solid fa-laptop-code"></i></div>
           <div class="metric-info">
-            <span class="metric-count">{{ projectsCount }}</span>
+            <span class="metric-count">{{ projectsCount ?? '—' }}</span>
             <span class="metric-label">Projets créés</span>
           </div>
-          <a routerLink="/admin/projects" class="metric-link"><i class="fa-solid fa-arrow-right"></i></a>
+          <a routerLink="/admin/projects" class="metric-link" aria-label="Gérer les projets"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
         </div>
 
         <div class="metric-card glass-card">
           <div class="metric-icon skills-icon"><i class="fa-solid fa-microchip"></i></div>
           <div class="metric-info">
-            <span class="metric-count">{{ skillsCount }}</span>
+            <span class="metric-count">{{ skillsCount ?? '—' }}</span>
             <span class="metric-label">Compétences</span>
           </div>
-          <a routerLink="/admin/skills" class="metric-link"><i class="fa-solid fa-arrow-right"></i></a>
+          <a routerLink="/admin/skills" class="metric-link" aria-label="Gérer les compétences"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
         </div>
 
         <div class="metric-card glass-card">
           <div class="metric-icon exp-icon"><i class="fa-solid fa-timeline"></i></div>
           <div class="metric-info">
-            <span class="metric-count">{{ experiencesCount }}</span>
+            <span class="metric-count">{{ experiencesCount ?? '—' }}</span>
             <span class="metric-label">Expériences</span>
           </div>
-          <a routerLink="/admin/experiences" class="metric-link"><i class="fa-solid fa-arrow-right"></i></a>
+          <a routerLink="/admin/experiences" class="metric-link" aria-label="Gérer les expériences"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
         </div>
 
         <div class="metric-card glass-card">
           <div class="metric-icon messages-icon"><i class="fa-solid fa-inbox"></i></div>
           <div class="metric-info">
-            <span class="metric-count">{{ unreadMessagesCount }}</span>
+            <span class="metric-count">{{ unreadMessagesCount ?? '—' }}</span>
             <span class="metric-label">Messages non lus</span>
           </div>
-          <a routerLink="/admin/messages" class="metric-link"><i class="fa-solid fa-arrow-right"></i></a>
+          <a routerLink="/admin/messages" class="metric-link" aria-label="Voir les messages"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
         </div>
       </div>
 
@@ -76,7 +78,12 @@ import { Project, Skill, Experience, ContactMessage } from '../../core/models/po
           <a routerLink="/admin/messages" class="see-all-link">Voir tous les messages</a>
         </div>
 
-        <div *ngIf="recentMessages.length === 0" class="no-messages">
+        <div *ngIf="messagesError" class="no-messages">
+          <i class="fa-solid fa-triangle-exclamation text-muted"></i>
+          <p>Impossible de charger les messages pour le moment.</p>
+        </div>
+
+        <div *ngIf="!messagesError && recentMessages.length === 0" class="no-messages">
           <i class="fa-solid fa-inbox text-muted"></i>
           <p>Aucun message reçu pour le moment.</p>
         </div>
@@ -239,31 +246,53 @@ import { Project, Skill, Experience, ContactMessage } from '../../core/models/po
   `]
 })
 export class AdminDashboardComponent implements OnInit {
-  projectsCount = 0;
-  skillsCount = 0;
-  experiencesCount = 0;
-  unreadMessagesCount = 0;
+  // null = valeur inconnue (chargement en cours ou échec) : affichée « — » et non « 0 »
+  projectsCount: number | null = null;
+  skillsCount: number | null = null;
+  experiencesCount: number | null = null;
+  unreadMessagesCount: number | null = null;
   recentMessages: ContactMessage[] = [];
+  messagesError = false;
 
-  constructor(private api: ApiService) {}
+  constructor(
+    private api: ApiService,
+    private alertService: AdminAlertService,
+    private nonLusService: MessagesNonLusService
+  ) {}
 
   ngOnInit(): void {
-    this.api.getProjects().subscribe(res => {
-      if (res.success && res.data) this.projectsCount = res.data.length;
+    this.api.getProjects().subscribe({
+      next: res => {
+        if (res.success && res.data) this.projectsCount = res.data.length;
+      },
+      error: err => this.alertService.erreurHttp(err, 'Impossible de charger les projets.')
     });
 
-    this.api.getSkills().subscribe(res => {
-      if (res.success && res.data) this.skillsCount = res.data.length;
+    this.api.getSkills().subscribe({
+      next: res => {
+        if (res.success && res.data) this.skillsCount = res.data.length;
+      },
+      error: err => this.alertService.erreurHttp(err, 'Impossible de charger les compétences.')
     });
 
-    this.api.getExperiences().subscribe(res => {
-      if (res.success && res.data) this.experiencesCount = res.data.length;
+    this.api.getExperiences().subscribe({
+      next: res => {
+        if (res.success && res.data) this.experiencesCount = res.data.length;
+      },
+      error: err => this.alertService.erreurHttp(err, 'Impossible de charger les expériences.')
     });
 
-    this.api.getMessages().subscribe(res => {
-      if (res.success && res.data) {
-        this.unreadMessagesCount = res.data.filter(m => !m.isRead).length;
-        this.recentMessages = res.data.slice(0, 5);
+    this.api.getMessages().subscribe({
+      next: res => {
+        if (res.success && res.data) {
+          this.unreadMessagesCount = res.data.filter(m => !m.isRead).length;
+          this.recentMessages = res.data.slice(0, 5);
+          this.nonLusService.definir(this.unreadMessagesCount);
+        }
+      },
+      error: err => {
+        this.messagesError = true;
+        this.alertService.erreurHttp(err, 'Impossible de charger les messages.');
       }
     });
   }

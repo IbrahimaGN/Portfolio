@@ -1,7 +1,11 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
+import { Subscription } from 'rxjs';
 import { AuthService } from '../../services/auth.service';
 import { ApiService } from '../../services/api.service';
+import { ThemeService } from '../../services/theme.service';
+import { AdminAlertService } from '../shared/admin-alert.service';
+import { MessagesNonLusService } from '../shared/messages-non-lus.service';
 
 @Component({
   selector: 'app-admin-layout',
@@ -40,7 +44,11 @@ import { ApiService } from '../../services/api.service';
           <a routerLink="/admin/messages" routerLinkActive="active" class="nav-item">
             <i class="fa-solid fa-inbox"></i>
             <span>Messages</span>
-            <span *ngIf="unreadCount > 0" class="unread-pill">{{ unreadCount }}</span>
+            <span *ngIf="unreadCount > 0" class="unread-pill" [attr.aria-label]="unreadCount + ' message(s) non lu(s)'">{{ unreadCount }}</span>
+          </a>
+          <a routerLink="/admin/password" routerLinkActive="active" class="nav-item">
+            <i class="fa-solid fa-key"></i>
+            <span>Mot de passe</span>
           </a>
         </nav>
 
@@ -49,7 +57,11 @@ import { ApiService } from '../../services/api.service';
             <i class="fa-solid fa-arrow-up-right-from-square"></i>
             <span>Voir le site</span>
           </a>
-          <button (click)="logout()" class="nav-item logout-btn" title="Se déconnecter">
+          <button type="button" (click)="toggleTheme()" class="nav-item" [attr.aria-label]="isDark ? 'Passer en mode clair' : 'Passer en mode sombre'">
+            <i [class]="isDark ? 'fa-solid fa-sun' : 'fa-solid fa-moon'"></i>
+            <span>{{ isDark ? 'Mode clair' : 'Mode sombre' }}</span>
+          </button>
+          <button type="button" (click)="logout()" class="nav-item logout-btn" title="Se déconnecter">
             <i class="fa-solid fa-arrow-right-from-bracket"></i>
             <span>Déconnexion</span>
           </button>
@@ -60,6 +72,8 @@ import { ApiService } from '../../services/api.service';
       <main class="admin-content">
         <router-outlet></router-outlet>
       </main>
+
+      <app-admin-alert></app-admin-alert>
     </div>
   `,
   styles: [`
@@ -83,7 +97,7 @@ import { ApiService } from '../../services/api.service';
       flex-direction: column;
       height: fit-content;
       position: sticky;
-      top: 5.5rem;
+      top: 1.5rem;
 
       @media (max-width: 868px) {
         position: relative;
@@ -202,6 +216,7 @@ import { ApiService } from '../../services/api.service';
         margin-top: 1rem;
         padding-top: 0.75rem;
         flex-direction: row;
+        flex-wrap: wrap;
         justify-content: space-between;
       }
     }
@@ -225,23 +240,41 @@ import { ApiService } from '../../services/api.service';
     }
   `]
 })
-export class AdminLayoutComponent implements OnInit {
+export class AdminLayoutComponent implements OnInit, OnDestroy {
   unreadCount = 0;
+  isDark = true;
+
+  private abonnements = new Subscription();
 
   constructor(
     private authService: AuthService,
     private api: ApiService,
-    private router: Router
+    private router: Router,
+    private themeService: ThemeService,
+    private alertService: AdminAlertService,
+    private nonLusService: MessagesNonLusService
   ) {}
 
   ngOnInit(): void {
+    this.abonnements.add(this.nonLusService.nonLus$.subscribe(n => this.unreadCount = n));
+    this.abonnements.add(this.themeService.isDark$.subscribe(dark => this.isDark = dark));
+
     this.api.getMessages().subscribe({
       next: res => {
         if (res.success && res.data) {
-          this.unreadCount = res.data.filter(m => !m.isRead).length;
+          this.nonLusService.definir(res.data.filter(m => !m.isRead).length);
         }
-      }
+      },
+      error: err => this.alertService.erreurHttp(err, 'Impossible de récupérer le nombre de messages non lus.')
     });
+  }
+
+  ngOnDestroy(): void {
+    this.abonnements.unsubscribe();
+  }
+
+  toggleTheme(): void {
+    this.themeService.toggle();
   }
 
   logout(): void {

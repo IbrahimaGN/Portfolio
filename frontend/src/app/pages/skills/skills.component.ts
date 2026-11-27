@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { ApiService } from '../../services/api.service';
 import { Skill } from '../../core/models/portfolio.models';
+import { CATEGORIES_COMPETENCES } from '../../core/constants/categories';
 
 @Component({
   selector: 'app-skills',
@@ -9,19 +10,11 @@ import { Skill } from '../../core/models/portfolio.models';
 })
 export class SkillsComponent implements OnInit {
   skills: Skill[] = [];
-  categories: string[] = [
-    'Tous',
-    'Business Intelligence',
-    'Data Analysis',
-    'Data Science & IA',
-    'Data Engineering',
-    'Frontend',
-    'Backend',
-    'Database',
-    'DevOps'
-  ];
+  categories: string[] = ['Tous', ...CATEGORIES_COMPETENCES];
   selectedCategory = 'Tous';
   loading = true;
+  // API injoignable : on affiche les compétences de repli, signalées comme contenu hors ligne
+  horsLigne = false;
 
   constructor(private api: ApiService) {}
 
@@ -31,20 +24,36 @@ export class SkillsComponent implements OnInit {
 
   loadSkills(): void {
     this.loading = true;
+    this.horsLigne = false;
     this.api.getSkills().subscribe({
       next: res => {
         if (res.success && res.data && res.data.length > 0) {
           this.skills = res.data;
         } else {
           this.skills = this.getDefaultSkills();
+          this.horsLigne = !res.success;
         }
+        this.majCategories();
         this.loading = false;
       },
       error: () => {
         this.skills = this.getDefaultSkills();
+        this.horsLigne = true;
+        this.majCategories();
         this.loading = false;
       }
     });
+  }
+
+  // Onglets de filtre : seulement les catégories qui ont au moins une compétence
+  private majCategories(): void {
+    const presentes = new Set(this.skills.map(s => s.category).filter(Boolean));
+    const connues = CATEGORIES_COMPETENCES.filter(c => presentes.has(c));
+    const autres = [...presentes].filter(c => !(CATEGORIES_COMPETENCES as readonly string[]).includes(c));
+    this.categories = ['Tous', ...connues, ...autres];
+    if (!this.categories.includes(this.selectedCategory)) {
+      this.selectedCategory = 'Tous';
+    }
   }
 
   getDefaultSkills(): Skill[] {

@@ -74,6 +74,11 @@ export class AuthService {
     );
   }
 
+  // PUT /api/auth/change-password (route protégée : le jeton est ajouté par l'intercepteur)
+  changePassword(data: { currentPassword: string; newPassword: string }): Observable<ApiResponse<null>> {
+    return this.http.put<ApiResponse<null>>(`${this.apiUrl}/change-password`, data);
+  }
+
   logout(): void {
     localStorage.removeItem(this.tokenKey);
     localStorage.removeItem(this.userKey);

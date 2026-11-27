@@ -1,6 +1,9 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, HostListener, OnInit } from '@angular/core';
+import { NgForm } from '@angular/forms';
 import { ApiService } from '../../services/api.service';
 import { Project } from '../../core/models/portfolio.models';
+import { CATEGORIES_PROJETS, categoriesAvecValeur } from '../../core/constants/categories';
+import { AdminAlertService } from '../shared/admin-alert.service';
 
 @Component({
   selector: 'app-projects-manager',
@@ -16,19 +19,18 @@ import { Project } from '../../core/models/portfolio.models';
         </button>
       </div>
 
-      <!-- SUCCESS / ERROR ALERTS -->
-      <div *ngIf="alertMessage" class="alert" [class.alert-success]="isSuccess" [class.alert-danger]="!isSuccess">
-        <i [class]="isSuccess ? 'fa-solid fa-circle-check' : 'fa-solid fa-triangle-exclamation'"></i>
-        <span>{{ alertMessage }}</span>
-      </div>
-
       <!-- PROJECTS LIST -->
       <div class="glass-card table-container">
         <div *ngIf="loading" class="loading-state">
           <i class="fa-solid fa-spinner fa-spin"></i> Chargement des projets...
         </div>
 
-        <div *ngIf="!loading && projects.length === 0" class="empty-state">
+        <div *ngIf="!loading && loadError" class="empty-state">
+          <p>Impossible de charger les projets pour le moment.</p>
+          <button type="button" (click)="loadProjects()" class="btn-secondary"><i class="fa-solid fa-rotate-right"></i> Réessayer</button>
+        </div>
+
+        <div *ngIf="!loading && !loadError && projects.length === 0" class="empty-state">
           <p>Aucun projet enregistré pour l'instant. Cliquez sur "Nouveau Projet" pour en créer un.</p>
         </div>
 
@@ -69,11 +71,11 @@ import { Project } from '../../core/models/portfolio.models';
               </td>
               <td>
                 <div class="action-buttons-cell">
-                  <button (click)="openEditModal(project)" class="icon-action-btn edit" title="Modifier">
-                    <i class="fa-solid fa-pen-to-square"></i>
+                  <button type="button" (click)="openEditModal(project)" class="icon-action-btn edit" title="Modifier" [attr.aria-label]="'Modifier le projet ' + project.title">
+                    <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
                   </button>
-                  <button (click)="deleteProject(project.id!)" class="icon-action-btn delete" title="Supprimer">
-                    <i class="fa-solid fa-trash-can"></i>
+                  <button type="button" (click)="deleteProject(project.id!)" class="icon-action-btn delete" title="Supprimer" [attr.aria-label]="'Supprimer le projet ' + project.title">
+                    <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
                   </button>
                 </div>
               </td>
@@ -84,57 +86,46 @@ import { Project } from '../../core/models/portfolio.models';
 
       <!-- CREATE / EDIT MODAL -->
       <div *ngIf="showModal" class="modal-backdrop" (click)="closeModal()">
-        <div class="modal-card glass-card" (click)="$event.stopPropagation()">
+        <div class="modal-card glass-card" (click)="$event.stopPropagation()" role="dialog" aria-modal="true" aria-labelledby="project-modal-title">
           <div class="modal-header">
-            <h3>{{ isEditing ? 'Modifier le projet' : 'Créer un nouveau projet' }}</h3>
-            <button class="close-btn" (click)="closeModal()"><i class="fa-solid fa-xmark"></i></button>
+            <h3 id="project-modal-title">{{ isEditing ? 'Modifier le projet' : 'Créer un nouveau projet' }}</h3>
+            <button type="button" class="close-btn" (click)="closeModal()" aria-label="Fermer"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
           </div>
 
-          <form (ngSubmit)="saveProject()" class="modal-form">
-            <div class="form-row">
-              <div class="form-group">
-                <label class="form-label">Titre du projet *</label>
-                <input 
-                  type="text" 
-                  [(ngModel)]="currentProject.title" 
-                  (input)="onTitleChange()" 
-                  name="title" 
-                  required 
-                  class="form-input" 
-                  placeholder="Ex: SaaS Analytics Dashboard" 
-                />
-              </div>
-
-              <div class="form-group">
-                <label class="form-label">Slug URL (unique) *</label>
-                <input 
-                  type="text" 
-                  [(ngModel)]="currentProject.slug" 
-                  name="slug" 
-                  required 
-                  class="form-input" 
-                  placeholder="saas-analytics-dashboard" 
-                />
-              </div>
+          <form #projectForm="ngForm" (ngSubmit)="saveProject(projectForm)" class="modal-form">
+            <div class="form-group">
+              <label class="form-label" for="project-title">Titre du projet *</label>
+              <input
+                type="text"
+                id="project-title"
+                [(ngModel)]="currentProject.title"
+                name="title"
+                required
+                maxlength="200"
+                class="form-input"
+                placeholder="Ex: SaaS Analytics Dashboard"
+              />
+              <!-- Le slug est régénéré par le backend à partir du titre : simple information -->
+              <span class="field-hint">
+                Slug URL généré automatiquement à partir du titre<span *ngIf="isEditing && currentProject.slug"> (actuel : <code>{{ currentProject.slug }}</code>)</span>.
+              </span>
             </div>
 
             <div class="form-row">
               <div class="form-group">
-                <label class="form-label">Catégorie *</label>
-                <select [(ngModel)]="currentProject.category" name="category" required class="form-select">
-                  <option value="Web">Web Application</option>
-                  <option value="Fullstack">Fullstack</option>
-                  <option value="Mobile">Mobile App</option>
-                  <option value="DevOps">DevOps / Cloud</option>
-                  <option value="IA / Backend">IA / Backend</option>
+                <label class="form-label" for="project-category">Catégorie *</label>
+                <select id="project-category" [(ngModel)]="currentProject.category" name="category" required class="form-select">
+                  <option *ngFor="let cat of categoriesDisponibles" [value]="cat">{{ cat }}</option>
                 </select>
               </div>
 
               <div class="form-group">
-                <label class="form-label">Tags / Technologies (séparés par virgules)</label>
-                <input 
-                  type="text" 
-                  [ngModel]="tagsString" 
+                <label class="form-label" for="project-tags">Tags / Technologies (séparés par virgules)</label>
+                <input
+                  type="text"
+                  id="project-tags"
+                  maxlength="500"
+                  [ngModel]="tagsString"  
                   (ngModelChange)="onTagsChange($event)" 
                   name="tagsString" 
                   class="form-input" 
@@ -144,22 +135,26 @@ import { Project } from '../../core/models/portfolio.models';
             </div>
 
             <div class="form-group">
-              <label class="form-label">Résumé court *</label>
-              <input 
-                type="text" 
-                [(ngModel)]="currentProject.summary" 
-                name="summary" 
-                required 
+              <label class="form-label" for="project-summary">Résumé court *</label>
+              <input
+                type="text"
+                id="project-summary"
+                [(ngModel)]="currentProject.summary"
+                name="summary"
+                required
+                maxlength="300"  
                 class="form-input" 
                 placeholder="Brève description de 1 à 2 phrases pour les cartes" 
               />
             </div>
 
             <div class="form-group">
-              <label class="form-label">Description complète</label>
-              <textarea 
-                [(ngModel)]="currentProject.description" 
-                name="description" 
+              <label class="form-label" for="project-description">Description complète</label>
+              <textarea
+                id="project-description"
+                [(ngModel)]="currentProject.description"
+                name="description"
+                maxlength="5000"  
                 rows="4" 
                 class="form-textarea" 
                 placeholder="Détails du projet, défis rencontrés, solutions apportées..."
@@ -168,19 +163,21 @@ import { Project } from '../../core/models/portfolio.models';
 
             <!-- IMAGE UPLOAD / URL -->
             <div class="form-group">
-              <label class="form-label">Image de couverture</label>
+              <label class="form-label" for="project-coverImage">Image de couverture</label>
               <div class="image-upload-row">
-                <input 
-                  type="text" 
-                  [(ngModel)]="currentProject.coverImage" 
-                  name="coverImage" 
+                <input
+                  type="text"
+                  id="project-coverImage"
+                  [(ngModel)]="currentProject.coverImage"
+                  name="coverImage"
+                  maxlength="500"  
                   class="form-input" 
                   placeholder="URL d'image ou téléversez ci-contre" 
                 />
                 <label class="btn-secondary upload-label">
                   <i class="fa-solid fa-cloud-arrow-up"></i>
                   <span>{{ uploadingImage ? 'Upload...' : 'Téléverser' }}</span>
-                  <input type="file" (change)="onFileSelected($event)" accept="image/*" class="file-input-hidden" />
+                  <input type="file" (change)="onFileSelected($event)" [disabled]="uploadingImage" accept="image/*" class="file-input-hidden" aria-label="Téléverser une image de couverture" />
                 </label>
               </div>
               <div *ngIf="currentProject.coverImage" class="image-preview-box">
@@ -190,22 +187,26 @@ import { Project } from '../../core/models/portfolio.models';
 
             <div class="form-row">
               <div class="form-group">
-                <label class="form-label">Lien Démo Live</label>
-                <input 
-                  type="text" 
-                  [(ngModel)]="currentProject.demoUrl" 
-                  name="demoUrl" 
+                <label class="form-label" for="project-demoUrl">Lien Démo Live</label>
+                <input
+                  type="text"
+                  id="project-demoUrl"
+                  [(ngModel)]="currentProject.demoUrl"
+                  name="demoUrl"
+                  maxlength="500"  
                   class="form-input" 
                   placeholder="https://mon-projet-demo.com" 
                 />
               </div>
 
               <div class="form-group">
-                <label class="form-label">Lien GitHub</label>
-                <input 
-                  type="text" 
-                  [(ngModel)]="currentProject.githubUrl" 
-                  name="githubUrl" 
+                <label class="form-label" for="project-githubUrl">Lien GitHub</label>
+                <input
+                  type="text"
+                  id="project-githubUrl"
+                  [(ngModel)]="currentProject.githubUrl"
+                  name="githubUrl"
+                  maxlength="500"  
                   class="form-input" 
                   placeholder="https://github.com/mon-compte/projet" 
                 />
@@ -362,40 +363,40 @@ import { Project } from '../../core/models/portfolio.models';
       padding-top: 1rem;
       border-top: 1px solid var(--glass-border);
     }
-    .alert {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      padding: 0.75rem 1rem;
-      border-radius: 0.5rem;
-      font-size: 0.85rem;
-    }
-    .alert-success { background: rgba(16, 185, 129, 0.15); color: #34d399; }
-    .alert-danger { background: rgba(239, 68, 68, 0.15); color: #f87171; }
     .loading-state, .empty-state { text-align: center; padding: 2rem; color: var(--text-muted); }
   `]
 })
 export class ProjectsManagerComponent implements OnInit {
   projects: Project[] = [];
   loading = true;
+  loadError = false;
   showModal = false;
   isEditing = false;
   saving = false;
   uploadingImage = false;
-  alertMessage = '';
-  isSuccess = true;
+
+  categoriesDisponibles: string[] = [...CATEGORIES_PROJETS];
 
   tagsString = '';
   currentProject: Project = this.getBlankProject();
 
-  constructor(private api: ApiService) {}
+  constructor(private api: ApiService, private alertService: AdminAlertService) {}
 
   ngOnInit(): void {
     this.loadProjects();
   }
 
+  // Fermeture de la modale avec la touche Échap
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    if (this.showModal) {
+      this.closeModal();
+    }
+  }
+
   loadProjects(): void {
     this.loading = true;
+    this.loadError = false;
     this.api.getProjects().subscribe({
       next: res => {
         if (res.success && res.data) {
@@ -403,7 +404,11 @@ export class ProjectsManagerComponent implements OnInit {
         }
         this.loading = false;
       },
-      error: () => this.loading = false
+      error: err => {
+        this.loading = false;
+        this.loadError = true;
+        this.alertService.erreurHttp(err, 'Impossible de charger les projets.');
+      }
     });
   }
 
@@ -422,15 +427,6 @@ export class ProjectsManagerComponent implements OnInit {
     };
   }
 
-  onTitleChange(): void {
-    if (!this.isEditing) {
-      this.currentProject.slug = this.currentProject.title
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, '-')
-        .replace(/(^-|-$)+/g, '');
-    }
-  }
-
   onTagsChange(tagsStr: string): void {
     this.tagsString = tagsStr;
     this.currentProject.tags = tagsStr.split(',').map(t => t.trim()).filter(Boolean);
@@ -439,6 +435,7 @@ export class ProjectsManagerComponent implements OnInit {
   openCreateModal(): void {
     this.isEditing = false;
     this.currentProject = this.getBlankProject();
+    this.categoriesDisponibles = [...CATEGORIES_PROJETS];
     this.tagsString = '';
     this.showModal = true;
   }
@@ -446,6 +443,8 @@ export class ProjectsManagerComponent implements OnInit {
   openEditModal(project: Project): void {
     this.isEditing = true;
     this.currentProject = { ...project };
+    // Une catégorie inconnue en base reste proposée pour ne pas vider le select
+    this.categoriesDisponibles = categoriesAvecValeur(CATEGORIES_PROJETS, project.category);
     this.tagsString = (project.tags || []).join(', ');
     this.showModal = true;
   }
@@ -456,6 +455,7 @@ export class ProjectsManagerComponent implements OnInit {
 
   onFileSelected(event: any): void {
     const file: File = event.target.files[0];
+    event.target.value = '';
     if (file) {
       this.uploadingImage = true;
       this.api.uploadFile(file).subscribe({
@@ -463,32 +463,41 @@ export class ProjectsManagerComponent implements OnInit {
           this.uploadingImage = false;
           if (res.success && res.url) {
             this.currentProject.coverImage = res.url;
+          } else {
+            this.alertService.erreur(res.message || 'Le téléversement de l’image a échoué.');
           }
         },
-        error: () => {
+        error: (err) => {
           this.uploadingImage = false;
+          this.alertService.erreurHttp(err, 'Le téléversement de l’image a échoué.');
         }
       });
     }
   }
 
-  saveProject(): void {
+  saveProject(form: NgForm): void {
+    if (form.invalid) {
+      form.control.markAllAsTouched();
+      this.alertService.erreur('Veuillez remplir les champs obligatoires (*) : titre, catégorie et résumé.');
+      return;
+    }
+
     this.saving = true;
     if (this.isEditing && this.currentProject.id) {
       this.api.updateProject(this.currentProject.id, this.currentProject).subscribe({
         next: (res) => {
           this.saving = false;
           if (res.success) {
-            this.showAlert('Projet mis à jour avec succès', true);
+            this.alertService.succes('Projet mis à jour avec succès');
             this.closeModal();
             this.loadProjects();
           } else {
-            this.showAlert(res.message || 'Erreur lors de la mise à jour', false);
+            this.alertService.erreur(res.message || 'Erreur lors de la mise à jour');
           }
         },
         error: (err) => {
           this.saving = false;
-          this.showAlert(err.error?.message || 'Erreur serveur', false);
+          this.alertService.erreurHttp(err, 'Erreur serveur');
         }
       });
     } else {
@@ -496,16 +505,16 @@ export class ProjectsManagerComponent implements OnInit {
         next: (res) => {
           this.saving = false;
           if (res.success) {
-            this.showAlert('Projet créé avec succès !', true);
+            this.alertService.succes('Projet créé avec succès !');
             this.closeModal();
             this.loadProjects();
           } else {
-            this.showAlert(res.message || 'Erreur lors de la création', false);
+            this.alertService.erreur(res.message || 'Erreur lors de la création');
           }
         },
         error: (err) => {
           this.saving = false;
-          this.showAlert(err.error?.message || 'Erreur serveur', false);
+          this.alertService.erreurHttp(err, 'Erreur serveur');
         }
       });
     }
@@ -515,16 +524,11 @@ export class ProjectsManagerComponent implements OnInit {
     if (confirm('Êtes-vous sûr de vouloir supprimer définitivement ce projet ?')) {
       this.api.deleteProject(id).subscribe({
         next: () => {
-          this.showAlert('Projet supprimé avec succès', true);
+          this.alertService.succes('Projet supprimé avec succès');
           this.loadProjects();
-        }
+        },
+        error: (err) => this.alertService.erreurHttp(err, 'La suppression du projet a échoué.')
       });
     }
-  }
-
-  private showAlert(msg: string, success: boolean): void {
-    this.alertMessage = msg;
-    this.isSuccess = success;
-    setTimeout(() => this.alertMessage = '', 4000);
   }
 }

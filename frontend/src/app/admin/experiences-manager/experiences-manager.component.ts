@@ -1,6 +1,8 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, HostListener, OnInit } from '@angular/core';
+import { NgForm } from '@angular/forms';
 import { ApiService } from '../../services/api.service';
 import { Experience } from '../../core/models/portfolio.models';
+import { AdminAlertService } from '../shared/admin-alert.service';
 
 @Component({
   selector: 'app-experiences-manager',
@@ -14,12 +16,6 @@ import { Experience } from '../../core/models/portfolio.models';
         <button (click)="openCreateModal()" class="btn-primary">
           <i class="fa-solid fa-plus"></i> Nouvelle Entrée
         </button>
-      </div>
-
-      <!-- ALERTS -->
-      <div *ngIf="alertMessage" class="alert" [class.alert-success]="isSuccess" [class.alert-danger]="!isSuccess">
-        <i [class]="isSuccess ? 'fa-solid fa-circle-check' : 'fa-solid fa-triangle-exclamation'"></i>
-        <span>{{ alertMessage }}</span>
       </div>
 
       <!-- REORDER TIP & FILTER TABS -->
@@ -54,6 +50,15 @@ import { Experience } from '../../core/models/portfolio.models';
         </div>
       </div>
 
+      <div *ngIf="loading" class="glass-card state-box">
+        <i class="fa-solid fa-spinner fa-spin"></i> Chargement des expériences...
+      </div>
+
+      <div *ngIf="!loading && loadError" class="glass-card state-box">
+        <p>Impossible de charger les expériences pour le moment.</p>
+        <button type="button" (click)="loadExperiences()" class="btn-secondary"><i class="fa-solid fa-rotate-right"></i> Réessayer</button>
+      </div>
+
       <!-- EXPERIENCES LIST -->
       <div class="experiences-list">
         <div *ngFor="let exp of filteredExperiences; let i = index" class="exp-admin-card glass-card">
@@ -63,18 +68,20 @@ import { Experience } from '../../core/models/portfolio.models';
               <button 
                 (click)="moveUp(i)" 
                 [disabled]="i === 0 || reordering" 
-                class="arrow-btn" 
+                class="arrow-btn"
                 title="Monter d'un rang"
+                aria-label="Monter d'un rang"
               >
-                <i class="fa-solid fa-chevron-up"></i>
+                <i class="fa-solid fa-chevron-up" aria-hidden="true"></i>
               </button>
               <button 
                 (click)="moveDown(i)" 
                 [disabled]="i === filteredExperiences.length - 1 || reordering" 
-                class="arrow-btn" 
+                class="arrow-btn"
                 title="Descendre d'un rang"
+                aria-label="Descendre d'un rang"
               >
-                <i class="fa-solid fa-chevron-down"></i>
+                <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
               </button>
             </div>
           </div>
@@ -90,11 +97,11 @@ import { Experience } from '../../core/models/portfolio.models';
                 </h4>
               </div>
               <div class="exp-actions">
-                <button (click)="openEditModal(exp)" class="icon-action-btn edit" title="Modifier">
-                  <i class="fa-solid fa-pen-to-square"></i>
+                <button type="button" (click)="openEditModal(exp)" class="icon-action-btn edit" title="Modifier" [attr.aria-label]="'Modifier : ' + exp.role">
+                  <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
                 </button>
-                <button (click)="deleteExperience(exp.id!)" class="icon-action-btn delete" title="Supprimer">
-                  <i class="fa-solid fa-trash-can"></i>
+                <button type="button" (click)="deleteExperience(exp.id!)" class="icon-action-btn delete" title="Supprimer" [attr.aria-label]="'Supprimer : ' + exp.role">
+                  <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
                 </button>
               </div>
             </div>
@@ -113,20 +120,22 @@ import { Experience } from '../../core/models/portfolio.models';
 
       <!-- CREATE / EDIT MODAL -->
       <div *ngIf="showModal" class="modal-backdrop" (click)="closeModal()">
-        <div class="modal-card glass-card" (click)="$event.stopPropagation()">
+        <div class="modal-card glass-card" (click)="$event.stopPropagation()" role="dialog" aria-modal="true" aria-labelledby="exp-modal-title">
           <div class="modal-header">
-            <h3>{{ isEditing ? 'Modifier l\'expérience' : 'Ajouter une expérience ou formation' }}</h3>
-            <button class="close-btn" (click)="closeModal()"><i class="fa-solid fa-xmark"></i></button>
+            <h3 id="exp-modal-title">{{ isEditing ? 'Modifier l\'expérience' : 'Ajouter une expérience ou formation' }}</h3>
+            <button type="button" class="close-btn" (click)="closeModal()" aria-label="Fermer"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
           </div>
 
-          <form (ngSubmit)="saveExperience()" class="modal-form">
+          <form #expForm="ngForm" (ngSubmit)="saveExperience(expForm)" class="modal-form">
             <div class="form-row">
               <div class="form-group">
-                <label class="form-label">Poste / Rôle / Diplôme *</label>
+                <label class="form-label" for="exp-role">Poste / Rôle / Diplôme *</label>
                 <input 
                   type="text" 
-                  [(ngModel)]="currentExp.role" 
-                  name="role" 
+                  id="exp-role"
+                  [(ngModel)]="currentExp.role"
+                  name="role"
+                  maxlength="200"  
                   required 
                   class="form-input" 
                   placeholder="Ex: Data Analyst / Décisionnel & BI" 
@@ -134,11 +143,13 @@ import { Experience } from '../../core/models/portfolio.models';
               </div>
 
               <div class="form-group">
-                <label class="form-label">Entreprise / Institution *</label>
+                <label class="form-label" for="exp-company">Entreprise / Institution *</label>
                 <input 
                   type="text" 
-                  [(ngModel)]="currentExp.company" 
-                  name="company" 
+                  id="exp-company"
+                  [(ngModel)]="currentExp.company"
+                  name="company"
+                  maxlength="200"  
                   required 
                   class="form-input" 
                   placeholder="Ex: SONATEL – DEC ou ESP 221" 
@@ -148,8 +159,8 @@ import { Experience } from '../../core/models/portfolio.models';
 
             <div class="form-row">
               <div class="form-group">
-                <label class="form-label">Type d'expérience *</label>
-                <select [(ngModel)]="currentExp.type" name="type" required class="form-select">
+                <label class="form-label" for="exp-type">Type d'expérience *</label>
+                <select id="exp-type" [(ngModel)]="currentExp.type" name="type" required class="form-select">
                   <option value="Full-time">CDI / Temps plein</option>
                   <option value="Freelance">Freelance / Prestation</option>
                   <option value="Internship">Stage / Alternance</option>
@@ -158,11 +169,13 @@ import { Experience } from '../../core/models/portfolio.models';
               </div>
 
               <div class="form-group">
-                <label class="form-label">Localisation</label>
+                <label class="form-label" for="exp-location">Localisation</label>
                 <input 
                   type="text" 
-                  [(ngModel)]="currentExp.location" 
-                  name="location" 
+                  id="exp-location"
+                  [(ngModel)]="currentExp.location"
+                  name="location"
+                  maxlength="150"  
                   class="form-input" 
                   placeholder="Ex: Dakar, Sénégal" 
                 />
@@ -171,11 +184,13 @@ import { Experience } from '../../core/models/portfolio.models';
 
             <div class="form-row">
               <div class="form-group">
-                <label class="form-label">Date de début *</label>
+                <label class="form-label" for="exp-startDate">Date de début *</label>
                 <input 
                   type="text" 
-                  [(ngModel)]="currentExp.startDate" 
-                  name="startDate" 
+                  id="exp-startDate"
+                  [(ngModel)]="currentExp.startDate"
+                  name="startDate"
+                  maxlength="50"  
                   required 
                   class="form-input" 
                   placeholder="Ex: Juillet 2025 ou 2025" 
@@ -183,12 +198,14 @@ import { Experience } from '../../core/models/portfolio.models';
               </div>
 
               <div class="form-group">
-                <label class="form-label">Date de fin</label>
-                <input 
-                  type="text" 
-                  [(ngModel)]="currentExp.endDate" 
-                  [disabled]="currentExp.current || false" 
-                  name="endDate" 
+                <label class="form-label" for="exp-endDate">Date de fin</label>
+                <input
+                  type="text"
+                  id="exp-endDate"
+                  [(ngModel)]="currentExp.endDate"
+                  [disabled]="currentExp.current || false"
+                  name="endDate"
+                  maxlength="50"  
                   class="form-input" 
                   placeholder="Ex: 2026 (ou vide si en cours)" 
                 />
@@ -197,16 +214,18 @@ import { Experience } from '../../core/models/portfolio.models';
 
             <div class="checkbox-row">
               <label class="checkbox-label">
-                <input type="checkbox" [(ngModel)]="currentExp.current" name="current" />
+                <input type="checkbox" [ngModel]="currentExp.current" (ngModelChange)="onCurrentChange($event)" name="current" />
                 <span>Poste actuel / Formation en cours</span>
               </label>
             </div>
 
             <div class="form-group">
-              <label class="form-label">Description des responsabilités et réalisations *</label>
-              <textarea 
-                [(ngModel)]="currentExp.description" 
-                name="description" 
+              <label class="form-label" for="exp-description">Description des responsabilités et réalisations *</label>
+              <textarea
+                id="exp-description"
+                [(ngModel)]="currentExp.description"
+                name="description"
+                maxlength="5000"  
                 required 
                 rows="4" 
                 class="form-textarea" 
@@ -215,9 +234,11 @@ import { Experience } from '../../core/models/portfolio.models';
             </div>
 
             <div class="form-group">
-              <label class="form-label">Compétences clés (séparées par virgules)</label>
-              <input 
-                type="text" 
+              <label class="form-label" for="exp-skills">Compétences clés (séparées par virgules)</label>
+              <input
+                type="text"
+                id="exp-skills"
+                maxlength="500"  
                 [ngModel]="skillsString" 
                 (ngModelChange)="onSkillsChange($event)" 
                 name="skillsString" 
@@ -436,30 +457,35 @@ import { Experience } from '../../core/models/portfolio.models';
     .checkbox-row { margin: 0.25rem 0; }
     .checkbox-label { display: flex; align-items: center; gap: 0.5rem; cursor: pointer; font-size: 0.85rem; }
     .modal-actions { display: flex; justify-content: flex-end; gap: 0.75rem; padding-top: 1rem; border-top: 1px solid var(--glass-border); }
-    .alert { display: flex; align-items: center; gap: 0.5rem; padding: 0.75rem 1rem; border-radius: 0.5rem; font-size: 0.85rem; }
-    .alert-success { background: rgba(16, 185, 129, 0.15); color: #34d399; }
-    .alert-danger { background: rgba(239, 68, 68, 0.15); color: #f87171; }
+    .state-box { padding: 1.5rem; text-align: center; color: var(--text-muted); display: flex; flex-direction: column; align-items: center; gap: 0.75rem; }
   `]
 })
 export class ExperiencesManagerComponent implements OnInit {
   experiences: Experience[] = [];
   loading = true;
+  loadError = false;
   reordering = false;
   showModal = false;
   isEditing = false;
   saving = false;
-  alertMessage = '';
-  isSuccess = true;
 
   currentFilter: 'all' | 'work' | 'education' = 'all';
 
   skillsString = '';
   currentExp: Experience = this.getBlankExperience();
 
-  constructor(private api: ApiService) {}
+  constructor(private api: ApiService, private alertService: AdminAlertService) {}
 
   ngOnInit(): void {
     this.loadExperiences();
+  }
+
+  // Fermeture de la modale avec la touche Échap
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    if (this.showModal) {
+      this.closeModal();
+    }
   }
 
   get workCount(): number {
@@ -482,6 +508,7 @@ export class ExperiencesManagerComponent implements OnInit {
 
   loadExperiences(): void {
     this.loading = true;
+    this.loadError = false;
     this.api.getExperiences().subscribe({
       next: res => {
         if (res.success && res.data) {
@@ -489,7 +516,11 @@ export class ExperiencesManagerComponent implements OnInit {
         }
         this.loading = false;
       },
-      error: () => this.loading = false
+      error: err => {
+        this.loading = false;
+        this.loadError = true;
+        this.alertService.erreurHttp(err, 'Impossible de charger les expériences.');
+      }
     });
   }
 
@@ -530,12 +561,12 @@ export class ExperiencesManagerComponent implements OnInit {
       next: (res) => {
         this.reordering = false;
         if (res.success) {
-          this.showAlert('Ordre mis à jour !', true);
+          this.alertService.succes('Ordre mis à jour !');
         }
       },
-      error: () => {
+      error: (err) => {
         this.reordering = false;
-        this.showAlert('Erreur lors de la sauvegarde de l\'ordre', false);
+        this.alertService.erreurHttp(err, 'Erreur lors de la sauvegarde de l\'ordre');
         this.loadExperiences();
       }
     });
@@ -553,6 +584,14 @@ export class ExperiencesManagerComponent implements OnInit {
       location: '',
       skills: []
     };
+  }
+
+  // « Poste actuel » coché : la date de fin n'a plus de sens, on la vide
+  onCurrentChange(current: boolean): void {
+    this.currentExp.current = current;
+    if (current) {
+      this.currentExp.endDate = '';
+    }
   }
 
   onSkillsChange(skillsStr: string): void {
@@ -578,23 +617,33 @@ export class ExperiencesManagerComponent implements OnInit {
     this.showModal = false;
   }
 
-  saveExperience(): void {
+  saveExperience(form: NgForm): void {
+    if (form.invalid) {
+      form.control.markAllAsTouched();
+      this.alertService.erreur('Veuillez remplir les champs obligatoires (*) : poste, entreprise, date de début et description.');
+      return;
+    }
+
+    if (this.currentExp.current) {
+      this.currentExp.endDate = '';
+    }
+
     this.saving = true;
     if (this.isEditing && this.currentExp.id) {
       this.api.updateExperience(this.currentExp.id, this.currentExp).subscribe({
         next: (res) => {
           this.saving = false;
           if (res.success) {
-            this.showAlert('Expérience mise à jour !', true);
+            this.alertService.succes('Expérience mise à jour !');
             this.closeModal();
             this.loadExperiences();
           } else {
-            this.showAlert(res.message || 'Erreur lors de la mise à jour', false);
+            this.alertService.erreur(res.message || 'Erreur lors de la mise à jour');
           }
         },
         error: (err) => {
           this.saving = false;
-          this.showAlert(err.error?.message || 'Erreur serveur', false);
+          this.alertService.erreurHttp(err, 'Erreur serveur');
         }
       });
     } else {
@@ -602,16 +651,16 @@ export class ExperiencesManagerComponent implements OnInit {
         next: (res) => {
           this.saving = false;
           if (res.success) {
-            this.showAlert('Expérience ajoutée avec succès !', true);
+            this.alertService.succes('Expérience ajoutée avec succès !');
             this.closeModal();
             this.loadExperiences();
           } else {
-            this.showAlert(res.message || 'Erreur lors de l’ajout', false);
+            this.alertService.erreur(res.message || 'Erreur lors de l’ajout');
           }
         },
         error: (err) => {
           this.saving = false;
-          this.showAlert(err.error?.message || 'Erreur serveur', false);
+          this.alertService.erreurHttp(err, 'Erreur serveur');
         }
       });
     }
@@ -621,16 +670,11 @@ export class ExperiencesManagerComponent implements OnInit {
     if (confirm('Supprimer cette expérience ?')) {
       this.api.deleteExperience(id).subscribe({
         next: () => {
-          this.showAlert('Expérience supprimée avec succès', true);
+          this.alertService.succes('Expérience supprimée avec succès');
           this.loadExperiences();
-        }
+        },
+        error: (err) => this.alertService.erreurHttp(err, 'La suppression de l’expérience a échoué.')
       });
     }
-  }
-
-  private showAlert(msg: string, success: boolean): void {
-    this.alertMessage = msg;
-    this.isSuccess = success;
-    setTimeout(() => this.alertMessage = '', 3000);
   }
 }
