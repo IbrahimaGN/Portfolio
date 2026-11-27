@@ -52,7 +52,6 @@ Thumbs.db
 # ========================
 # DOCKER
 # ========================
-.dockerignore
 docker-backups/
 
 # ========================
@@ -63,3 +62,6 @@ docker-backups/
 *.cert
 coverage/
 .cache/
+
+# Notes locales (peuvent contenir des secrets)
+/note*.txt

@@ -1,11 +1,9 @@
 import bcrypt from 'bcryptjs';
-import jwt from 'jsonwebtoken';
 import prisma from '../config/db.js';
+import { signerJeton } from '../config/jwt.js';
 
 const generateToken = (id) => {
-  return jwt.sign({ id }, process.env.JWT_SECRET || 'super_secret_jwt_key', {
-    expiresIn: process.env.JWT_EXPIRES_IN || '7d',
-  });
+  return signerJeton({ id });
 };
 
 // @desc Login Admin

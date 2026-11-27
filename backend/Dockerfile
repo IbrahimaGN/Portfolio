@@ -7,13 +7,12 @@ RUN apt-get update \
 	&& apt-get install -y --no-install-recommends openssl \
 	&& rm -rf /var/lib/apt/lists/*
 
-# Install dependencies
+# Copy Prisma schema first: the "postinstall" script (prisma generate) needs it
 COPY package*.json ./
-RUN npm ci
-
-# Copy Prisma schema and generate client
 COPY prisma ./prisma/
-RUN npx prisma generate
+
+# Install dependencies (postinstall generates the Prisma client)
+RUN npm ci
 
 # Copy source code
 COPY . .

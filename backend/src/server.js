@@ -1,15 +1,14 @@
+import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
-import dotenv from 'dotenv';
 import rateLimit from 'express-rate-limit';
 import swaggerUi from 'swagger-ui-express';
 
 import routes from './routes/index.js';
 import swaggerSpec from './config/swagger.js';
 import { errorHandler } from './middlewares/errorHandler.js';
-
-dotenv.config();
+import { verifierConfigurationJwt } from './config/jwt.js';
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -82,6 +81,14 @@ app.use((req, res) => {
 
 // Global Error Handler
 app.use(errorHandler);
+
+// Refus de démarrer sans secret JWT suffisamment fort
+try {
+  verifierConfigurationJwt();
+} catch (error) {
+  console.error(error.message);
+  process.exit(1);
+}
 
 app.listen(PORT, () => {
   console.log(`🚀 Serveur backend démarré en mode ${process.env.NODE_ENV || 'development'} sur le port ${PORT}`);
