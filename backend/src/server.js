@@ -15,10 +15,11 @@ const PORT = process.env.PORT || 5000;
 const enProduction = process.env.NODE_ENV === 'production';
 const swaggerActif = !enProduction || process.env.SWAGGER_ENABLED === 'true';
 
-// Nombre de proxys devant l'API (Render : 1 par défaut, ajustable via TRUST_PROXY sans changer le code).
-// Nécessaire pour que les limiteurs voient la vraie IP du visiteur (vérifiable via GET /health → "ip").
-const sautsProxy = Number.parseInt(process.env.TRUST_PROXY ?? '1', 10);
-app.set('trust proxy', Number.isInteger(sautsProxy) && sautsProxy >= 0 ? sautsProxy : 1);
+// Nombre de proxys devant l'API : sur Render, Cloudflare → proxy Render → proxy local = 3 (mesuré le 27/11/2026).
+// Nécessaire pour que les limiteurs voient la vraie IP du visiteur ; ajustable via TRUST_PROXY sans changer le code.
+// Une valeur trop grande permettrait d'usurper son IP via X-Forwarded-For : ne pas l'augmenter sans mesure.
+const sautsProxy = Number.parseInt(process.env.TRUST_PROXY ?? '3', 10);
+app.set('trust proxy', Number.isInteger(sautsProxy) && sautsProxy >= 0 ? sautsProxy : 3);
 
 // Security Middlewares : helmet par défaut (avec CSP) partout, CSP désactivée uniquement pour Swagger UI
 const helmetParDefaut = helmet();
@@ -94,29 +95,9 @@ app.get('/health', (req, res) => {
     // IP vue par l'API (celle de l'appelant) : permet de vérifier le réglage TRUST_PROXY derrière Render
     ip: req.ip,
     timestamp: new Date().toISOString(),
-    ...(req.query.diag === 'proxy' ? { diagnosticProxy: diagnostiquerProxy(req) } : {}),
   });
 });
 
-// TEMPORAIRE : décrit la chaîne X-Forwarded-For (IP masquées) pour régler TRUST_PROXY, à retirer ensuite
-function diagnostiquerProxy(req) {
-  const masquer = (ip) => ip.replace(/^(\d+\.\d+)\.\d+\.\d+$/, '$1.x.x').replace(/^([0-9a-f]+:[0-9a-f]+):.*$/i, '$1:…');
-  const estPrivee = (ip) => /^(10\.|127\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|169\.254\.|::1$|f[cd][0-9a-f]{2}:|fe80:)/i.test(ip);
-  const chaine = String(req.headers['x-forwarded-for'] || '')
-    .split(',')
-    .map((s) => s.trim())
-    .filter(Boolean);
-  return {
-    trustProxy: app.get('trust proxy'),
-    xForwardedFor: chaine.map((ip, i) => ({ position: i, ip: masquer(ip), privee: estPrivee(ip) })),
-    socket: { ip: masquer(req.socket.remoteAddress || ''), privee: estPrivee(req.socket.remoteAddress || '') },
-    entetes: ['cf-connecting-ip', 'true-client-ip', 'x-real-ip'].reduce((acc, nom) => {
-      const valeur = req.headers[nom];
-      acc[nom] = valeur ? { ip: masquer(String(valeur)), positionDansXff: chaine.indexOf(String(valeur)) } : null;
-      return acc;
-    }, {}),
-  };
-}
 
 // API Routes
 app.use('/api', routes);

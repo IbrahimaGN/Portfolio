@@ -295,7 +295,7 @@ CLIENT_URL=http://localhost:4200
 # Optionnel
 # JWT_EXPIRES_IN=1d        # durée de validité du jeton admin
 # SWAGGER_ENABLED=false    # Swagger est désactivé en production sauf si true
-# TRUST_PROXY=1            # nombre de proxys devant l'API (Render : 1)
+# TRUST_PROXY=3            # nombre de proxys devant l'API (Render : Cloudflare + 2 proxys = 3)
 ```
 
 > ⚠️ Ne jamais committer `.env` — il est listé dans `.gitignore`.
