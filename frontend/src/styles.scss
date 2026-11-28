@@ -1,108 +1,199 @@
 /* ==========================================================================
-   PORTFOLIO MODERN DESIGN SYSTEM (GLASSMORPHISM & CYBER-CHIC)
+   CHARTE GRAPHIQUE DU PORTFOLIO
+   Jetons repris à l'identique de la charte (tokens.json). Une seule couleur de
+   marque (accent), l'ocre réservé aux graphiques et aux chiffres clés, des
+   bordures plutôt que des ombres, aucun dégradé ni verre dépoli.
    ========================================================================== */
 
+/* --------------------------------------------------------------------------
+   1. JETONS : THÈME CLAIR (par défaut)
+   -------------------------------------------------------------------------- */
 :root {
-  /* Color Palette - Light Mode */
-  --bg-primary: #f8fafc;
-  --bg-secondary: #ffffff;
-  --bg-tertiary: #f1f5f9;
-  --text-primary: #0f172a;
-  --text-secondary: #475569;
-  --text-muted: #5b6b80; /* ≥ 4.9:1 sur les fonds clairs (#f8fafc, #f1f5f9, #ffffff) */
-  
-  --accent-primary: #6366f1; /* Indigo */
-  --accent-secondary: #06b6d4; /* Cyan */
-  --accent-tertiary: #a855f7; /* Purple */
-  --accent-success: #10b981;
-  --accent-warning: #f59e0b;
-  --accent-danger: #ef4444;
+  color-scheme: light;
 
-  --glass-bg: rgba(255, 255, 255, 0.75);
-  --glass-border: rgba(226, 232, 240, 0.8);
-  --glass-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.08);
+  /* Fonds */
+  --fond: #F4F5F7;
+  --surface: #FFFFFF;
+  --creux: #EBEEF2;
 
-  --card-bg: #ffffff;
-  --card-border: #e2e8f0;
+  /* Filets et bordures */
+  --ligne: #D6DCE4;
+  --bord: #848E9C;
 
-  /* Champs de formulaire (texte #0f172a sur #ffffff ≈ 17.8:1, placeholder ≈ 4.8:1) */
-  --input-bg: #ffffff;
-  --input-bg-focus: #ffffff;
-  --input-border: #8494a8;
-  --input-placeholder: #64748b;
+  /* Encres */
+  --encre: #12161D;
+  --encre-2: #3F4856;
+  --encre-3: #5A6474;
 
-  /* Textes de statut lisibles sur fond clair (≥ 5:1) */
-  --text-danger: #b91c1c;
-  --text-success: #047857;
-  --text-warning: #92400e;
-  
-  --gradient-main: linear-gradient(135deg, #6366f1 0%, #a855f7 50%, #06b6d4 100%);
-  --gradient-glow: linear-gradient(135deg, rgba(99, 102, 241, 0.15), rgba(6, 182, 212, 0.15));
+  /* Marque */
+  --accent: #2747C4;
+  --accent-fort: #1C3593;
+  --accent-doux: #E6EBFA;
+  --sur-accent: #FFFFFF;
 
-  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-mono: 'JetBrains Mono', monospace;
+  /* Graphiques et chiffres clés */
+  --ocre: #9A5204;
+  --ocre-doux: #FBEEDC;
+
+  /* États */
+  --succes: #1B7340;
+  --succes-doux: #E3F3E9;
+  --danger: #B42318;
+  --danger-doux: #FCE9E7;
+
+  /* Ombre unique, pour ce qui flotte (menus, menu mobile, modales, notifications) */
+  --ombre-flottant: 0 8px 24px rgba(18, 22, 29, 0.12);
+  /* Voile posé derrière une modale (::backdrop) */
+  --voile: rgba(18, 22, 29, 0.5);
+
+  /* Espacements (grille de 4px) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-24: 96px;
+
+  /* Rayons (pas de pilules) */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+
+  /* Familles */
+  --font-display: "Schibsted Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --font-sans: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", "SFMono-Regular", Consolas, monospace;
+
+  /* Largeurs */
+  --largeur-page: 1120px;
+  --largeur-texte: 68ch;
+
+  /* Durées */
+  --duree-rapide: 120ms;
+  --duree-normale: 200ms;
 }
 
-.dark {
-  /* Color Palette - Futuristic Dark Mode */
-  --bg-primary: #090d16;
-  --bg-secondary: #0f172a;
-  --bg-tertiary: #1e293b;
-  --text-primary: #f8fafc;
-  --text-secondary: #cbd5e1;
-  --text-muted: #8b9ab0; /* ≥ 5.1:1 sur les fonds sombres (#090d16, #0f172a, #1e293b) */
+/* --------------------------------------------------------------------------
+   2. JETONS : THÈME SOMBRE (classe posée sur <html> par ThemeService)
+   -------------------------------------------------------------------------- */
+html.dark {
+  color-scheme: dark;
 
-  --glass-bg: rgba(15, 23, 42, 0.65);
-  --glass-border: rgba(255, 255, 255, 0.08);
-  --glass-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.5);
+  --fond: #0E1115;
+  --surface: #151920;
+  --creux: #1C2129;
 
-  --card-bg: rgba(15, 23, 42, 0.6);
-  --card-border: rgba(255, 255, 255, 0.07);
+  --ligne: #29303A;
+  --bord: #68727F;
 
-  /* Champs de formulaire (texte #f8fafc ≈ 17.7:1, placeholder #94a3b8 ≈ 7.2:1) */
-  --input-bg: rgba(15, 23, 42, 0.6);
-  --input-bg-focus: rgba(15, 23, 42, 0.8);
-  --input-border: rgba(255, 255, 255, 0.16);
-  --input-placeholder: #94a3b8;
+  --encre: #E8ECF1;
+  --encre-2: #B2BBC7;
+  --encre-3: #8E98A6;
 
-  --text-danger: #f87171;
-  --text-success: #34d399;
-  --text-warning: #fbbf24;
+  --accent: #7D9BFF;
+  --accent-fort: #A7BBFF;
+  --accent-doux: #1A2444;
+  --sur-accent: #0E1115;
 
-  --gradient-glow: linear-gradient(135deg, rgba(99, 102, 241, 0.25), rgba(6, 182, 212, 0.2));
+  --ocre: #E9A23B;
+  --ocre-doux: #33240F;
+
+  --succes: #5BC58A;
+  --succes-doux: #12291C;
+  --danger: #F27B6E;
+  --danger-doux: #3A1814;
+
+  --ombre-flottant: 0 8px 24px rgba(0, 0, 0, 0.55);
+  --voile: rgba(0, 0, 0, 0.7);
+}
+
+/* --------------------------------------------------------------------------
+   3. COMPATIBILITÉ, À SUPPRIMER AU LOT 3
+   Les pages publiques (lot 2) et l'administration (lot 3) utilisent encore les
+   anciennes variables : chacune est redirigée vers un jeton de la charte.
+   Dégradés -> aplat accent ; verre -> surface ; ombres -> aucune.
+   Déclarées sur :root, elles sont recalculées avec les jetons du thème actif
+   (la classe .dark est portée par le même élément <html>).
+   -------------------------------------------------------------------------- */
+:root {
+  --bg-primary: var(--fond);
+  --bg-secondary: var(--surface);
+  --bg-tertiary: var(--creux);
+
+  --text-primary: var(--encre);
+  --text-secondary: var(--encre-2);
+  --text-muted: var(--encre-3);
+
+  --accent-primary: var(--accent);
+  --accent-secondary: var(--accent);
+  --accent-tertiary: var(--accent);
+  --accent-cyan: var(--accent);
+  --accent-purple: var(--accent);
+  --accent-success: var(--succes);
+  --accent-warning: var(--ocre);
+  --accent-danger: var(--danger);
+
+  --glass-bg: var(--surface);
+  --glass-border: var(--ligne);
+  --glass-shadow: none;
+
+  --card-bg: var(--surface);
+  --card-border: var(--ligne);
+
+  --input-bg: var(--surface);
+  --input-bg-focus: var(--surface);
+  --input-border: var(--bord);
+  --input-placeholder: var(--encre-3);
+
+  --text-danger: var(--danger);
+  --text-success: var(--succes);
+  --text-warning: var(--ocre);
+
+  --gradient-main: var(--accent);
+  --gradient-glow: var(--accent-doux);
 }
 
 /* ==========================================================================
-   RESET & BASE STYLES
+   4. BASE
    ========================================================================== */
 
-* {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
+}
+
+/* Remise à zéro historique, encore attendue par les styles des pages */
+* {
   margin: 0;
   padding: 0;
 }
 
 html {
-  scroll-behavior: smooth;
-  font-family: var(--font-sans);
-  overflow-x: hidden;
   width: 100%;
+  overflow-x: clip; /* clip et non hidden : hidden casserait la barre « sticky » */
+  -webkit-text-size-adjust: 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 
 body {
   min-height: 100vh;
   width: 100%;
-  background-color: var(--bg-primary);
-  color: var(--text-primary);
+  overflow-x: clip; /* clip et non hidden : hidden casserait la barre « sticky » */
+  background-color: var(--fond);
+  color: var(--encre);
   font-family: var(--font-sans);
-  line-height: 1.6;
-  transition: background-color 0.3s ease, color 0.3s ease;
-  overflow-x: hidden;
-  position: relative;
-  background-image: 
-    radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.08) 0px, transparent 50%),
-    radial-gradient(at 100% 100%, rgba(6, 182, 212, 0.06) 0px, transparent 50%);
-  background-attachment: fixed;
+  font-size: 16px;
+  line-height: 26px;
+  font-weight: 400;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -112,331 +203,677 @@ img, svg, picture, video {
   display: block;
 }
 
-/* Prevent text overflow on small devices */
+/* Évite les débordements de texte sur petit écran */
 p, h1, h2, h3, h4, h5, h6, span, a {
   overflow-wrap: break-word;
   word-break: normal;
 }
 
-/* Custom Scrollbar */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-::-webkit-scrollbar-track {
-  background: var(--bg-primary);
-}
-::-webkit-scrollbar-thumb {
-  background: rgba(99, 102, 241, 0.3);
-  border-radius: 4px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(99, 102, 241, 0.6);
+/* Titres : Schibsted Grotesk 600, jamais en capitales */
+h1, h2, h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  color: var(--encre);
+  text-wrap: balance;
 }
 
-/* Typography */
-h1, h2, h3, h4, h5, h6 {
-  color: var(--text-primary);
-  font-weight: 700;
-  line-height: 1.25;
+h1 { font-size: 40px; line-height: 46px; letter-spacing: -0.015em; }
+h2 { font-size: 28px; line-height: 34px; letter-spacing: -0.01em; }
+h3 { font-size: 20px; line-height: 28px; letter-spacing: -0.005em; }
+
+h4, h5, h6 {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 26px;
+  color: var(--encre);
+}
+
+@media (max-width: 639px) {
+  h1 { font-size: 32px; line-height: 38px; }
+}
+
+/* Paragraphe limité à largeur-texte (68 caractères) ; non appliqué à tous les <p>
+   pour ne pas déplacer la mise en page des pages avant leur refonte (lot 2) */
+.texte {
+  max-width: var(--largeur-texte);
+  color: var(--encre-2);
 }
 
 a {
-  color: inherit;
+  color: var(--accent);
   text-decoration: none;
-  transition: all 0.2s ease;
+  transition: color var(--duree-rapide), background-color var(--duree-rapide), border-color var(--duree-rapide);
+}
+
+a:hover {
+  color: var(--accent-fort);
+}
+
+/* Lien dans un paragraphe : souligné pour ne pas reposer sur la seule couleur */
+p a,
+.lien {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+code, kbd, samp, pre {
+  font-family: var(--font-mono);
+}
+
+/* Focus clavier : anneau plein accent, au moins 3:1 sur fond, surface et creux */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--sur-accent);
+}
+
+/* Conteneur de page : largeur-page, gouttières space-6 (space-4 sous 640px) */
+.container {
+  width: 100%;
+  max-width: calc(var(--largeur-page) + 2 * var(--space-6));
+  margin-inline: auto;
+  padding-inline: var(--space-6);
+
+  @media (max-width: 639px) {
+    max-width: calc(var(--largeur-page) + 2 * var(--space-4));
+    padding-inline: var(--space-4);
+  }
+}
+
+/* Texte réservé aux lecteurs d'écran */
+.visuellement-masque {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 /* ==========================================================================
-   UTILITY CLASSES & GLASSMORPHISM
+   5. TYPOGRAPHIE (classes de l'échelle de la charte)
    ========================================================================== */
 
-.container {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 1.5rem;
+.titre-hero, .titre-1, .titre-2, .titre-3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  color: var(--encre);
+  text-wrap: balance;
+}
+
+/* Une seule fois, sur l'accueil */
+.titre-hero { font-size: 56px; line-height: 60px; letter-spacing: -0.02em; }
+.titre-1 { font-size: 40px; line-height: 46px; letter-spacing: -0.015em; }
+.titre-2 { font-size: 28px; line-height: 34px; letter-spacing: -0.01em; }
+.titre-3 { font-size: 20px; line-height: 28px; letter-spacing: -0.005em; }
+
+@media (max-width: 639px) {
+  .titre-hero { font-size: 40px; line-height: 44px; }
+  .titre-1 { font-size: 32px; line-height: 38px; }
+}
+
+.texte-intro {
+  font-size: 18px;
+  line-height: 30px;
+  color: var(--encre-2);
+  max-width: 65ch;
+}
+
+.texte-fort {
+  font-weight: 600;
+  color: var(--encre);
+}
+
+.petit {
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--encre-3);
+}
+
+/* Libellé mono en capitales (STACK, CLIENT, LIEU) */
+.libelle {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--encre-3);
+}
+
+/* Métadonnées en ligne : technologies, dates, lieux */
+.meta {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--encre-3);
+}
+
+/* Chiffres réels issus de la base */
+.chiffre {
+  font-family: var(--font-mono);
+  font-size: 32px;
+  line-height: 36px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+  color: var(--encre);
+}
+
+/* ==========================================================================
+   6. BOUTONS
+   .bouton seul = secondaire ; un seul .bouton-principal par écran
+   ========================================================================== */
+
+.bouton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: 10px var(--space-4);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--encre);
+  background: var(--surface);
+  border: 1px solid var(--bord);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color var(--duree-rapide), border-color var(--duree-rapide), color var(--duree-rapide);
+
+  &:hover {
+    color: var(--encre);
+    background: var(--creux);
+    border-color: var(--encre-3);
+  }
+
+  app-icone svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+.bouton-principal {
+  color: var(--sur-accent);
+  background: var(--accent);
+  border-color: var(--accent);
+
+  &:hover {
+    color: var(--sur-accent);
+    background: var(--accent-fort);
+    border-color: var(--accent-fort);
+  }
+}
+
+.bouton-secondaire {
+  /* Apparence par défaut de .bouton, nommée pour la lisibilité des gabarits */
+  color: var(--encre);
+}
+
+.bouton-lien {
+  color: var(--accent);
+  background: transparent;
+  border-color: transparent;
+  padding-inline: var(--space-2);
+
+  &:hover {
+    color: var(--accent-fort);
+    background: var(--accent-doux);
+    border-color: transparent;
+  }
+}
+
+.bouton:disabled,
+.bouton[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ==========================================================================
+   7. CHAMPS DE SAISIE
+   Libellé visible au-dessus ; erreur reliée au champ par aria-describedby
+   ========================================================================== */
+
+.champ {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.champ-libelle {
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--encre);
+}
+
+.champ-saisie {
   width: 100%;
+  padding: 10px var(--space-3);
+  font-family: var(--font-sans);
+  font-size: 16px; /* 16px : évite le zoom automatique d'iOS */
+  line-height: 24px;
+  color: var(--encre);
+  background: var(--surface);
+  border: 1px solid var(--bord);
+  border-radius: var(--radius-md);
+  transition: border-color var(--duree-rapide);
 
-  @media (max-width: 768px) {
-    padding: 0 1rem;
+  &::placeholder {
+    color: var(--encre-3);
+    opacity: 1;
   }
 
-  @media (max-width: 400px) {
-    padding: 0 0.75rem;
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
   }
 }
 
+textarea.champ-saisie {
+  min-height: 120px;
+  resize: vertical;
+}
+
+.champ-aide {
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--encre-3);
+}
+
+.champ-message-erreur {
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--danger);
+}
+
+.champ-erreur .champ-saisie,
+.champ-saisie[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+/* ==========================================================================
+   8. ÉTIQUETTES (technologie, catégorie, statut)
+   ========================================================================== */
+
+.etiquette {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px var(--space-2);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 400;
+  color: var(--encre-2);
+  background: var(--surface);
+  border: 1px solid var(--ligne);
+  border-radius: var(--radius-sm);
+}
+
+.etiquette-accent {
+  color: var(--accent);
+  background: var(--accent-doux);
+  border-color: transparent;
+}
+
+.etiquette-ocre {
+  color: var(--ocre);
+  background: var(--ocre-doux);
+  border-color: transparent;
+}
+
+/* Réservée au statut « Disponible », avec son point */
+.etiquette-succes {
+  color: var(--succes);
+  background: var(--succes-doux);
+  border-color: transparent;
+
+  &::before {
+    content: "";
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin-right: 6px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+}
+
+/* ==========================================================================
+   9. CARTE : bordure ligne, radius-lg, aucune ombre
+   ========================================================================== */
+
+.carte {
+  padding: var(--space-6);
+  background: var(--surface);
+  border: 1px solid var(--ligne);
+  border-radius: var(--radius-lg);
+  transition: border-color var(--duree-rapide);
+}
+
+/* Survol : la bordure se renforce, sans déplacement */
+.carte-interactive:hover {
+  border-color: var(--bord);
+}
+
+/* ==========================================================================
+   9 bis. GABARITS DES PAGES PUBLIQUES
+   Communs à l'accueil, Projets, Compétences, Parcours et Contact (le <main>
+   est déjà un .container : les bandes pleine largeur sortent de ses marges)
+   ========================================================================== */
+
+/* Section : space-24 entre sections, space-16 sous 640px */
+.section {
+  padding-block: var(--space-24);
+
+  @media (max-width: 639px) {
+    padding-block: var(--space-16);
+  }
+}
+
+/* Bande « creux » pleine largeur ; le contenu reste aligné sur le conteneur */
+.section-creux {
+  margin-inline: calc(50% - 50vw);
+  padding-inline: calc(50vw - 50%);
+  background: var(--creux);
+}
+
+/* Dernière bande d'une page : elle rejoint le pied de page (qui a sa propre marge haute) */
+.section-finale {
+  margin-bottom: calc(-1 * var(--space-24));
+
+  @media (max-width: 639px) {
+    margin-bottom: calc(-1 * var(--space-16));
+  }
+}
+
+/* En-tête de page : titre-1 et chapeau alignés à gauche, space-8 avant le contenu */
+.entete-page {
+  display: grid;
+  gap: var(--space-3);
+  padding-top: var(--space-12);
+  margin-bottom: var(--space-8);
+
+  @media (max-width: 639px) {
+    padding-top: var(--space-8);
+  }
+}
+
+/* Titre de section et lien d'appoint sur une même ligne */
+.section-entete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-6);
+  margin-bottom: var(--space-8);
+}
+
+/* Onglets de filtre : actif en accent sur accent-doux (aria-pressed) */
+.onglets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.onglet {
+  padding: 6px var(--space-3);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 24px;
+  color: var(--encre-2);
+  background: var(--surface);
+  border: 1px solid var(--ligne);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: color var(--duree-rapide), background-color var(--duree-rapide), border-color var(--duree-rapide);
+
+  &:hover {
+    color: var(--encre);
+    border-color: var(--bord);
+  }
+
+  &[aria-pressed="true"] {
+    font-weight: 600;
+    color: var(--accent);
+    background: var(--accent-doux);
+    border-color: transparent;
+  }
+}
+
+/* Grille de cartes : 3 colonnes dès 1024px, 2 entre 640 et 1024px, 1 en dessous */
+.grille-cartes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-6);
+  list-style: none;
+
+  @media (max-width: 1023px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (max-width: 639px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Liste d'étiquettes */
+.etiquettes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  list-style: none;
+}
+
+/* Bouton carré portant seulement une icône (réseaux) : 44px, cible tactile suffisante */
+.bouton-icone {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+}
+
+/* Chargement et liste vide */
+.etat-chargement {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding-block: var(--space-12);
+  color: var(--encre-2);
+}
+
+/* Message court et isolé : seul cas où le texte est centré */
+.etat-vide {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  padding: var(--space-12) var(--space-6);
+  text-align: center;
+  border: 1px solid var(--ligne);
+  border-radius: var(--radius-lg);
+}
+
+/* ==========================================================================
+   10. CLASSES HISTORIQUES, À SUPPRIMER AU LOT 3
+   Encore utilisées par les pages et l'administration : elles prennent déjà
+   l'apparence de la charte (aucun dégradé, aucun flou, aucune ombre de carte).
+   ========================================================================== */
+
+/* Ancien texte en dégradé : couleur accent unie */
 .text-gradient {
-  background: var(--gradient-main);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  display: inline-block;
+  color: var(--accent);
+  background: none;
+  -webkit-text-fill-color: currentColor;
 }
 
-.glass-card {
-  background: var(--glass-bg);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid var(--glass-border);
-  border-radius: 1.25rem;
-  box-shadow: var(--glass-shadow);
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
+.glass-card,
 .glass-card-interactive {
-  background: var(--glass-bg);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid var(--glass-border);
-  border-radius: 1.25rem;
-  box-shadow: var(--glass-shadow);
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  background: var(--surface);
+  border: 1px solid var(--ligne);
+  border-radius: var(--radius-lg);
+  box-shadow: none;
+  transition: border-color var(--duree-rapide);
 }
 
 .glass-card-interactive:hover {
-  transform: translateY(-5px);
-  border-color: rgba(99, 102, 241, 0.4);
-  box-shadow: 0 20px 30px -10px rgba(99, 102, 241, 0.2);
+  border-color: var(--bord);
 }
 
-.badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  padding: 0.25rem 0.75rem;
-  font-size: 0.75rem;
-  font-weight: 600;
-  border-radius: 9999px;
-  background: rgba(99, 102, 241, 0.1);
-  color: var(--accent-primary);
-  border: 1px solid rgba(99, 102, 241, 0.25);
-}
-
+.badge,
 .badge-glow {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.35rem 0.85rem;
-  font-size: 0.8rem;
-  font-weight: 600;
-  border-radius: 9999px;
-  background: rgba(99, 102, 241, 0.12);
-  color: #818cf8;
-  border: 1px solid rgba(99, 102, 241, 0.3);
-  box-shadow: 0 0 15px rgba(99, 102, 241, 0.25);
+  gap: var(--space-2);
+  padding: 2px var(--space-2);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 500;
+  color: var(--accent);
+  background: var(--accent-doux);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  box-shadow: none;
 }
 
 .badge-success {
-  background: rgba(16, 185, 129, 0.12);
-  color: #34d399;
-  border: 1px solid rgba(16, 185, 129, 0.3);
+  color: var(--succes);
+  background: var(--succes-doux);
+  border-color: transparent;
 }
 
+/* Ancienne deuxième couleur (cyan) : ocre, réservé à une seconde catégorie */
 .badge-cyan {
-  background: rgba(6, 182, 212, 0.12);
-  color: #22d3ee;
-  border: 1px solid rgba(6, 182, 212, 0.3);
+  color: var(--ocre);
+  background: var(--ocre-doux);
+  border-color: transparent;
 }
 
-/* Buttons */
-.btn-primary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  padding: 0.75rem 1.5rem;
-  background: var(--gradient-main);
-  color: #ffffff;
-  font-weight: 600;
-  font-size: 0.925rem;
-  border-radius: 0.75rem;
-  border: none;
-  cursor: pointer;
-  box-shadow: 0 4px 15px rgba(99, 102, 241, 0.35);
-  transition: all 0.25s ease;
-  white-space: nowrap;
-
-  &:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 25px rgba(99, 102, 241, 0.5);
-    filter: brightness(1.1);
-  }
-
-  &:active {
-    transform: translateY(0);
-  }
-
-  @media (max-width: 480px) {
-    padding: 0.65rem 1.15rem;
-    font-size: 0.85rem;
-    white-space: normal;
-    text-align: center;
-  }
-}
-
-.btn-secondary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  padding: 0.75rem 1.5rem;
-  background: var(--bg-tertiary);
-  color: var(--text-primary);
-  font-weight: 600;
-  font-size: 0.925rem;
-  border-radius: 0.75rem;
-  border: 1px solid var(--glass-border);
-  cursor: pointer;
-  transition: all 0.2s ease;
-  white-space: nowrap;
-
-  &:hover {
-    background: rgba(99, 102, 241, 0.1);
-    border-color: var(--accent-primary);
-    color: var(--accent-primary);
-    transform: translateY(-2px);
-  }
-
-  @media (max-width: 480px) {
-    padding: 0.65rem 1.15rem;
-    font-size: 0.85rem;
-    white-space: normal;
-    text-align: center;
-  }
-}
-
+.btn-primary,
+.btn-secondary,
 .btn-outline {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
-  padding: 0.65rem 1.25rem;
-  background: transparent;
-  color: var(--text-primary);
+  gap: var(--space-2);
+  padding: 10px var(--space-4);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 20px;
   font-weight: 600;
-  font-size: 0.875rem;
-  border-radius: 0.75rem;
-  border: 1px solid var(--glass-border);
+  border: 1px solid var(--bord);
+  border-radius: var(--radius-md);
   cursor: pointer;
-  transition: all 0.2s ease;
+  text-decoration: none;
   white-space: nowrap;
-
-  &:hover {
-    background: rgba(255, 255, 255, 0.05);
-    border-color: var(--accent-secondary);
-    color: var(--accent-secondary);
-  }
+  box-shadow: none;
+  transition: background-color var(--duree-rapide), border-color var(--duree-rapide), color var(--duree-rapide);
 
   @media (max-width: 480px) {
-    padding: 0.6rem 1rem;
-    font-size: 0.825rem;
+    white-space: normal;
+    text-align: center;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+.btn-primary {
+  color: var(--sur-accent);
+  background: var(--accent);
+  border-color: var(--accent);
+
+  &:hover {
+    color: var(--sur-accent);
+    background: var(--accent-fort);
+    border-color: var(--accent-fort);
+  }
+}
+
+.btn-secondary,
+.btn-outline {
+  color: var(--encre);
+  background: var(--surface);
+
+  &:hover {
+    color: var(--encre);
+    background: var(--creux);
+    border-color: var(--encre-3);
   }
 }
 
 .btn-danger {
-  background: rgba(239, 68, 68, 0.12);
-  color: #f87171;
-  border: 1px solid rgba(239, 68, 68, 0.3);
-  padding: 0.5rem 1rem;
-  border-radius: 0.625rem;
-  cursor: pointer;
+  padding: var(--space-2) var(--space-4);
+  font-family: var(--font-sans);
+  font-size: 14px;
   font-weight: 600;
-  font-size: 0.85rem;
-  transition: all 0.2s;
+  color: var(--danger);
+  background: var(--danger-doux);
+  border: 1px solid var(--danger);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: background-color var(--duree-rapide), color var(--duree-rapide);
+
+  &:hover {
+    color: var(--sur-accent);
+    background: var(--danger);
+  }
 }
 
-.btn-danger:hover {
-  background: rgba(239, 68, 68, 0.25);
-  transform: translateY(-1px);
-}
-
-/* Forms & Inputs */
+/* Formulaires historiques */
 .form-group {
   display: flex;
   flex-direction: column;
-  gap: 0.375rem;
-  margin-bottom: 1.25rem;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
   width: 100%;
 }
 
 .form-label {
-  font-size: 0.875rem;
+  font-size: 15px;
+  line-height: 20px;
   font-weight: 600;
-  color: var(--text-secondary);
+  color: var(--encre);
 }
 
 .form-input, .form-textarea, .form-select {
   width: 100%;
-  padding: 0.75rem 1rem;
-  background: var(--input-bg);
-  border: 1px solid var(--input-border);
-  border-radius: 0.75rem;
-  color: var(--text-primary);
-  font-family: inherit;
-  font-size: 1rem; /* 16px to prevent iOS auto-zoom */
-  outline: none;
-  transition: all 0.2s ease;
-  box-sizing: border-box;
+  padding: 10px var(--space-3);
+  font-family: var(--font-sans);
+  font-size: 16px; /* 16px : évite le zoom automatique d'iOS */
+  line-height: 24px;
+  color: var(--encre);
+  background: var(--surface);
+  border: 1px solid var(--bord);
+  border-radius: var(--radius-md);
+  transition: border-color var(--duree-rapide);
 }
 
 .form-input::placeholder, .form-textarea::placeholder {
-  color: var(--input-placeholder);
+  color: var(--encre-3);
   opacity: 1;
 }
 
-.form-input:focus, .form-textarea:focus, .form-select:focus {
-  border-color: var(--accent-primary);
-  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
-  background: var(--input-bg-focus);
-}
-
 .form-input:disabled, .form-textarea:disabled, .form-select:disabled {
-  opacity: 0.6;
+  opacity: 0.5;
   cursor: not-allowed;
 }
 
 /* Champ invalide : signalé après passage dans le champ ou tentative d'envoi */
 .form-input.ng-invalid.ng-touched, .form-textarea.ng-invalid.ng-touched, .form-select.ng-invalid.ng-touched,
 .ng-submitted .form-input.ng-invalid, .ng-submitted .form-textarea.ng-invalid, .ng-submitted .form-select.ng-invalid {
-  border-color: var(--accent-danger);
-}
-
-.field-error {
-  font-size: 0.8rem;
-  font-weight: 500;
-  color: var(--text-danger);
-}
-
-.field-hint {
-  font-size: 0.75rem;
-  color: var(--text-muted);
-}
-
-.char-counter {
-  align-self: flex-end;
-  font-size: 0.75rem;
-  font-family: var(--font-mono);
-  color: var(--text-muted);
-}
-
-/* Bandeau discret : contenu indisponible ou affiché hors ligne (données de repli) */
-.status-banner {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  padding: 0.65rem 1rem;
-  border-radius: 0.75rem;
-  font-size: 0.85rem;
-  font-weight: 500;
-  color: var(--text-warning);
-  background: rgba(245, 158, 11, 0.1);
-  border: 1px solid rgba(245, 158, 11, 0.3);
-
-  &.status-error {
-    color: var(--text-danger);
-    background: rgba(239, 68, 68, 0.08);
-    border-color: rgba(239, 68, 68, 0.3);
-  }
+  border-color: var(--danger);
 }
 
 .form-textarea {
@@ -444,43 +881,82 @@ a {
   min-height: 120px;
 }
 
-/* Animations */
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(12px); }
-  to { opacity: 1; transform: translateY(0); }
+.field-error {
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--danger);
 }
 
-@keyframes pulseGlow {
-  0%, 100% { box-shadow: 0 0 15px rgba(99, 102, 241, 0.3); }
-  50% { box-shadow: 0 0 25px rgba(6, 182, 212, 0.5); }
+.field-hint {
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--encre-3);
 }
 
+.char-counter {
+  align-self: flex-end;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--encre-3);
+}
+
+/* Bandeau discret : contenu indisponible ou affiché hors ligne (données de repli) */
+.status-banner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--encre);
+  background: var(--ocre-doux);
+  border: 1px solid var(--ligne);
+  border-radius: var(--radius-md);
+
+  app-icone {
+    color: var(--ocre);
+  }
+
+  &.status-error {
+    background: var(--danger-doux);
+
+    app-icone {
+      color: var(--danger);
+    }
+  }
+}
+
+/* Ancienne apparition des pages : supprimée (pas d'animation décorative) */
 .animate-fade-in {
-  animation: fadeIn 0.5s ease-out forwards;
+  animation: none;
 }
 
-/* Grid System */
 .grid-cols-auto {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-  gap: 1.5rem;
-}
+  gap: var(--space-6);
 
-@media (max-width: 768px) {
-  .grid-cols-auto {
+  @media (max-width: 768px) {
     grid-template-columns: 1fr;
   }
 }
 
+/* Encore appelées par des composants : ouverture des modales et notifications
+   (opacité et 8px de translation au plus) ; l'ancien halo pulsé est neutralisé */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pulseGlow {
+  from, to { box-shadow: none; }
+}
+
 /* ==========================================================================
-   ACCESSIBILITÉ : MOUVEMENTS RÉDUITS
+   11. ACCESSIBILITÉ : MOUVEMENTS RÉDUITS
    ========================================================================== */
 
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
@@ -489,4 +965,20 @@ a {
     transition-delay: 0s !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* La barre de navigation collante mesure environ 65px : les ancres et le focus s'arrêtent dessous */
+html {
+  scroll-padding-top: 80px;
+}
+
+/* Modale ouverte : le défilement est bloqué sur <html>, qui porte le débordement du viewport
+   (overflow-x: clip) ; un overflow posé sur <body> serait sans effet */
+html.defilement-bloque {
+  overflow: hidden;
+}
+
+/* <main tabindex="-1"> reçoit le focus après une navigation au clavier depuis le menu mobile */
+#contenu:focus {
+  outline: none;
 }

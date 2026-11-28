@@ -1,0 +1,160 @@
+import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
+import { Project } from '../../core/models/portfolio.models';
+
+/**
+ * Carte d'un projet (composant CarteProjet de la charte), sur l'accueil et la page Projets.
+ * Ordre fixe : visuel 16:10, titre, deux lignes de description, fiche mono (Domaine, Stack), liens.
+ * Sans capture, le visuel reste un aplat « creux » portant le premier outil (la catégorie à défaut).
+ */
+@Component({
+  selector: 'app-carte-projet',
+  template: `
+    <article class="carte-projet" [attr.aria-labelledby]="idTitre">
+      <div class="visuel">
+        @if (projet.coverImage) {
+          <img [src]="projet.coverImage" [alt]="'Capture du projet ' + projet.title" loading="lazy" width="640" height="400">
+        } @else {
+          <span class="meta">{{ projet.tags[0] || projet.category }}</span>
+        }
+        @if (signalerEnAvant && projet.featured) {
+          <span class="etiquette en-avant">En avant</span>
+        }
+      </div>
+
+      @if (niveauTitre === 2) {
+        <h2 class="titre-3" [id]="idTitre">{{ projet.title }}</h2>
+      } @else {
+        <h3 class="titre-3" [id]="idTitre">{{ projet.title }}</h3>
+      }
+      <p class="resume">{{ projet.summary }}</p>
+
+      <dl class="fiche">
+        <dt class="libelle">Domaine</dt>
+        <dd>{{ projet.category }}</dd>
+        @if (projet.tags.length) {
+          <dt class="libelle">Stack</dt>
+          <dd>{{ stack }}</dd>
+        }
+      </dl>
+
+      <div class="liens">
+        @if (avecDetail) {
+          <button type="button" class="bouton bouton-lien" (click)="ouvrir.emit($any($event.currentTarget))"
+            [attr.aria-label]="'Voir le détail du projet ' + projet.title">Voir le détail</button>
+        }
+        @if (projet.demoUrl) {
+          <a class="bouton bouton-lien" [href]="projet.demoUrl" target="_blank" rel="noopener noreferrer"
+            [attr.aria-label]="'Démo du projet ' + projet.title + ' (nouvel onglet)'">
+            <app-icone nom="external-link" [taille]="16"></app-icone>Démo
+          </a>
+        }
+        @if (projet.githubUrl) {
+          <a class="bouton bouton-lien" [href]="projet.githubUrl" target="_blank" rel="noopener noreferrer"
+            [attr.aria-label]="'Code du projet ' + projet.title + ' sur GitHub (nouvel onglet)'">
+            <app-icone nom="github" [taille]="16"></app-icone>Code
+          </a>
+        }
+        <!-- Aucune autre action possible : la carte mène au moins à la page Projets -->
+        @if (lienVersProjets && !avecDetail && !projet.demoUrl && !projet.githubUrl) {
+          <a class="bouton bouton-lien" routerLink="/projects" [attr.aria-label]="'Voir le projet ' + projet.title + ' dans la page Projets'">Voir le projet</a>
+        }
+      </div>
+    </article>
+  `,
+  styles: [`
+    :host { display: block; height: 100%; }
+    .carte-projet {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+      height: 100%;
+      padding: var(--space-6);
+      background: var(--surface);
+      border: 1px solid var(--ligne);
+      border-radius: var(--radius-lg);
+      transition: border-color var(--duree-rapide);
+    }
+    .carte-projet:hover { border-color: var(--bord); }
+    .visuel {
+      position: relative;
+      display: grid;
+      place-items: center;
+      aspect-ratio: 16 / 10;
+      overflow: hidden;
+      padding: var(--space-4);
+      text-align: center;
+      background: var(--creux);
+      border: 1px solid var(--ligne);
+      border-radius: var(--radius-md);
+    }
+    .visuel img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .en-avant {
+      position: absolute;
+      top: var(--space-2);
+      left: var(--space-2);
+    }
+    .resume {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
+      overflow: hidden;
+      font-size: 15px;
+      line-height: 24px;
+      color: var(--encre-2);
+    }
+    .fiche {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: var(--space-1) var(--space-4);
+      padding-top: var(--space-4);
+      border-top: 1px solid var(--ligne);
+    }
+    .fiche dt { line-height: 20px; }
+    .fiche dd {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      line-height: 20px;
+      color: var(--encre);
+    }
+    .liens {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-1) var(--space-2);
+      margin-top: auto;
+      margin-left: calc(-1 * var(--space-2));
+    }
+  `],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false
+})
+export class CarteProjetComponent {
+  @Input({ required: true }) projet!: Project;
+  /** Affiche le bouton « Voir le détail » (page Projets) */
+  @Input() avecDetail = false;
+  /** Affiche l'étiquette « En avant » des projets mis en avant (inutile sur l'accueil, où ils le sont tous) */
+  @Input() signalerEnAvant = false;
+  /** Niveau du titre de la carte, selon la hiérarchie de la page (2 ou 3) */
+  @Input() niveauTitre: 2 | 3 = 3;
+  /** Sans démo, code ni détail, affiche « Voir le projet » vers la page Projets (accueil) */
+  @Input() lienVersProjets = false;
+  /** Émis avec le bouton d'origine, pour lui rendre le focus à la fermeture de la modale */
+  @Output() ouvrir = new EventEmitter<HTMLElement>();
+
+  get idTitre(): string {
+    return 'projet-' + (this.projet.id ?? this.projet.slug);
+  }
+
+  // Quatre premières technologies, puis « +N »
+  get stack(): string {
+    const tags = this.projet.tags ?? [];
+    const reste = tags.length - 4;
+    return tags.slice(0, 4).join(' · ') + (reste > 0 ? ` +${reste}` : '');
+  }
+}

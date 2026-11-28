@@ -6,11 +6,10 @@ export interface CertificationItem {
   name: string;
   issuer: string;
   date: string;
-  category: 'Business Intelligence' | 'Data Engineering' | 'Data Science & IA' | 'Full Stack & Dev' | 'Bases de Données';
+  category: 'Business Intelligence' | 'Data Engineering' | 'Data Science & IA' | 'Full Stack & Dev' | 'Bases de données';
   credentialUrl?: string;
   credentialId?: string;
   skills: string[];
-  icon: string;
 }
 
 @Component({
@@ -23,22 +22,25 @@ export interface CertificationItem {
 export class ProfileComponent implements OnInit {
   profile: Profile | null = {
     fullName: 'Ibrahima GNINGUE',
-    title: 'Développeur Full Stack & Data Specialist (Data Engineer / Scientist / Analyst & BI)',
-    bio: 'Data Analyst & Développeur Full Stack avec une solide expertise en Business Intelligence (Power BI, DAX, SQL, Python), ingénierie de données (ETL/ELT), Machine Learning et développement logiciel moderne (Angular, Node.js, PostgreSQL). Capacité démontrée à transformer des flux de données complexes en indicateurs de pilotage stratégiques pour CODIR et à construire des applications web scalables.',
+    title: 'Data analyst et développeur full stack',
+    bio: '',
     email: 'gningkhalilo49@gmail.com',
     phone: '+221 78 518 75 05',
     location: 'Dakar, Sénégal',
     githubUrl: 'https://github.com/IbrahimaGN',
     linkedinUrl: 'https://linkedin.com/in/ibrahima-gningue',
-    status: 'Disponible pour opportunités Full Stack, Data & BI'
+    status: 'Disponible pour un poste ou une mission en data et BI'
   };
 
   workExperiences: Experience[] = [];
   educations: Experience[] = [];
   loading = true;
+  // API injoignable : profil ou parcours de repli affichés, signalés comme contenu hors ligne
+  erreurProfil = false;
+  horsLigne = false;
 
   selectedCertCategory = 'Tous';
-  certCategories = ['Tous', 'Business Intelligence', 'Data Engineering', 'Data Science & IA', 'Bases de Données', 'Full Stack & Dev'];
+  certCategories = ['Tous', 'Business Intelligence', 'Data Engineering', 'Data Science & IA', 'Bases de données', 'Full Stack & Dev'];
 
   // TOUTES LES 18 CERTIFICATIONS REELLES LINKEDIN D'IBRAHIMA GNINGUE
   certifications: CertificationItem[] = [
@@ -48,8 +50,7 @@ export class ProfileComponent implements OnInit {
       date: 'Janv. 2025',
       category: 'Business Intelligence',
       credentialUrl: 'https://www.datacamp.com/completed/statement-of-accomplishment/track/d0863ce2870fbf8ccb3b33a345aa1012cdfaef56',
-      skills: ['Design Power BI', 'Microsoft Power BI', 'Data Visualisation'],
-      icon: 'fa-solid fa-chart-column'
+      skills: ['Design Power BI', 'Microsoft Power BI', 'Data Visualisation']
     },
     {
       name: 'Certificat User-Oriented Design in Power BI',
@@ -57,8 +58,7 @@ export class ProfileComponent implements OnInit {
       date: 'Janv. 2025',
       category: 'Business Intelligence',
       credentialUrl: 'https://www.datacamp.com/completed/statement-of-accomplishment/course/80c821b6fd137dc100508a450d60197620419478',
-      skills: ['Microsoft Power BI', 'UI/UX Dashboard'],
-      icon: 'fa-solid fa-chart-pie'
+      skills: ['Microsoft Power BI', 'UI/UX Dashboard']
     },
     {
       name: 'Data Engineering Essentials',
@@ -66,8 +66,7 @@ export class ProfileComponent implements OnInit {
       date: 'Oct. 2024',
       category: 'Data Engineering',
       credentialUrl: 'https://www.credly.com/badges/1c399360-f739-4922-b02e-1e9066aad38b',
-      skills: ['Data Pipelines', 'ETL', 'Big Data'],
-      icon: 'fa-solid fa-network-wired'
+      skills: ['Data Pipelines', 'ETL', 'Big Data']
     },
     {
       name: 'Build a Machine Learning Web App with Streamlit and Python',
@@ -76,8 +75,7 @@ export class ProfileComponent implements OnInit {
       category: 'Data Science & IA',
       credentialId: 'KLY2D269TEZ8',
       credentialUrl: 'https://www.coursera.org/account/accomplishments/verify/KLY2D269TEZ8',
-      skills: ['Python', 'Pandas', 'Streamlit', 'Machine Learning'],
-      icon: 'fa-brands fa-python'
+      skills: ['Python', 'Pandas', 'Streamlit', 'Machine Learning']
     },
     {
       name: 'Exploratory Data Analysis With Python and Pandas (EDA)',
@@ -86,8 +84,7 @@ export class ProfileComponent implements OnInit {
       category: 'Data Science & IA',
       credentialId: 'SPHUA9KNUXIW',
       credentialUrl: 'https://www.coursera.org/account/accomplishments/verify/SPHUA9KNUXIW',
-      skills: ['Seaborn', 'Data Visualisation', 'EDA', 'Pandas'],
-      icon: 'fa-solid fa-magnifying-glass-chart'
+      skills: ['Seaborn', 'Data Visualisation', 'EDA', 'Pandas']
     },
     {
       name: 'Introduction to Big Data',
@@ -96,36 +93,32 @@ export class ProfileComponent implements OnInit {
       category: 'Data Engineering',
       credentialId: 'B6ROWLQ2O8K9',
       credentialUrl: 'https://www.coursera.org/account/accomplishments/verify/B6ROWLQ2O8K9',
-      skills: ['Introduction to Big Data', 'Hadoop', 'Distributed Systems'],
-      icon: 'fa-solid fa-server'
+      skills: ['Introduction to Big Data', 'Hadoop', 'Distributed Systems']
     },
     {
       name: 'Introduction to NoSQL Databases',
       issuer: 'Coursera',
       date: 'Sept. 2024',
-      category: 'Bases de Données',
+      category: 'Bases de données',
       credentialId: 'AWJVS8P2TR02',
       credentialUrl: 'https://www.coursera.org/account/accomplishments/verify/AWJVS8P2TR02',
-      skills: ['Cassandra', 'MongoDB', 'NoSQL Databases'],
-      icon: 'fa-solid fa-database'
+      skills: ['Cassandra', 'MongoDB', 'NoSQL Databases']
     },
     {
       name: 'Certificat en Traitement de Données Avancées',
       issuer: 'FORCE-N Sénégal',
       date: 'Août 2024',
       category: 'Data Engineering',
-      skills: ['Microsoft Excel Avancé', 'Tableaux de bord Excel', 'Power Query'],
-      icon: 'fa-solid fa-file-excel'
+      skills: ['Microsoft Excel Avancé', 'Tableaux de bord Excel', 'Power Query']
     },
     {
       name: 'The Structured Query Language (SQL)',
       issuer: 'Coursera',
       date: 'Août 2024',
-      category: 'Bases de Données',
+      category: 'Bases de données',
       credentialId: 'KW0MI8HRKW1L',
       credentialUrl: 'https://www.coursera.org/account/accomplishments/verify/KW0MI8HRKW1L',
-      skills: ['MySQL', 'PostgreSQL', 'SQL Avancé', 'Jointures complexes'],
-      icon: 'fa-solid fa-table'
+      skills: ['MySQL', 'PostgreSQL', 'SQL Avancé', 'Jointures complexes']
     },
     {
       name: 'Python Project for Data Engineering',
@@ -134,8 +127,7 @@ export class ProfileComponent implements OnInit {
       category: 'Data Engineering',
       credentialId: 'P9QS8GOFCU2H',
       credentialUrl: 'https://www.coursera.org/account/accomplishments/verify/P9QS8GOFCU2H',
-      skills: ['Python', 'Pandas', 'Pipelines ETL', 'Ingestion'],
-      icon: 'fa-solid fa-gears'
+      skills: ['Python', 'Pandas', 'Pipelines ETL', 'Ingestion']
     },
     {
       name: 'Data Visualization with Python',
@@ -144,8 +136,7 @@ export class ProfileComponent implements OnInit {
       category: 'Data Science & IA',
       credentialId: 'PZWX7JJAYMQ7',
       credentialUrl: 'https://www.coursera.org/account/accomplishments/verify/PZWX7JJAYMQ7',
-      skills: ['Seaborn', 'Matplotlib', 'Plotly', 'Python'],
-      icon: 'fa-solid fa-chart-line'
+      skills: ['Seaborn', 'Matplotlib', 'Plotly', 'Python']
     },
     {
       name: 'Python for Data Science, AI & Development',
@@ -154,8 +145,7 @@ export class ProfileComponent implements OnInit {
       category: 'Data Science & IA',
       credentialId: 'EXY5KJH962TD',
       credentialUrl: 'https://www.coursera.org/account/accomplishments/verify/EXY5KJH962TD',
-      skills: ['Python', 'Web Scraping', 'Data Science', 'AI'],
-      icon: 'fa-brands fa-python'
+      skills: ['Python', 'Web Scraping', 'Data Science', 'AI']
     },
     {
       name: 'Introduction to Data Engineering',
@@ -164,42 +154,37 @@ export class ProfileComponent implements OnInit {
       category: 'Data Engineering',
       credentialId: 'GXMSURPGH5MC',
       credentialUrl: 'https://www.coursera.org/account/accomplishments/verify/GXMSURPGH5MC',
-      skills: ['Big Data', 'Pipelines de données', 'Data Ingestion'],
-      icon: 'fa-solid fa-diagram-project'
+      skills: ['Big Data', 'Pipelines de données', 'Data Ingestion']
     },
     {
       name: 'Certificat en Développement Front-End',
       issuer: 'FORCE-N Sénégal',
       date: 'Mars 2024',
       category: 'Full Stack & Dev',
-      skills: ['HTML5', 'CSS3', 'Introduction Angular', 'JavaScript'],
-      icon: 'fa-solid fa-code'
+      skills: ['HTML5', 'CSS3', 'Introduction Angular', 'JavaScript']
     },
     {
       name: 'SQL Intermediate Certificate',
       issuer: 'Sololearn',
       date: 'Mai 2024',
-      category: 'Bases de Données',
+      category: 'Bases de données',
       credentialId: 'CC-JMBBCM50',
       credentialUrl: 'https://www.sololearn.com/certificates/CC-JMBBCM50',
-      skills: ['Administration BDD', 'MySQL', 'SQL Optimization'],
-      icon: 'fa-solid fa-cubes'
+      skills: ['Administration BDD', 'MySQL', 'SQL Optimization']
     },
     {
       name: 'Certificat en Data Analysis',
       issuer: 'FORCE-N Sénégal',
       date: 'Mars 2024',
       category: 'Data Science & IA',
-      skills: ['Python', 'Statistiques', 'Data Analytics'],
-      icon: 'fa-solid fa-calculator'
+      skills: ['Python', 'Statistiques', 'Data Analytics']
     },
     {
       name: 'Certificat en Intelligence Artificielle & Deep Learning',
       issuer: 'FORCE-N Sénégal',
       date: 'Mars 2024',
       category: 'Data Science & IA',
-      skills: ['Python', 'Deep Learning', 'Machine Learning'],
-      icon: 'fa-solid fa-brain'
+      skills: ['Python', 'Deep Learning', 'Machine Learning']
     },
     {
       name: 'Getting Started with Power BI Desktop',
@@ -208,18 +193,17 @@ export class ProfileComponent implements OnInit {
       category: 'Business Intelligence',
       credentialId: '9D4ADP7AFTIT',
       credentialUrl: 'https://www.coursera.org/account/accomplishments/verify/9D4ADP7AFTIT',
-      skills: ['Power BI Desktop', 'Dashboard', 'Visualisation de données'],
-      icon: 'fa-solid fa-desktop'
+      skills: ['Power BI Desktop', 'Dashboard', 'Visualisation de données']
     }
   ];
 
   softSkills = [
-    { name: 'Agilité & Adaptabilité', icon: 'fa-solid fa-arrows-split-up-and-left' },
-    { name: 'Résolution de problèmes complexes', icon: 'fa-solid fa-puzzle-piece' },
-    { name: 'Data Storytelling & Reporting CODIR', icon: 'fa-solid fa-presentation-screen' },
-    { name: 'Autonomie & Rigueur analytique', icon: 'fa-solid fa-user-check' },
-    { name: 'Travail collaboratif & Écoute', icon: 'fa-solid fa-users' },
-    { name: 'Pédagogie & Formation', icon: 'fa-solid fa-chalkboard-user' }
+    { name: 'Agilité et adaptabilité' },
+    { name: 'Résolution de problèmes complexes' },
+    { name: 'Data storytelling et reporting CODIR' },
+    { name: 'Autonomie et rigueur analytique' },
+    { name: 'Travail collaboratif et écoute' },
+    { name: 'Pédagogie et formation' }
   ];
 
   languages = [
@@ -246,26 +230,58 @@ export class ProfileComponent implements OnInit {
         if (res.success && res.data) {
           this.profile = res.data;
         }
-      }
+      },
+      error: () => this.erreurProfil = true
     });
 
     this.api.getExperiences().subscribe({
       next: res => {
-        if (res.success && res.data && res.data.length > 0) {
-          this.workExperiences = res.data.filter(e => e.type !== 'Education');
-          this.educations = res.data.filter(e => e.type === 'Education');
+        // Réponse valide, même vide : on affiche la base telle quelle (état vide si rien n'est publié).
+        // Le parcours de repli est réservé à un serveur injoignable ou en erreur.
+        if (res.success) {
+          const liste = res.data ?? [];
+          this.workExperiences = liste.filter(e => e.type !== 'Education');
+          this.educations = liste.filter(e => e.type === 'Education');
         } else {
           this.workExperiences = this.getDefaultWorkExperiences();
           this.educations = this.getDefaultEducations();
+          this.horsLigne = true;
         }
         this.loading = false;
       },
       error: () => {
         this.workExperiences = this.getDefaultWorkExperiences();
         this.educations = this.getDefaultEducations();
+        this.horsLigne = true;
         this.loading = false;
       }
     });
+  }
+
+  // « Juillet 2025 – aujourd'hui », « 2020 – 2023 », « 2024 »
+  periode(exp: Experience): string {
+    // « Present » (ou « Présent », quelle que soit la casse) saisi comme date de fin : traduit
+    const finSaisie = /^pr[eé]sent$/i.test(exp.endDate?.trim() ?? '') ? 'aujourd’hui' : exp.endDate;
+    const fin = exp.current ? (exp.type === 'Education' ? 'en cours' : 'aujourd’hui') : finSaisie;
+    if (!fin || fin === exp.startDate) return exp.startDate;
+    return `${exp.startDate} – ${fin}`;
+  }
+
+  // Types enregistrés en anglais dans la base, affichés en français
+  libelleType(type?: string): string {
+    const libelles: Record<string, string> = {
+      'Full-time': 'Temps plein',
+      'Part-time': 'Temps partiel',
+      'Freelance': 'Indépendant',
+      'Internship': 'Stage',
+      'Education': ''
+    };
+    return type ? (libelles[type] ?? type) : '';
+  }
+
+  // Lieu et type, écrits après l'entreprise, sans séparateur orphelin
+  suiteMeta(exp: Experience): string {
+    return [exp.location, this.libelleType(exp.type)].filter(Boolean).map(t => ' · ' + t).join('');
   }
 
   get filteredCertifications(): CertificationItem[] {
@@ -375,7 +391,7 @@ export class ProfileComponent implements OnInit {
         startDate: '2024',
         endDate: '2024',
         current: false,
-        description: 'Formation d’excellence en ingénierie des données : pipelines ETL/ELT avec Talend OS, Big Data, modélisation de bases de données relationnelles et non relationnelles, Machine Learning appliqué.',
+        description: 'Formation en ingénierie des données : pipelines ETL/ELT avec Talend OS, Big Data, modélisation de bases de données relationnelles et non relationnelles, Machine Learning appliqué.',
         skills: ['Data Engineering', 'Talend OS', 'Python', 'ETL/ELT', 'Big Data', 'Machine Learning']
       },
       {
@@ -387,7 +403,7 @@ export class ProfileComponent implements OnInit {
         startDate: '2020',
         endDate: '2023',
         current: false,
-        description: 'Formation universitaire approfondie en modélisation statistique, probabilités, économétrie, Data Mining, entrepôts de données (Data Warehouse) et requêtage SQL décisionnel.',
+        description: 'Formation universitaire en modélisation statistique, probabilités, économétrie, Data Mining, entrepôts de données (Data Warehouse) et requêtage SQL décisionnel.',
         skills: ['Statistiques', 'Data Mining', 'SQL', 'R', 'Data Warehouse', 'Python']
       }
     ];

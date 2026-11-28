@@ -2,7 +2,7 @@
   "version": 2,
   "rewrites": [
     {
-      "source": "/((?!.*\\.(?:js|css)$).*)",
+      "source": "/:chemin([^.]*)",
       "destination": "/index.html"
     }
   ],

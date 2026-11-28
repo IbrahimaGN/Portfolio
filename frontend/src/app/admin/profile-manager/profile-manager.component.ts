@@ -14,238 +14,246 @@ import { AdminAlertService } from '../shared/admin-alert.service';
           <p class="page-subtitle">Mettez à jour vos informations publiques, liens sociaux, avatar et CV</p>
         </div>
       </div>
-
+    
       <!-- ÉTAT DE CHARGEMENT DU PROFIL -->
-      <div *ngIf="chargement" class="glass-card load-state">
-        <span><i class="fa-solid fa-spinner fa-spin"></i> Chargement du profil...</span>
-      </div>
-
-      <div *ngIf="erreurChargement" class="glass-card load-state load-error" role="alert">
-        <span><i class="fa-solid fa-triangle-exclamation"></i> Impossible de charger le profil. Le formulaire reste verrouillé pour ne pas écraser vos données.</span>
-        <button type="button" (click)="loadProfile()" class="btn-secondary">
-          <i class="fa-solid fa-rotate-right"></i> Réessayer
-        </button>
-      </div>
-
+      @if (chargement) {
+        <div class="glass-card load-state">
+          <span><app-icone nom="loader-circle"></app-icone> Chargement du profil...</span>
+        </div>
+      }
+    
+      @if (erreurChargement) {
+        <div class="glass-card load-state load-error" role="alert">
+          <span><app-icone nom="triangle-alert"></app-icone> Impossible de charger le profil. Le formulaire reste verrouillé pour ne pas écraser vos données.</span>
+          <button type="button" (click)="loadProfile()" class="btn-secondary">
+            <app-icone nom="rotate-cw"></app-icone> Réessayer
+          </button>
+        </div>
+      }
+    
       <div class="glass-card profile-form-card">
         <form #profileForm="ngForm" (ngSubmit)="saveProfile(profileForm)">
-        <!-- Tout le formulaire (uploads compris) est désactivé tant que le profil n'est pas chargé -->
-        <fieldset class="profile-form" [disabled]="!charge">
-                    
-          <!-- AVATAR & CV UPLOAD SECTION -->
-          <div class="media-section">
-            <!-- Avatar -->
-            <div class="avatar-field-box">
-              <div class="avatar-preview-box">
-                <img 
-                  [src]="profile.avatarUrl || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&auto=format&fit=crop&q=80'" 
-                  alt="Avatar" 
-                  class="avatar-thumb"
-                />
-              </div>
-              <div class="avatar-inputs">
-                <label class="form-label" for="profile-avatarUrl">Photo de profil / Avatar</label>
-                <div class="upload-input-row">
-                  <input
-                    type="text"
-                    id="profile-avatarUrl"
-                    [(ngModel)]="profile.avatarUrl"
-                    name="avatarUrl"
-                    maxlength="500"
-                    class="form-input"
-                    placeholder="URL ou téléversez ci-contre"
-                  />
-                  <label class="btn-secondary upload-btn" [class.is-disabled]="!charge || uploadingAvatar">
-                    <i class="fa-solid fa-camera"></i>
-                    <span>{{ uploadingAvatar ? 'Upload...' : 'Photo' }}</span>
-                    <input type="file" (change)="onAvatarSelected($event)" [disabled]="!charge || uploadingAvatar" accept="image/*" class="file-hidden" aria-label="Téléverser une photo de profil" />
-                  </label>
-                </div>
-              </div>
-            </div>
-
-            <!-- CV PDF -->
-            <div class="cv-field-box">
-              <label class="form-label" for="profile-cvUrl">Curriculum Vitae (PDF)</label>
-              <div class="upload-input-row">
-                <input
-                  type="text"
-                  id="profile-cvUrl"
-                  [(ngModel)]="profile.cvUrl"
-                  name="cvUrl"
-                  maxlength="500"
-                  class="form-input"
-                  placeholder="URL du CV ou téléversez un PDF"
-                />
-                <label class="btn-secondary upload-btn" [class.is-disabled]="!charge || uploadingCv">
-                  <i class="fa-solid fa-file-pdf"></i>
-                  <span>{{ uploadingCv ? 'Upload...' : 'Uploader CV' }}</span>
-                  <input type="file" (change)="onCvSelected($event)" [disabled]="!charge || uploadingCv" accept="application/pdf,image/*" class="file-hidden" aria-label="Téléverser le CV" />
-                </label>
-              </div>
-              <p class="field-hint">Hébergé et servi via Cloudinary CDN</p>
-            </div>
-          </div>
-
-          <div class="form-row">
-            <div class="form-group">
-              <label class="form-label" for="profile-fullName">Nom Complet *</label>
-              <input 
-                type="text" 
-                id="profile-fullName"
-                [(ngModel)]="profile.fullName"
-                name="fullName"
-                maxlength="100"  
-                required 
-                class="form-input" 
-                placeholder="Alexandre Dupont" 
-              />
-            </div>
-
-            <div class="form-group">
-              <label class="form-label" for="profile-title">Titre Professionnel / Métier *</label>
-              <input 
-                type="text" 
-                id="profile-title"
-                [(ngModel)]="profile.title"
-                name="title"
-                maxlength="150"  
-                required 
-                class="form-input" 
-                placeholder="Lead Développeur Full Stack" 
-              />
-            </div>
-          </div>
-
-          <div class="form-group">
-            <label class="form-label" for="profile-bio">Bio & Présentation *</label>
-            <textarea 
-              id="profile-bio"
-              [(ngModel)]="profile.bio"
-              name="bio"
-              maxlength="5000"  
-              required 
-              rows="5" 
-              class="form-textarea" 
-              placeholder="Rédigez votre biographie professionnelle..."
-            ></textarea>
-          </div>
-
-          <div class="form-row">
-            <div class="form-group">
-              <label class="form-label" for="profile-email">Email de Contact *</label>
-              <input 
-                type="email"
-                email
-                id="profile-email"
-                [(ngModel)]="profile.email"
-                name="email"
-                maxlength="254"  
-                required 
-                class="form-input" 
-                placeholder="contact@portfolio.com" 
-              />
-            </div>
-
-            <div class="form-group">
-              <label class="form-label" for="profile-phone">Numéro de Téléphone</label>
-              <input 
-                type="text" 
-                id="profile-phone"
-                [(ngModel)]="profile.phone"
-                name="phone"
-                maxlength="30"  
-                class="form-input" 
-                placeholder="+33 6 12 34 56 78" 
-              />
-            </div>
-          </div>
-
-          <div class="form-row">
-            <div class="form-group">
-              <label class="form-label" for="profile-location">Localisation / Ville</label>
-              <input 
-                type="text" 
-                id="profile-location"
-                [(ngModel)]="profile.location"
-                name="location"
-                maxlength="150"  
-                class="form-input" 
-                placeholder="Paris, France (Full Remote disponible)" 
-              />
-            </div>
-
-            <div class="form-group">
-              <label class="form-label" for="profile-status">Statut Actuel</label>
-              <input 
-                type="text" 
-                id="profile-status"
-                [(ngModel)]="profile.status"
-                name="status"
-                maxlength="150"  
-                class="form-input" 
-                placeholder="Disponible pour nouveaux projets" 
-              />
-            </div>
-          </div>
-
-          <!-- SOCIAL NETWORKS -->
-          <div class="socials-section">
-            <h4 class="section-subheading">Liens Réseaux Sociaux & GitHub</h4>
-            
-            <div class="form-row">
-              <div class="form-group">
-                <label class="form-label" for="profile-githubUrl"><i class="fa-brands fa-github"></i> URL GitHub</label>
-                <input 
-                  type="text" 
-                  id="profile-githubUrl"
-                  [(ngModel)]="profile.githubUrl"
-                  name="githubUrl"
-                  maxlength="500"  
-                  class="form-input" 
-                  placeholder="https://github.com/mon-compte" 
-                />
-              </div>
-
-              <div class="form-group">
-                <label class="form-label" for="profile-linkedinUrl"><i class="fa-brands fa-linkedin"></i> URL LinkedIn</label>
-                <input 
-                  type="text" 
-                  id="profile-linkedinUrl"
-                  [(ngModel)]="profile.linkedinUrl"
-                  name="linkedinUrl"
-                  maxlength="500"  
-                  class="form-input" 
-                  placeholder="https://linkedin.com/in/mon-profil" 
-                />
-              </div>
-            </div>
-
-            <div class="form-group">
-              <label class="form-label" for="profile-twitterUrl"><i class="fa-brands fa-x-twitter"></i> URL Twitter / X</label>
-              <input 
-                type="text" 
-                id="profile-twitterUrl"
-                [(ngModel)]="profile.twitterUrl"
-                name="twitterUrl"
-                maxlength="500"  
-                class="form-input" 
-                placeholder="https://twitter.com/mon-compte" 
-              />
-            </div>
-          </div>
-
-          <div class="form-actions">
-            <button type="submit" [disabled]="saving || !charge" class="btn-primary">
-              <span *ngIf="!saving"><i class="fa-solid fa-floppy-disk"></i> Enregistrer le profil</span>
-              <span *ngIf="saving"><i class="fa-solid fa-spinner fa-spin"></i> Sauvegarde en cours...</span>
-            </button>
-          </div>
-        </fieldset>
-        </form>
-      </div>
-    </div>
-  `,
+          <!-- Tout le formulaire (uploads compris) est désactivé tant que le profil n'est pas chargé -->
+          <fieldset class="profile-form" [disabled]="!charge">
+    
+            <!-- AVATAR & CV UPLOAD SECTION -->
+            <div class="media-section">
+              <!-- Avatar -->
+              <div class="avatar-field-box">
+                <div class="avatar-preview-box">
+                  <img
+                    [src]="profile.avatarUrl || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&auto=format&fit=crop&q=80'"
+                    alt="Avatar"
+                    class="avatar-thumb"
+                    />
+                  </div>
+                  <div class="avatar-inputs">
+                    <label class="form-label" for="profile-avatarUrl">Photo de profil / Avatar</label>
+                    <div class="upload-input-row">
+                      <input
+                        type="text"
+                        id="profile-avatarUrl"
+                        [(ngModel)]="profile.avatarUrl"
+                        name="avatarUrl"
+                        maxlength="500"
+                        class="form-input"
+                        placeholder="URL ou téléversez ci-contre"
+                        />
+                        <label class="btn-secondary upload-btn" [class.is-disabled]="!charge || uploadingAvatar">
+                          <app-icone nom="camera"></app-icone>
+                          <span>{{ uploadingAvatar ? 'Upload...' : 'Photo' }}</span>
+                          <input type="file" (change)="onAvatarSelected($event)" [disabled]="!charge || uploadingAvatar" accept="image/*" class="file-hidden" aria-label="Téléverser une photo de profil" />
+                        </label>
+                      </div>
+                    </div>
+                  </div>
+    
+                  <!-- CV PDF -->
+                  <div class="cv-field-box">
+                    <label class="form-label" for="profile-cvUrl">Curriculum Vitae (PDF)</label>
+                    <div class="upload-input-row">
+                      <input
+                        type="text"
+                        id="profile-cvUrl"
+                        [(ngModel)]="profile.cvUrl"
+                        name="cvUrl"
+                        maxlength="500"
+                        class="form-input"
+                        placeholder="URL du CV ou téléversez un PDF"
+                        />
+                        <label class="btn-secondary upload-btn" [class.is-disabled]="!charge || uploadingCv">
+                          <app-icone nom="file-down"></app-icone>
+                          <span>{{ uploadingCv ? 'Upload...' : 'Uploader CV' }}</span>
+                          <input type="file" (change)="onCvSelected($event)" [disabled]="!charge || uploadingCv" accept="application/pdf,image/*" class="file-hidden" aria-label="Téléverser le CV" />
+                        </label>
+                      </div>
+                      <p class="field-hint">Hébergé et servi via Cloudinary CDN</p>
+                    </div>
+                  </div>
+    
+                  <div class="form-row">
+                    <div class="form-group">
+                      <label class="form-label" for="profile-fullName">Nom Complet *</label>
+                      <input
+                        type="text"
+                        id="profile-fullName"
+                        [(ngModel)]="profile.fullName"
+                        name="fullName"
+                        maxlength="100"
+                        required
+                        class="form-input"
+                        placeholder="Alexandre Dupont"
+                        />
+                      </div>
+    
+                      <div class="form-group">
+                        <label class="form-label" for="profile-title">Titre Professionnel / Métier *</label>
+                        <input
+                          type="text"
+                          id="profile-title"
+                          [(ngModel)]="profile.title"
+                          name="title"
+                          maxlength="150"
+                          required
+                          class="form-input"
+                          placeholder="Lead Développeur Full Stack"
+                          />
+                        </div>
+                      </div>
+    
+                      <div class="form-group">
+                        <label class="form-label" for="profile-bio">Bio & Présentation *</label>
+                        <textarea
+                          id="profile-bio"
+                          [(ngModel)]="profile.bio"
+                          name="bio"
+                          maxlength="5000"
+                          required
+                          rows="5"
+                          class="form-textarea"
+                          placeholder="Rédigez votre biographie professionnelle..."
+                        ></textarea>
+                      </div>
+    
+                      <div class="form-row">
+                        <div class="form-group">
+                          <label class="form-label" for="profile-email">Email de Contact *</label>
+                          <input
+                            type="email"
+                            email
+                            id="profile-email"
+                            [(ngModel)]="profile.email"
+                            name="email"
+                            maxlength="254"
+                            required
+                            class="form-input"
+                            placeholder="contact@portfolio.com"
+                            />
+                          </div>
+    
+                          <div class="form-group">
+                            <label class="form-label" for="profile-phone">Numéro de Téléphone</label>
+                            <input
+                              type="text"
+                              id="profile-phone"
+                              [(ngModel)]="profile.phone"
+                              name="phone"
+                              maxlength="30"
+                              class="form-input"
+                              placeholder="+33 6 12 34 56 78"
+                              />
+                            </div>
+                          </div>
+    
+                          <div class="form-row">
+                            <div class="form-group">
+                              <label class="form-label" for="profile-location">Localisation / Ville</label>
+                              <input
+                                type="text"
+                                id="profile-location"
+                                [(ngModel)]="profile.location"
+                                name="location"
+                                maxlength="150"
+                                class="form-input"
+                                placeholder="Paris, France (Full Remote disponible)"
+                                />
+                              </div>
+    
+                              <div class="form-group">
+                                <label class="form-label" for="profile-status">Statut Actuel</label>
+                                <input
+                                  type="text"
+                                  id="profile-status"
+                                  [(ngModel)]="profile.status"
+                                  name="status"
+                                  maxlength="150"
+                                  class="form-input"
+                                  placeholder="Disponible pour nouveaux projets"
+                                  />
+                                </div>
+                              </div>
+    
+                              <!-- SOCIAL NETWORKS -->
+                              <div class="socials-section">
+                                <h4 class="section-subheading">Liens Réseaux Sociaux & GitHub</h4>
+    
+                                <div class="form-row">
+                                  <div class="form-group">
+                                    <label class="form-label" for="profile-githubUrl"><app-icone nom="github"></app-icone> URL GitHub</label>
+                                    <input
+                                      type="text"
+                                      id="profile-githubUrl"
+                                      [(ngModel)]="profile.githubUrl"
+                                      name="githubUrl"
+                                      maxlength="500"
+                                      class="form-input"
+                                      placeholder="https://github.com/mon-compte"
+                                      />
+                                    </div>
+    
+                                    <div class="form-group">
+                                      <label class="form-label" for="profile-linkedinUrl"><app-icone nom="linkedin"></app-icone> URL LinkedIn</label>
+                                      <input
+                                        type="text"
+                                        id="profile-linkedinUrl"
+                                        [(ngModel)]="profile.linkedinUrl"
+                                        name="linkedinUrl"
+                                        maxlength="500"
+                                        class="form-input"
+                                        placeholder="https://linkedin.com/in/mon-profil"
+                                        />
+                                      </div>
+                                    </div>
+    
+                                    <div class="form-group">
+                                      <label class="form-label" for="profile-twitterUrl"><app-icone nom="logo-x"></app-icone> URL Twitter / X</label>
+                                      <input
+                                        type="text"
+                                        id="profile-twitterUrl"
+                                        [(ngModel)]="profile.twitterUrl"
+                                        name="twitterUrl"
+                                        maxlength="500"
+                                        class="form-input"
+                                        placeholder="https://twitter.com/mon-compte"
+                                        />
+                                      </div>
+                                    </div>
+    
+                                    <div class="form-actions">
+                                      <button type="submit" [disabled]="saving || !charge" class="btn-primary">
+                                        @if (!saving) {
+                                          <span><app-icone nom="save"></app-icone> Enregistrer le profil</span>
+                                        }
+                                        @if (saving) {
+                                          <span><app-icone nom="loader-circle"></app-icone> Sauvegarde en cours...</span>
+                                        }
+                                      </button>
+                                    </div>
+                                  </fieldset>
+                                </form>
+                              </div>
+                            </div>
+    `,
   styles: [`
     .manager-page { display: flex; flex-direction: column; gap: 1.5rem; }
     .page-heading-row { display: flex; justify-content: space-between; align-items: center; }

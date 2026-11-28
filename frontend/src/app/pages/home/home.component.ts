@@ -1,6 +1,13 @@
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ApiService } from '../../services/api.service';
-import { Profile, Project, Skill, Experience } from '../../core/models/portfolio.models';
+import { Profile, Project, Skill } from '../../core/models/portfolio.models';
+import { lienWhatsApp } from '../../core/constants/contact';
+import { libelleNiveau } from '../../core/constants/niveaux';
+
+interface Chiffre {
+  valeur: number;
+  libelle: string;
+}
 
 @Component({
   selector: 'app-home',
@@ -10,34 +17,35 @@ import { Profile, Project, Skill, Experience } from '../../core/models/portfolio
   standalone: false
 })
 export class HomeComponent implements OnInit {
+  // Profil de repli (API injoignable), remplacé par celui de l'API dès qu'il arrive
   profile: Profile | null = {
     fullName: 'Ibrahima GNINGUE',
-    title: 'Développeur Full Stack & Data Specialist',
-    bio: 'Data Analyst & Développeur Full Stack spécialisé en Business Intelligence (Power BI, DAX, SQL, Python), ingénierie de données (ETL), Machine Learning et architectures web modernes (Angular, Node.js, PostgreSQL). Transforme les données complexes en indicateurs stratégiques et conçoit des solutions logicielles scalables.',
+    title: 'Data analyst et développeur full stack',
+    bio: 'Je construis des tableaux de bord Power BI, des pipelines de données et les applications web qui les exploitent, avec Python, SQL, Angular et Node.js.',
     email: 'gningkhalilo49@gmail.com',
     phone: '+221 78 518 75 05',
     location: 'Dakar, Sénégal',
     githubUrl: 'https://github.com/IbrahimaGN',
     linkedinUrl: 'https://linkedin.com/in/ibrahima-gningue',
-    status: 'Disponible pour opportunités Full Stack, Data & BI'
+    status: 'Disponible pour un poste ou une mission en data et BI'
   };
 
   featuredProjects: Project[] = [];
   featuredSkills: Skill[] = [];
-  experiences: Experience[] = [];
-  loading = true;
+
+  // Chiffres réels, comptés dans les données reçues de l'API (rien n'est affiché sans elles)
+  nombreProjets: number | null = null;
+  nombreCompetences: number | null = null;
+  nombreExperiences: number | null = null;
+  // La bande de chiffres n'apparaît qu'une fois les trois requêtes terminées (un seul décalage de mise en page)
+  private requetesTerminees = 0;
 
   // Échecs de chargement signalés à l'écran (au lieu de sections vides silencieuses)
   erreurProfil = false;
   erreurProjets = false;
   erreurCompetences = false;
 
-  stats = [
-    { value: '4+', label: 'Années d’Expérience & Projets', icon: 'fa-solid fa-chart-line' },
-    { value: '20+', label: 'Dashboards BI & Apps Web', icon: 'fa-solid fa-layer-group' },
-    { value: '80%', label: 'Gain d’Automatisation ETL', icon: 'fa-solid fa-bolt' },
-    { value: '15+', label: 'Technologies & Outils Maîtrisés', icon: 'fa-solid fa-code' }
-  ];
+  readonly libelleNiveau = libelleNiveau;
 
   constructor(private api: ApiService) {}
 
@@ -46,52 +54,112 @@ export class HomeComponent implements OnInit {
   }
 
   loadData(): void {
-    this.loading = true;
-    
-    // Load Profile
     this.api.getProfile().subscribe({
-      next: res => { 
-        if (res.success && res.data) this.profile = res.data; 
+      next: res => {
+        if (res.success && res.data) this.profile = res.data;
       },
       error: () => this.erreurProfil = true
     });
 
-    // Load Featured Projects
     this.api.getProjects().subscribe({
       next: res => {
-        if (res.success && res.data && res.data.length > 0) {
+        if (res.success && res.data) {
+          this.nombreProjets = res.data.length;
           this.featuredProjects = res.data.filter(p => p.featured).slice(0, 3);
           if (this.featuredProjects.length === 0) {
             this.featuredProjects = res.data.slice(0, 3);
           }
         }
+        this.terminer();
       },
-      error: () => this.erreurProjets = true
+      error: () => {
+        this.erreurProjets = true;
+        this.terminer();
+      }
     });
 
-    // Load Featured Skills
     this.api.getSkills().subscribe({
       next: res => {
-        if (res.success && res.data && res.data.length > 0) {
-          this.featuredSkills = res.data.filter(s => s.featured).slice(0, 8);
+        if (res.success && res.data) {
+          this.nombreCompetences = res.data.length;
+          this.featuredSkills = res.data.filter(s => s.featured).slice(0, 9);
           if (this.featuredSkills.length === 0) {
-            this.featuredSkills = res.data.slice(0, 8);
+            this.featuredSkills = res.data.slice(0, 9);
           }
         }
+        this.terminer();
       },
-      error: () => this.erreurCompetences = true
+      error: () => {
+        this.erreurCompetences = true;
+        this.terminer();
+      }
     });
 
-    // Load Experiences
+    // Les formations sont enregistrées comme des expériences de type « Education » : exclues du compte
     this.api.getExperiences().subscribe({
       next: res => {
-        if (res.success && res.data && res.data.length > 0) {
-          this.experiences = res.data.slice(0, 3);
+        if (res.success && res.data) {
+          this.nombreExperiences = res.data.filter(e => e.type !== 'Education').length;
         }
-        this.loading = false;
+        this.terminer();
       },
-      error: () => this.loading = false
+      error: () => {
+        this.nombreExperiences = null;
+        this.terminer();
+      }
     });
+  }
+
+  private terminer(): void {
+    this.requetesTerminees++;
+  }
+
+  get nom(): string {
+    return this.profile?.fullName || 'Ibrahima GNINGUE';
+  }
+
+  get metier(): string {
+    return this.profile?.title || 'Data analyst et développeur full stack';
+  }
+
+  // Initiales affichées tant qu'il n'y a pas de photo (« Ibrahima GNINGUE » -> « IG »)
+  get initiales(): string {
+    return this.nom.split(/\s+/).filter(Boolean).slice(0, 2).map(mot => mot[0].toUpperCase()).join('');
+  }
+
+  // Élision devant une voyelle : « Photo d'Ibrahima GNINGUE »
+  private avecDe(texte: string): string {
+    return (/^[aeiouyàâäéèêëîïôöùûü]/i.test(texte) ? 'd’' : 'de ') + texte;
+  }
+
+  get libellePhoto(): string {
+    return 'Photo ' + this.avecDe(this.nom);
+  }
+
+  get libelleInitiales(): string {
+    return 'Initiales ' + this.avecDe(this.nom) + ', photo à venir';
+  }
+
+  get lienWhatsApp(): string {
+    return lienWhatsApp(this.profile?.phone);
+  }
+
+  // « Disponible pour… » : le mot est porté par l'étiquette succès, la suite est écrite à côté.
+  // Un autre statut est affiché en texte simple (l'étiquette succès est réservée à « Disponible »).
+  get statut(): { disponible: boolean; texte: string } | null {
+    const statut = this.profile?.status?.trim();
+    if (!statut) return null;
+    const suite = statut.match(/^disponible\b\s*(.*)$/i);
+    return suite ? { disponible: true, texte: suite[1] } : { disponible: false, texte: statut };
+  }
+
+  get chiffres(): Chiffre[] {
+    const liste: Chiffre[] = [];
+    if (this.requetesTerminees < 3) return liste;
+    if (this.nombreProjets) liste.push({ valeur: this.nombreProjets, libelle: 'Projets' });
+    if (this.nombreCompetences) liste.push({ valeur: this.nombreCompetences, libelle: 'Compétences' });
+    if (this.nombreExperiences) liste.push({ valeur: this.nombreExperiences, libelle: 'Expériences' });
+    return liste;
   }
 
   downloadCv(): void {

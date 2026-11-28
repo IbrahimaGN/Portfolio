@@ -1,242 +1,141 @@
-<div class="profile-page animate-fade-in">
-  
-  <!-- =========================================================================
-       1. SECTION : PROFIL & PARCOURS
-       ========================================================================= -->
-  <section class="section-block">
-    <div class="page-header">
-      <span class="badge"><i class="fa-solid fa-user-astronaut"></i> Profil & Identité</span>
-      <h1 class="page-title">Mon <span class="text-gradient">Profil & Parcours</span></h1>
-      <p class="page-description">
-        Data Analyst & Développeur Full Stack avec une double compétence rare : modélisation décisionnelle / ingénierie de données (Power BI, Python, ETL) et développement d'applications web scalables (Angular, Node.js, FastAPI).
-      </p>
-    </div>
-
-    <!-- PROFILE HERO CARD -->
-    <div class="profile-hero glass-card">
-      <div class="profile-avatar-box">
-        <img 
-          [src]="profile?.avatarUrl || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400&auto=format&fit=crop&q=80'" 
-          alt="Avatar Ibrahima GNINGUE" 
-          class="profile-img"
-        />
-      </div>
-
-      <div class="profile-details">
-        <div class="profile-names">
-          <h2 class="profile-name">{{ profile?.fullName || 'Ibrahima GNINGUE' }}</h2>
-          <h3 class="profile-role text-gradient">{{ profile?.title || 'Développeur Full Stack & Data Specialist' }}</h3>
-        </div>
-
-        <p class="profile-bio-text">
-          {{ profile?.bio }}
-        </p>
-
-        <div class="profile-info-grid">
-          <div class="info-item">
-            <i class="fa-solid fa-location-dot"></i>
-            <span>{{ profile?.location || 'Dakar, Sénégal' }}</span>
-          </div>
-          <div class="info-item">
-            <i class="fa-solid fa-envelope"></i>
-            <span>{{ profile?.email || 'gningkhalilo49@gmail.com' }}</span>
-          </div>
-          <div *ngIf="profile?.phone" class="info-item">
-            <i class="fa-solid fa-phone"></i>
-            <span>{{ profile?.phone }}</span>
-          </div>
-        </div>
-
-        <div class="profile-action-buttons">
-          <button *ngIf="profile?.cvUrl" (click)="downloadCv()" class="btn-primary" style="cursor: pointer; border: none;">
-            <i class="fa-solid fa-file-pdf"></i> Télécharger Mon CV
-          </button>
-          <a routerLink="/contact" class="btn-secondary">
-            <i class="fa-solid fa-paper-plane"></i> Me Contacter
-          </a>
-          <a *ngIf="profile?.linkedinUrl" [href]="profile?.linkedinUrl" target="_blank" rel="noopener noreferrer" class="btn-outline" title="LinkedIn">
-            <i class="fa-brands fa-linkedin"></i> LinkedIn
-          </a>
-          <a href="https://wa.me/221785187505" target="_blank" rel="noopener noreferrer" class="btn-outline" title="WhatsApp">
-            <i class="fa-brands fa-whatsapp"></i> WhatsApp
-          </a>
-          <a *ngIf="profile?.githubUrl" [href]="profile?.githubUrl" target="_blank" rel="noopener noreferrer" class="btn-outline" title="GitHub">
-            <i class="fa-brands fa-github"></i> GitHub
-          </a>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- =========================================================================
-       2. SECTION : EXPÉRIENCES PROFESSIONNELLES
-       ========================================================================= -->
-  <section class="section-block timeline-section">
-    <div class="section-heading">
-      <span class="badge badge-cyan"><i class="fa-solid fa-briefcase"></i> Expériences</span>
-      <h2 class="section-title">Expériences <span class="text-gradient">Professionnelles</span></h2>
-      <p class="section-subtitle">Missions en entreprise, postes décisionnels BI, interventions opérationnelles et formateur.</p>
-    </div>
-
-    <div *ngIf="loading" class="loading-container">
-      <div class="spinner"></div>
-      <p>Chargement des expériences...</p>
-    </div>
-
-    <div *ngIf="!loading" class="timeline">
-      <div *ngFor="let exp of workExperiences" class="timeline-item">
-        <div class="timeline-dot" [class.current]="exp.current"></div>
-        <div class="timeline-card glass-card">
-          <div class="timeline-header">
-            <div>
-              <span class="timeline-date font-mono">{{ exp.startDate }} — {{ exp.current ? 'Présent' : (exp.endDate || 'Terminé') }}</span>
-              <h3 class="timeline-role">{{ exp.role }}</h3>
-              <h4 class="timeline-company text-gradient">{{ exp.company }} <span class="badge-type">({{ exp.type }})</span></h4>
-            </div>
-            <span *ngIf="exp.current" class="badge badge-success">
-              ● En poste
-            </span>
-          </div>
-
-          <p class="timeline-description">{{ exp.description }}</p>
-
-          <div *ngIf="exp.skills && exp.skills.length > 0" class="timeline-skills">
-            <span *ngFor="let skill of exp.skills" class="tag">{{ skill }}</span>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- =========================================================================
-       3. SECTION : FORMATIONS & DIPLÔMES ACADÉMIQUES
-       ========================================================================= -->
-  <section class="section-block education-section">
-    <div class="section-heading">
-      <span class="badge"><i class="fa-solid fa-graduation-cap"></i> Formations</span>
-      <h2 class="section-title">Formations Académiques & <span class="text-gradient">Diplômes</span></h2>
-      <p class="section-subtitle">Parcours universitaire en développement logiciel, statistiques décisionnelles et ingénierie data.</p>
-    </div>
-
-    <div class="education-grid">
-      <div *ngFor="let edu of educations" class="edu-card glass-card-interactive">
-        <div class="edu-header">
-          <div class="edu-icon">
-            <i class="fa-solid fa-graduation-cap"></i>
-          </div>
-          <div class="edu-meta">
-            <span class="edu-period font-mono">{{ edu.startDate }} — {{ edu.current ? 'En cours' : (edu.endDate || 'Obtenu') }}</span>
-            <h3 class="edu-role">{{ edu.role }}</h3>
-            <h4 class="edu-company text-gradient">{{ edu.company }}</h4>
-          </div>
-          <span *ngIf="edu.current" class="badge badge-success">
-            En cours
-          </span>
-        </div>
-
-        <p class="edu-desc">{{ edu.description }}</p>
-
-        <div *ngIf="edu.skills && edu.skills.length > 0" class="edu-skills">
-          <span *ngFor="let sk of edu.skills" class="mini-tag">{{ sk }}</span>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- =========================================================================
-       4. SECTION : LICENCES & CERTIFICATIONS (18 OFFICIELLES LINKEDIN)
-       ========================================================================= -->
-  <section class="section-block certifications-section">
-    <div class="section-heading">
-      <span class="badge badge-cyan"><i class="fa-solid fa-award"></i> Certifications ({{ certifications.length }})</span>
-      <h2 class="section-title">Licences & <span class="text-gradient">Certifications Professionnelles</span></h2>
-      <p class="section-subtitle">Certifications officielles vérifiables délivrées par Coursera, DataCamp, IBM, Force-N Sénégal et Sololearn.</p>
-    </div>
-
-    <!-- Category Filters -->
-    <div class="cert-filters-bar glass-card">
-      <div class="categories-list">
-        <button 
-          *ngFor="let cat of certCategories" 
-          (click)="selectedCertCategory = cat"
-          class="category-pill"
-          [class.active]="selectedCertCategory === cat"
-        >
-          {{ cat }}
+<header class="entete-page">
+  <h1 class="titre-1">Parcours</h1>
+  <p class="texte-intro">Mes expériences en entreprise, mes formations et les certifications que j'ai obtenues.</p>
+  @if (profile?.cvUrl || profile?.linkedinUrl) {
+    <div class="entete-actions">
+      @if (profile?.cvUrl) {
+        <button type="button" (click)="downloadCv()" class="bouton bouton-secondaire">
+          <app-icone nom="file-down" [taille]="18"></app-icone>Télécharger le CV
         </button>
-      </div>
+      }
+      @if (profile?.linkedinUrl) {
+        <a [href]="profile?.linkedinUrl" target="_blank" rel="noopener noreferrer" class="bouton bouton-lien" aria-label="Mon profil LinkedIn (nouvel onglet)">
+          <app-icone nom="linkedin" [taille]="18"></app-icone>Profil LinkedIn
+        </a>
+      }
     </div>
+  }
+</header>
 
-    <!-- Certifications Grid -->
-    <div class="certifications-grid">
-      <div *ngFor="let cert of filteredCertifications" class="cert-card glass-card-interactive">
-        <div class="cert-top">
-          <div class="cert-icon">
-            <i [class]="cert.icon"></i>
-          </div>
-          <div class="cert-meta">
-            <span class="cert-issuer text-gradient">{{ cert.issuer }}</span>
-            <span class="cert-date font-mono"><i class="fa-regular fa-calendar"></i> {{ cert.date }}</span>
-          </div>
-        </div>
+<!-- CONTENU HORS LIGNE (API injoignable : profil ou parcours de repli) -->
+@if (!loading && horsLigne) {
+  <div class="status-banner" role="status">
+    <app-icone nom="wifi-off" [taille]="18"></app-icone>
+    <span>Contenu hors ligne : impossible de joindre le serveur, un parcours enregistré est affiché.</span>
+  </div>
+} @else if (erreurProfil) {
+  <div class="status-banner" role="status">
+    <app-icone nom="wifi-off" [taille]="18"></app-icone>
+    <span>Contenu hors ligne : les informations de profil n'ont pas pu être actualisées.</span>
+  </div>
+}
 
-        <div class="cert-body">
-          <h4 class="cert-name">{{ cert.name }}</h4>
-          
-          <div *ngIf="cert.credentialId" class="cert-id-badge">
-            <i class="fa-solid fa-fingerprint"></i> ID: <span class="font-mono">{{ cert.credentialId }}</span>
-          </div>
+<!-- Ligne d'un parcours : dates à gauche, poste, structure et description à droite -->
+<ng-template #ligne let-exp>
+  <li class="chrono-element">
+    <p class="meta chrono-dates">{{ periode(exp) }}</p>
+    <div class="chrono-corps">
+      <h3 class="titre-3">{{ exp.role }}</h3>
+      <p class="meta">
+        @if (exp.companyUrl) {
+          <a [href]="exp.companyUrl" target="_blank" rel="noopener noreferrer">{{ exp.company }}</a>
+        } @else {
+          {{ exp.company }}
+        }{{ suiteMeta(exp) }}
+      </p>
+      @if (exp.description) {
+        <p class="chrono-texte">{{ exp.description }}</p>
+      }
+      @if (exp.skills?.length) {
+        <ul class="etiquettes" aria-label="Technologies">
+          @for (skill of exp.skills; track $index) {
+            <li class="etiquette">{{ skill }}</li>
+          }
+        </ul>
+      }
+    </div>
+  </li>
+</ng-template>
 
-          <div class="cert-skills-tags">
-            <span *ngFor="let sk of cert.skills" class="mini-tag">{{ sk }}</span>
-          </div>
-        </div>
+<!-- EXPÉRIENCES -->
+<section class="bloc" aria-labelledby="titre-experiences">
+  <h2 class="titre-2" id="titre-experiences">Expériences</h2>
+  @if (loading) {
+    <p class="etat-chargement" role="status">
+      <app-icone nom="loader-circle" [taille]="18"></app-icone>Chargement des expériences
+    </p>
+  } @else if (workExperiences.length === 0) {
+    <div class="etat-vide etat-vide-parcours">
+      <p class="titre-3">Aucune expérience publiée pour le moment</p>
+    </div>
+  } @else {
+    <ol class="chrono">
+      @for (exp of workExperiences; track exp.id ?? $index) {
+        <ng-container *ngTemplateOutlet="ligne; context: { $implicit: exp }"></ng-container>
+      }
+    </ol>
+  }
+</section>
 
-        <div class="cert-footer">
-          <a *ngIf="cert.credentialUrl" [href]="cert.credentialUrl" target="_blank" rel="noopener noreferrer" class="cert-verify-btn">
-            <i class="fa-solid fa-arrow-up-right-from-square"></i> Vérifier l'accréditation
+<!-- FORMATIONS -->
+@if (!loading && educations.length) {
+  <section class="section section-creux" aria-labelledby="titre-formations">
+    <h2 class="titre-2" id="titre-formations">Formations</h2>
+    <ol class="chrono">
+      @for (edu of educations; track edu.id ?? $index) {
+        <ng-container *ngTemplateOutlet="ligne; context: { $implicit: edu }"></ng-container>
+      }
+    </ol>
+  </section>
+}
+
+<!-- CERTIFICATIONS -->
+<section class="section" aria-labelledby="titre-certifications">
+  <div class="section-entete">
+    <h2 class="titre-2" id="titre-certifications">Certifications</h2>
+    <span class="meta" aria-live="polite">{{ filteredCertifications.length }} {{ filteredCertifications.length > 1 ? 'certifications' : 'certification' }}</span>
+  </div>
+
+  <div class="onglets filtres" role="group" aria-label="Filtrer les certifications par domaine">
+    @for (cat of certCategories; track cat) {
+      <button type="button" class="onglet" (click)="selectedCertCategory = cat" [attr.aria-pressed]="selectedCertCategory === cat">{{ cat }}</button>
+    }
+  </div>
+
+  <ul class="grille-cartes">
+    @for (cert of filteredCertifications; track cert.name) {
+      <li class="carte certification">
+        <h3 class="certification-nom">{{ cert.name }}</h3>
+        <p class="meta">{{ cert.issuer }} · {{ cert.date }}</p>
+        @if (cert.credentialUrl) {
+          <a [href]="cert.credentialUrl" target="_blank" rel="noopener noreferrer" class="bouton bouton-lien" [attr.aria-label]="'Vérifier la certification ' + cert.name + ' (nouvel onglet)'">
+            <app-icone nom="external-link" [taille]="16"></app-icone>Vérifier
           </a>
-          <span *ngIf="!cert.credentialUrl" class="cert-verified-pill">
-            <i class="fa-solid fa-circle-check text-emerald-400"></i> Certifié Force-N
-          </span>
+        }
+      </li>
+    }
+  </ul>
+</section>
+
+<!-- COMPÉTENCES HUMAINES ET LANGUES -->
+<section class="section section-creux section-finale humain">
+  <div role="group" aria-labelledby="titre-humain">
+    <h2 class="titre-2" id="titre-humain">Compétences humaines</h2>
+    <ul class="liste">
+      @for (soft of softSkills; track soft.name) {
+        <li>{{ soft.name }}</li>
+      }
+    </ul>
+  </div>
+  <div role="group" aria-labelledby="titre-langues">
+    <h2 class="titre-2" id="titre-langues">Langues</h2>
+    <dl class="liste">
+      @for (lang of languages; track lang.name) {
+        <div>
+          <dt>{{ lang.name }}</dt>
+          <dd class="meta">{{ lang.level }}</dd>
         </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- =========================================================================
-       5. SECTION : SOFTSKILLS & LANGUES (TOUT EN BAS)
-       ========================================================================= -->
-  <section class="section-block softskills-section">
-    <div class="section-heading">
-      <span class="badge"><i class="fa-solid fa-lightbulb"></i> Compétences Humaines & Linguistiques</span>
-      <h2 class="section-title">Soft Skills & <span class="text-gradient">Langues Maîtrisées</span></h2>
-      <p class="section-subtitle">Aptitudes relationnelles, compétences transversales et capacités linguistiques.</p>
-    </div>
-
-    <div class="softskills-languages-grid">
-      <!-- Soft Skills -->
-      <div class="glass-card extra-card">
-        <h3 class="extra-card-title"><i class="fa-solid fa-sparkles text-gradient"></i> Soft Skills & Atouts</h3>
-        <div class="softskills-tags">
-          <div *ngFor="let soft of softSkills" class="soft-pill">
-            <i [class]="soft.icon"></i>
-            <span>{{ soft.name }}</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Langues -->
-      <div class="glass-card extra-card">
-        <h3 class="extra-card-title"><i class="fa-solid fa-language text-gradient"></i> Langues Maîtrisées</h3>
-        <div class="languages-list">
-          <div *ngFor="let lang of languages" class="lang-item">
-            <span class="lang-name">{{ lang.name }}</span>
-            <span class="badge badge-cyan">{{ lang.level }}</span>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-</div>
+      }
+    </dl>
+  </div>
+</section>

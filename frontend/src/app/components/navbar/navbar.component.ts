@@ -1,5 +1,12 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { NavigationEnd, Router } from '@angular/router';
+import { Subscription } from 'rxjs';
 import { ThemeService } from '../../services/theme.service';
+
+interface LienNavigation {
+  chemin: string;
+  libelle: string;
+}
 
 @Component({
   selector: 'app-navbar',
@@ -8,25 +15,61 @@ import { ThemeService } from '../../services/theme.service';
   changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
-export class NavbarComponent implements OnInit {
-  isMenuOpen = false;
-  isDark = true;
+export class NavbarComponent implements OnInit, OnDestroy {
+  // Le nom à gauche mène à l'accueil ; « Parcours » correspond à la page /profile
+  readonly liens: LienNavigation[] = [
+    { chemin: '/projects', libelle: 'Projets' },
+    { chemin: '/skills', libelle: 'Compétences' },
+    { chemin: '/profile', libelle: 'Parcours' },
+    { chemin: '/contact', libelle: 'Contact' }
+  ];
 
-  constructor(public themeService: ThemeService) {}
+  menuOuvert = false;
+  isDark = false;
+
+  @ViewChild('boutonMenu') private boutonMenu?: ElementRef<HTMLButtonElement>;
+
+  private abonnements = new Subscription();
+
+  constructor(public themeService: ThemeService, private router: Router) {}
 
   ngOnInit(): void {
-    this.themeService.isDark$.subscribe(dark => this.isDark = dark);
+    this.abonnements.add(this.themeService.isDark$.subscribe(dark => this.isDark = dark));
+    // Toute navigation (lien, retour arrière) referme le menu mobile
+    this.abonnements.add(this.router.events.subscribe(evenement => {
+      if (evenement instanceof NavigationEnd) {
+        const menuEtaitOuvert = this.menuOuvert;
+        this.fermerMenu();
+        // Le lien cliqué disparaît avec le panneau : sans cela le focus retomberait sur <body>
+        if (menuEtaitOuvert) {
+          document.getElementById('contenu')?.focus({ preventScroll: true });
+        }
+      }
+    }));
   }
 
-  toggleMenu(): void {
-    this.isMenuOpen = !this.isMenuOpen;
+  ngOnDestroy(): void {
+    this.abonnements.unsubscribe();
   }
 
-  closeMenu(): void {
-    this.isMenuOpen = false;
+  basculerMenu(): void {
+    this.menuOuvert = !this.menuOuvert;
   }
 
-  toggleTheme(): void {
+  fermerMenu(): void {
+    this.menuOuvert = false;
+  }
+
+  // Échap referme le menu ouvert et rend le focus au bouton « Menu »
+  @HostListener('document:keydown.escape')
+  fermerSurEchap(): void {
+    if (this.menuOuvert) {
+      this.menuOuvert = false;
+      this.boutonMenu?.nativeElement.focus();
+    }
+  }
+
+  basculerTheme(): void {
     this.themeService.toggle();
   }
 }

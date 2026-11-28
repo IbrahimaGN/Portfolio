@@ -1,4 +1,4 @@
-import { Component, HostListener, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ElementRef, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { ApiService } from '../../services/api.service';
 import { Project } from '../../core/models/portfolio.models';
 import { CATEGORIES_PROJETS } from '../../core/constants/categories';
@@ -10,12 +10,13 @@ import { CATEGORIES_PROJETS } from '../../core/constants/categories';
   changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
-export class ProjectsComponent implements OnInit {
+export class ProjectsComponent implements OnInit, OnDestroy {
   projects: Project[] = [];
   filteredProjects: Project[] = [];
   visibleProjects: Project[] = [];
 
-  readonly PAGE_SIZE = 3;
+  // Deux rangées de la grille de trois colonnes
+  readonly PAGE_SIZE = 6;
   displayCount = this.PAGE_SIZE;
 
   categories: string[] = ['Tous', ...CATEGORIES_PROJETS];
@@ -27,18 +28,27 @@ export class ProjectsComponent implements OnInit {
 
   selectedProject: Project | null = null;
 
+  // Modale : <dialog> natif ouvert par showModal() (focus piégé, Échap, arrière-plan inerte)
+  @ViewChild('fenetre') private fenetre?: ElementRef<HTMLDialogElement>;
+  @ViewChild('champRecherche') private champRecherche?: ElementRef<HTMLInputElement>;
+  // Élément qui a ouvert la modale : il reprend le focus à la fermeture
+  private origineModale: HTMLElement | null = null;
+  // Le voile ne ferme la modale que si le clic y a commencé (pas de fermeture en glissant depuis la fenêtre)
+  private appuiSurVoile = false;
+
   constructor(private api: ApiService) {}
 
   ngOnInit(): void {
     this.loadProjects();
   }
 
-  // Fermeture de la modale de détail avec la touche Échap
-  @HostListener('document:keydown.escape')
-  onEscape(): void {
-    if (this.selectedProject) {
-      this.closeProjectModal();
-    }
+  ngOnDestroy(): void {
+    this.bloquerDefilement(false);
+  }
+
+  // Le viewport prend le débordement de <html> (overflow-x: clip) : c'est lui qu'on bloque, pas <body>
+  private bloquerDefilement(bloquer: boolean): void {
+    document.documentElement.classList.toggle('defilement-bloque', bloquer);
   }
 
   // Onglets de filtre : seulement les catégories qui ont au moins un projet (ordre de la liste commune,
@@ -58,11 +68,13 @@ export class ProjectsComponent implements OnInit {
     this.horsLigne = false;
     this.api.getProjects().subscribe({
       next: res => {
-        if (res.success && res.data && res.data.length > 0) {
-          this.projects = res.data;
+        // Réponse valide, même vide : on affiche la base telle quelle (état vide si aucun projet).
+        // Les projets de repli sont réservés à un serveur injoignable ou en erreur.
+        if (res.success) {
+          this.projects = res.data ?? [];
         } else {
           this.projects = this.getDefaultProjects();
-          this.horsLigne = !res.success;
+          this.horsLigne = true;
         }
         this.majCategories();
         this.filterProjects();
@@ -82,11 +94,10 @@ export class ProjectsComponent implements OnInit {
     return [
       {
         id: '1',
-        title: 'Système Décisionnel & Dashboards CODIR Sonatel',
+        title: 'Système décisionnel et dashboards CODIR Sonatel',
         slug: 'systeme-decisionnel-sonatel-codir',
         summary: 'Tableaux de bord financiers et opérationnels automatisés Power BI avec modélisation DAX et intégration multi-sources.',
-        description: 'Mise en place d’une architecture décisionnelle complète pour le pilotage d’activité : modélisation de données complexes (étoile/flocon), développement d’indicateurs financiers de pointe en DAX, connexion aux bases SQL et réduction de 80% des tâches manuelles de reporting.',
-        coverImage: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=1200&auto=format&fit=crop&q=80',
+        description: 'Mise en place d’une architecture décisionnelle complète pour le pilotage d’activité : modélisation de données complexes (étoile/flocon), développement d’indicateurs financiers en DAX, connexion aux bases SQL et réduction de 80% des tâches manuelles de reporting.',
         category: 'Business Intelligence',
         featured: true,
         tags: ['Power BI', 'DAX', 'SQL', 'Python', 'Data Modeling', 'Reporting CODIR'],
@@ -95,11 +106,10 @@ export class ProjectsComponent implements OnInit {
       },
       {
         id: '2',
-        title: 'Analyse de Satisfaction Clients (CSAT / NPS)',
+        title: 'Analyse de satisfaction clients (CSAT / NPS)',
         slug: 'analyse-de-satisfaction-clients',
         summary: 'Analyse exploratoire de données (EDA), calcul et modélisation des scores de satisfaction client et prédiction du churn.',
-        description: 'Projet d’analyse data approfondi évaluant les retours clients : segmentation de clientèle, identification des facteurs d’insatisfaction, indicateurs CSAT, NPS et visualisations prédictives avec Python et Pandas.',
-        coverImage: 'https://images.unsplash.com/photo-1551836022-d5d88e9218df?w=1200&auto=format&fit=crop&q=80',
+        description: 'Projet d’analyse de données évaluant les retours clients : segmentation de clientèle, identification des facteurs d’insatisfaction, indicateurs CSAT, NPS et visualisations prédictives avec Python et Pandas.',
         category: 'Data Science & IA',
         featured: true,
         tags: ['Python', 'Data Analytics', 'EDA', 'Satisfaction Client', 'Pandas'],
@@ -108,11 +118,10 @@ export class ProjectsComponent implements OnInit {
       },
       {
         id: '3',
-        title: 'Zento Wallet App (Mobile)',
+        title: 'Zento Wallet, application mobile',
         slug: 'zento-wallet-app',
         summary: 'Application mobile moderne de portefeuille électronique et gestion de transactions financières développée avec Flutter & Dart.',
         description: 'Application mobile intuitive permettant la gestion de solde en temps réel, transferts d’argent sécurisés, historique de transactions détaillées et statistiques de dépenses interactives.',
-        coverImage: 'https://images.unsplash.com/photo-1563986768609-322da13575f3?w=1200&auto=format&fit=crop&q=80',
         category: 'Mobile',
         featured: true,
         tags: ['Flutter', 'Dart', 'Mobile', 'FinTech', 'API REST'],
@@ -121,11 +130,10 @@ export class ProjectsComponent implements OnInit {
       },
       {
         id: '4',
-        title: 'Pipeline ETL & Traitement Statistique avec le Langage R',
+        title: 'Pipeline ETL et traitement statistique avec R',
         slug: 'projet-r-etl',
         summary: 'Pipeline d’extraction, transformation et chargement (ETL) de données volumineuses avec R et ggplot2.',
         description: 'Conception d’un flux complet de traitement de données : ingestion automatisée, nettoyage statistique avec dplyr/tidyr, modélisation et restitution visuelle par graphiques statistiques avancés.',
-        coverImage: 'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=1200&auto=format&fit=crop&q=80',
         category: 'Data Engineering',
         featured: true,
         tags: ['R', 'ETL', 'Data Processing', 'Statistiques', 'ggplot2'],
@@ -134,11 +142,10 @@ export class ProjectsComponent implements OnInit {
       },
       {
         id: '5',
-        title: 'Structuration & Conversion de Données Multi-Formats',
+        title: 'Structuration et conversion de données multiformats',
         slug: 'structuration-de-donnees',
         summary: 'Programme Python de conversion et standardisation de données (CSV, JSON, YAML, XML) pour pipelines data.',
         description: 'Outil d’ingénierie logicielle permettant l’interopérabilité des flux de données : parsing, validation de schéma et conversion automatique entre formats hétérogènes.',
-        coverImage: 'https://images.unsplash.com/photo-1518770660439-4636190af475?w=1200&auto=format&fit=crop&q=80',
         category: 'Data Engineering',
         featured: true,
         tags: ['Python', 'Data Engineering', 'ETL', 'JSON', 'YAML', 'XML'],
@@ -147,11 +154,10 @@ export class ProjectsComponent implements OnInit {
       },
       {
         id: '6',
-        title: 'Automatisation Business Intelligence & KPI',
+        title: 'Automatisation de la business intelligence et des KPI',
         slug: 'business-intelligence-python',
         summary: 'Scripts d’extraction de données et calcul automatisé d’indicateurs de performance clés (KPI).',
         description: 'Mise en place de scripts analytiques pour consolider les données multi-sources et générer des indicateurs d’aide à la décision pour le pilotage d’entreprise.',
-        coverImage: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=1200&auto=format&fit=crop&q=80',
         category: 'Business Intelligence',
         featured: true,
         tags: ['Python', 'Business Intelligence', 'Data Modeling', 'KPIs'],
@@ -160,11 +166,10 @@ export class ProjectsComponent implements OnInit {
       },
       {
         id: '7',
-        title: 'Dashboards & Modélisation Avancée Power BI',
+        title: 'Dashboards et modélisation Power BI',
         slug: 'power-bi-certification-projects',
         summary: 'Collection de tableaux de bord décisionnels, modélisation en étoile et mesures DAX complexes.',
         description: 'Projets d’application pratique en Business Intelligence : élaboration de modèles de données robustes, intégration Power Query et conception de dashboards interactifs.',
-        coverImage: 'https://images.unsplash.com/photo-1542744094-3a31f272c490?w=1200&auto=format&fit=crop&q=80',
         category: 'Business Intelligence',
         featured: false,
         tags: ['Power BI', 'DAX', 'Data Visualisation', 'Reporting'],
@@ -173,11 +178,10 @@ export class ProjectsComponent implements OnInit {
       },
       {
         id: '8',
-        title: 'Tableaux de Bord Financiers & Macros Excel / VBA',
+        title: 'Tableaux de bord financiers et macros Excel / VBA',
         slug: 'excel-vba-certifications',
         summary: 'Modèles financiers Excel automatisés, requêtes Power Query et automatisation VBA.',
         description: 'Création d’outils d’analyse financière sous Excel : traitement de données complexes, formules matricielles, graphiques dynamiques et automatisation de tâches répétitives.',
-        coverImage: 'https://images.unsplash.com/photo-1554224154-26032ffc0d07?w=1200&auto=format&fit=crop&q=80',
         category: 'Business Intelligence',
         featured: false,
         tags: ['Microsoft Excel', 'VBA', 'Power Query', 'Tableaux de bord'],
@@ -186,11 +190,10 @@ export class ProjectsComponent implements OnInit {
       },
       {
         id: '9',
-        title: 'Visualisation de Données Interactive avec D3.js',
+        title: 'Visualisation de données interactive avec D3.js',
         slug: 'd3js-dataviz',
         summary: 'Graphiques vectoriels interactifs et visualisations de données dynamiques sur mesure avec D3.js.',
         description: 'Exploration et rendu de graphiques sur mesure dans le navigateur : diagrammes animés, cartographies et représentations de flux complexes.',
-        coverImage: 'https://images.unsplash.com/photo-1504868584819-f8e8b4b6d7e3?w=1200&auto=format&fit=crop&q=80',
         category: 'Web',
         featured: false,
         tags: ['D3.js', 'JavaScript', 'Data Visualisation', 'SVG', 'HTML5'],
@@ -199,11 +202,10 @@ export class ProjectsComponent implements OnInit {
       },
       {
         id: '10',
-        title: 'Hotel221 - Plateforme & API FastAPI',
+        title: 'Hotel221, plateforme et API FastAPI',
         slug: 'hotel221-fastapi',
-        summary: 'API RESTful haute performance pour système de réservation et gestion hôtelière complète.',
+        summary: 'API RESTful pour un système de réservation et gestion hôtelière complète.',
         description: 'Conception d’un backend performant avec FastAPI (Python), documentation Swagger OpenAPI interactive, gestion des chambres, réservations, authentification et intégration de base de données relationnelle.',
-        coverImage: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=1200&auto=format&fit=crop&q=80',
         category: 'Backend',
         featured: true,
         tags: ['FastAPI', 'Python', 'Swagger', 'PostgreSQL', 'REST API'],
@@ -212,11 +214,10 @@ export class ProjectsComponent implements OnInit {
       },
       {
         id: '11',
-        title: 'Hotel221 - Frontend Angular',
+        title: 'Hotel221, frontend Angular',
         slug: 'hotel221-angular',
         summary: 'Application cliente Angular réactive pour la réservation et le suivi des séjours hôteliers.',
         description: 'Interface web moderne construite avec Angular et TypeScript, intégrant la sélection de chambres, panier dynamique, filtrage par dates et connexion fluide avec l’API FastAPI.',
-        coverImage: 'https://images.unsplash.com/photo-1582719508461-905c673771fd?w=1200&auto=format&fit=crop&q=80',
         category: 'Frontend',
         featured: true,
         tags: ['Angular', 'TypeScript', 'SCSS', 'SPA', 'RxJS'],
@@ -225,11 +226,10 @@ export class ProjectsComponent implements OnInit {
       },
       {
         id: '12',
-        title: 'Infrastructure Cloud & DevOps AWS (Terraform / IaC)',
+        title: 'Infrastructure cloud et DevOps AWS (Terraform / IaC)',
         slug: 'to-devops-aws',
         summary: 'Provisioning automatisé d’infrastructures cloud sur AWS avec Terraform (HCL) et CI/CD.',
         description: 'Déploiement d’architectures modulaires sécurisées : VPC, sous-réseaux, passerelles Internet, instances EC2, groupes de sécurité et pipelines d’intégration continue.',
-        coverImage: 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=1200&auto=format&fit=crop&q=80',
         category: 'DevOps',
         featured: true,
         tags: ['Terraform', 'HCL', 'AWS', 'DevOps', 'CI/CD', 'Cloud'],
@@ -238,11 +238,10 @@ export class ProjectsComponent implements OnInit {
       },
       {
         id: '13',
-        title: 'Projet Wallet Angular (Finances Personnelles)',
+        title: 'Wallet Angular, finances personnelles',
         slug: 'projet-wallet-angular',
         summary: 'Dashboard frontend Angular de suivi budgétaire, gestion de soldes et visualisation des flux financiers.',
         description: 'Application Angular avec graphiques dynamiques, catégorisation des dépenses et revenus, alertes de budget et responsive design.',
-        coverImage: 'https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?w=1200&auto=format&fit=crop&q=80',
         category: 'Frontend',
         featured: false,
         tags: ['Angular', 'TypeScript', 'FinTech', 'Dashboard'],
@@ -251,11 +250,10 @@ export class ProjectsComponent implements OnInit {
       },
       {
         id: '14',
-        title: 'Gestion de Banque - API FastAPI',
+        title: 'Gestion bancaire, API FastAPI',
         slug: 'gestion-banque-fastapi',
         summary: 'API bancaire pour gestion des comptes, dépôts, retraits et historiques de transactions.',
         description: 'Backend sécurisé assurant la cohérence transactionnelle, la validation des opérations de débit/crédit et la gestion des utilisateurs avec FastAPI.',
-        coverImage: 'https://images.unsplash.com/photo-1501167786227-4cba60f6d58f?w=1200&auto=format&fit=crop&q=80',
         category: 'Backend',
         featured: false,
         tags: ['FastAPI', 'Python', 'Banque', 'SQLAlchemy'],
@@ -264,11 +262,10 @@ export class ProjectsComponent implements OnInit {
       },
       {
         id: '15',
-        title: 'Gestion de Stock & Inventaire (FastAPI & Node Express)',
+        title: 'Gestion de stock et inventaire (FastAPI et Node Express)',
         slug: 'stock-produit-fastapi-node',
         summary: 'Système complet de gestion de stocks, catalogue produits et suivi des commandes.',
         description: 'Implémentation comparative et modulaire en Python FastAPI et Node.js Express pour la gestion de catalogue, approvisionnements et alertes de rupture de stock.',
-        coverImage: 'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?w=1200&auto=format&fit=crop&q=80',
         category: 'Fullstack',
         featured: false,
         tags: ['FastAPI', 'Node.js', 'Express', 'Inventaire', 'CRUD'],
@@ -277,11 +274,10 @@ export class ProjectsComponent implements OnInit {
       },
       {
         id: '16',
-        title: 'Gestion d’Agence Immobilière',
+        title: 'Gestion d’agence immobilière',
         slug: 'gestion-agence-immobiliere',
         summary: 'Plateforme de gestion de biens immobiliers, annonces de vente/location et fiches clients.',
         description: 'Application Node.js / Express avec gestion multi-critères des logements, filtrage géographique et base de données relationnelle.',
-        coverImage: 'https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=1200&auto=format&fit=crop&q=80',
         category: 'Fullstack',
         featured: false,
         tags: ['Node.js', 'Express', 'JavaScript', 'Immobilier'],
@@ -290,11 +286,10 @@ export class ProjectsComponent implements OnInit {
       },
       {
         id: '17',
-        title: 'FitTrackPro - Suivi Santé & Fitness',
+        title: 'FitTrackPro, suivi santé et fitness',
         slug: 'fittrackpro',
         summary: 'Application web interactive pour le suivi des séances d’entraînement, calories et objectifs sportifs.',
         description: 'Interface ergonomique pour planifier des programmes sportifs et suivre la progression des performances physiques au fil du temps.',
-        coverImage: 'https://images.unsplash.com/photo-1517838277536-f5f99be501cd?w=1200&auto=format&fit=crop&q=80',
         category: 'Web',
         featured: false,
         tags: ['HTML5', 'CSS3', 'JavaScript', 'Fitness'],
@@ -303,11 +298,10 @@ export class ProjectsComponent implements OnInit {
       },
       {
         id: '18',
-        title: 'Gestion de Bibliothèque & Emprunts (Python / API)',
+        title: 'Gestion de bibliothèque et emprunts (Python / API)',
         slug: 'gestion-bibliotheque-api',
         summary: 'Système d’automatisation des emprunts, gestion du fonds documentaire et alertes retards.',
         description: 'Solutions développées en Python (Desktop & API REST) pour gérer le catalogue de livres, adhérents et statistiques d’emprunts.',
-        coverImage: 'https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?w=1200&auto=format&fit=crop&q=80',
         category: 'Backend',
         featured: false,
         tags: ['Python', 'FastAPI', 'Bibliothèque', 'SQL'],
@@ -316,11 +310,10 @@ export class ProjectsComponent implements OnInit {
       },
       {
         id: '19',
-        title: 'VIGIE - Outil Opérationnel & Suivi Télécoms (Sonatel)',
+        title: 'VIGIE, outil opérationnel et suivi télécoms (Sonatel)',
         slug: 'vigie-sonatel',
         summary: 'Interface de vigie horaire et supervision des KPI pour les centres de contacts.',
         description: 'Outil de suivi en temps réel des flux d’appels, indicateurs de qualité de service et dimensionnement des équipes télécoms.',
-        coverImage: 'https://images.unsplash.com/photo-1504384308090-c894fdcc538d?w=1200&auto=format&fit=crop&q=80',
         category: 'Business Intelligence',
         featured: false,
         tags: ['HTML', 'JavaScript', 'KPIs', 'Télécoms', 'Vigie'],
@@ -386,12 +379,71 @@ export class ProjectsComponent implements OnInit {
     window.scrollTo({ top: 400, behavior: mouvementsReduits ? 'auto' : 'smooth' });
   }
 
-  openProjectModal(project: Project): void {
-    this.selectedProject = project;
+  // Un seul bouton « Voir plus / Voir moins » : son libellé change, le focus reste dessus
+  basculerAffichage(): void {
+    if (this.hasMore) {
+      this.showMore();
+    } else {
+      this.showLess();
+    }
   }
 
+  effacerRecherche(): void {
+    this.searchQuery = '';
+    this.onSearchChange();
+    this.champRecherche?.nativeElement.focus();
+  }
+
+  openProjectModal(project: Project, origine?: HTMLElement): void {
+    this.origineModale = origine ?? (document.activeElement as HTMLElement | null);
+    this.selectedProject = project;
+    this.bloquerDefilement(true);
+    // Le <dialog> est rendu au prochain cycle ; showModal() place le focus sur le bouton « Fermer » (autofocus)
+    setTimeout(() => {
+      const fenetre = this.fenetre?.nativeElement;
+      if (fenetre && !fenetre.open) fenetre.showModal();
+    });
+  }
+
+  // Bouton « Fermer » et voile : ferme le <dialog>, l'événement « close » fait le reste
   closeProjectModal(): void {
+    const fenetre = this.fenetre?.nativeElement;
+    if (fenetre?.open) {
+      fenetre.close();
+    } else {
+      this.apresFermeture();
+    }
+  }
+
+  // Événement « close » du <dialog> (bouton, voile ou touche Échap)
+  apresFermeture(): void {
+    if (!this.selectedProject) return;
     this.selectedProject = null;
+    this.bloquerDefilement(false);
+    const origine = this.origineModale;
+    this.origineModale = null;
+    origine?.focus();
+  }
+
+  // Le <dialog> occupe tout l'écran ; un clic sur lui-même (et non sur son contenu) touche le voile
+  appuiModale(evenement: MouseEvent): void {
+    this.appuiSurVoile = evenement.target === evenement.currentTarget;
+  }
+
+  clicModale(evenement: MouseEvent): void {
+    if (this.appuiSurVoile && evenement.target === evenement.currentTarget) {
+      this.closeProjectModal();
+    }
+    this.appuiSurVoile = false;
+  }
+
+  reinitialiser(): void {
+    this.selectedCategory = 'Tous';
+    this.searchQuery = '';
+    this.displayCount = this.PAGE_SIZE;
+    this.filterProjects();
+    // Le bouton disparaît avec l'état vide : le focus va au champ de recherche
+    this.champRecherche?.nativeElement.focus();
   }
 }
 

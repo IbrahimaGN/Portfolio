@@ -1,178 +1,147 @@
-<div class="projects-page animate-fade-in">
-  <!-- PAGE HEADER -->
-  <div class="page-header">
-    <span class="badge"><i class="fa-solid fa-code-branch"></i> Portfolio</span>
-    <h1 class="page-title">Mes <span class="text-gradient">Projets & Réalisations</span></h1>
-    <p class="page-description">
-      Explorez une sélection complète de projets frontend, backend, architectures cloud et applications mobiles.
-    </p>
+<header class="entete-page">
+  <h1 class="titre-1">Projets</h1>
+  <p class="texte-intro">Mes projets en business intelligence, en data et en développement web et mobile, avec les outils utilisés pour chacun.</p>
+</header>
+
+<!-- FILTRES ET RECHERCHE -->
+<div class="filtres">
+  <div class="onglets" role="group" aria-label="Filtrer par catégorie">
+    @for (cat of categories; track cat) {
+      <button type="button" class="onglet" (click)="setCategory(cat)" [attr.aria-pressed]="selectedCategory === cat">{{ cat }}</button>
+    }
   </div>
 
-  <!-- FILTERS & SEARCH BAR -->
-  <div class="filters-bar glass-card">
-    <!-- Category Pills -->
-    <div class="categories-list">
-      <button 
-        *ngFor="let cat of categories" 
-        (click)="setCategory(cat)"
-        class="category-pill"
-        [class.active]="selectedCategory === cat"
-      >
-        {{ cat }}
+  <div class="recherche">
+    <label class="visuellement-masque" for="recherche-projets">Rechercher un projet</label>
+    <app-icone nom="search" [taille]="18" class="recherche-icone"></app-icone>
+    <input
+      #champRecherche
+      id="recherche-projets"
+      type="text"
+      class="champ-saisie"
+      [(ngModel)]="searchQuery"
+      (input)="onSearchChange()"
+      placeholder="Titre, outil ou mot-clé"
+      autocomplete="off"
+    />
+    @if (searchQuery) {
+      <button type="button" class="recherche-effacer" (click)="effacerRecherche()" aria-label="Effacer la recherche">
+        <app-icone nom="x" [taille]="18"></app-icone>
       </button>
-    </div>
-
-    <!-- Search Input -->
-    <div class="search-box">
-      <i class="fa-solid fa-magnifying-glass search-icon"></i>
-      <input 
-        type="text" 
-        [(ngModel)]="searchQuery" 
-        (input)="onSearchChange()" 
-        placeholder="Rechercher par mot-clé, techno..." 
-        aria-label="Rechercher un projet par mot-clé ou technologie"
-        class="search-input"
-      />
-      <button *ngIf="searchQuery" type="button" (click)="searchQuery = ''; onSearchChange()" class="clear-btn" aria-label="Effacer la recherche">
-        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
-      </button>
-    </div>
-  </div>
-
-  <!-- CONTENU HORS LIGNE (API injoignable : projets de repli) -->
-  <div *ngIf="!loading && horsLigne" class="status-banner" role="status">
-    <i class="fa-solid fa-wifi" aria-hidden="true"></i>
-    <span>Contenu hors ligne : impossible de joindre le serveur, une sélection enregistrée de projets est affichée.</span>
-  </div>
-
-  <!-- LOADING SPINNER -->
-  <div *ngIf="loading" class="loading-container">
-    <div class="spinner"></div>
-    <p>Chargement des projets...</p>
-  </div>
-
-  <!-- EMPTY STATE -->
-  <div *ngIf="!loading && filteredProjects.length === 0" class="empty-state glass-card">
-    <i class="fa-solid fa-folder-open empty-icon"></i>
-    <h3>Aucun projet trouvé</h3>
-    <p>Essayez de modifier votre recherche ou vos filtres de catégorie.</p>
-    <button (click)="selectedCategory = 'Tous'; searchQuery = ''; filterProjects()" class="btn-primary">
-      Réinitialiser les filtres
-    </button>
-  </div>
-
-  <!-- PROJECTS GRID -->
-  <div *ngIf="!loading && filteredProjects.length > 0" class="projects-grid">
-    <div 
-      *ngFor="let project of visibleProjects" 
-      class="project-card glass-card-interactive"
-      (click)="openProjectModal(project)"
-    >
-      <div class="project-image-box">
-        <img 
-          [src]="project.coverImage || 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=600&auto=format&fit=crop&q=80'" 
-          [alt]="project.title" 
-          class="project-cover"
-        />
-        <div class="project-overlay">
-          <button class="view-btn">
-            <i class="fa-solid fa-eye"></i> Voir détails
-          </button>
-        </div>
-        <span class="category-tag">{{ project.category }}</span>
-        <span *ngIf="project.featured" class="featured-badge">
-          <i class="fa-solid fa-star"></i> Featured
-        </span>
-      </div>
-
-      <div class="project-info">
-        <h3 class="project-name">{{ project.title }}</h3>
-        <p class="project-summary">{{ project.summary }}</p>
-
-        <div class="tags-container">
-          <span *ngFor="let tag of project.tags" class="tag">{{ tag }}</span>
-        </div>
-
-        <div class="project-actions" (click)="$event.stopPropagation()">
-          <a *ngIf="project.demoUrl" [href]="project.demoUrl" target="_blank" rel="noopener noreferrer" class="action-btn demo" title="Démo Live">
-            <i class="fa-solid fa-arrow-up-right-from-square"></i> Live Demo
-          </a>
-          <a *ngIf="project.githubUrl" [href]="project.githubUrl" target="_blank" rel="noopener noreferrer" class="action-btn github" title="Code GitHub">
-            <i class="fa-brands fa-github"></i> Code
-          </a>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- SHOW MORE / SHOW LESS -->
-  <div *ngIf="!loading && filteredProjects.length > 0" class="show-more-container">
-    <div class="projects-counter">
-      Affichage de <strong>{{ visibleProjects.length }}</strong> sur <strong>{{ filteredProjects.length }}</strong> projets
-    </div>
-    <div class="show-more-actions">
-      <button *ngIf="hasMore" (click)="showMore()" class="btn-show-more">
-        <i class="fa-solid fa-chevron-down"></i>
-        Voir plus de projets
-        <span class="remaining-badge">+{{ remainingCount }}</span>
-      </button>
-      <button *ngIf="!hasMore && filteredProjects.length > PAGE_SIZE" (click)="showLess()" class="btn-show-less">
-        <i class="fa-solid fa-chevron-up"></i>
-        Voir moins
-      </button>
-    </div>
-  </div>
-
-  <!-- PROJECT DETAILS MODAL -->
-  <div *ngIf="selectedProject" class="modal-backdrop" (click)="closeProjectModal()">
-    <div class="modal-content glass-card" (click)="$event.stopPropagation()" role="dialog" aria-modal="true" aria-labelledby="project-detail-title">
-      <button type="button" class="modal-close" (click)="closeProjectModal()" aria-label="Fermer">
-        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
-      </button>
-
-      <div class="modal-header-image">
-        <img 
-          [src]="selectedProject.coverImage || 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=900&auto=format&fit=crop&q=80'" 
-          [alt]="selectedProject.title" 
-        />
-      </div>
-
-      <div class="modal-body">
-        <div class="modal-title-row">
-          <div>
-            <span class="badge badge-cyan">{{ selectedProject.category }}</span>
-            <h2 class="modal-title" id="project-detail-title">{{ selectedProject.title }}</h2>
-          </div>
-          <div class="modal-links">
-            <a *ngIf="selectedProject.demoUrl" [href]="selectedProject.demoUrl" target="_blank" rel="noopener noreferrer" class="btn-primary">
-              <i class="fa-solid fa-globe"></i> Démo Live
-            </a>
-            <a *ngIf="selectedProject.githubUrl" [href]="selectedProject.githubUrl" target="_blank" rel="noopener noreferrer" class="btn-secondary">
-              <i class="fa-brands fa-github"></i> Code GitHub
-            </a>
-          </div>
-        </div>
-
-        <div class="modal-description">
-          <h3>À propos du projet</h3>
-          <p>{{ selectedProject.description || selectedProject.summary }}</p>
-        </div>
-
-        <div class="modal-tags">
-          <h3>Technologies utilisées</h3>
-          <div class="tags-container">
-            <span *ngFor="let tag of selectedProject.tags" class="tag">{{ tag }}</span>
-          </div>
-        </div>
-
-        <!-- Screenshots Gallery if available -->
-        <div *ngIf="selectedProject.images && selectedProject.images.length > 0" class="modal-gallery">
-          <h3>Galerie de captures d’écran</h3>
-          <div class="gallery-grid">
-            <img *ngFor="let img of selectedProject.images" [src]="img" alt="Capture d'écran" class="gallery-item" />
-          </div>
-        </div>
-      </div>
-    </div>
+    }
   </div>
 </div>
+
+<!-- CONTENU HORS LIGNE (API injoignable : projets de repli) -->
+@if (!loading && horsLigne) {
+  <div class="status-banner" role="status">
+    <app-icone nom="wifi-off" [taille]="18"></app-icone>
+    <span>Contenu hors ligne : impossible de joindre le serveur, une sélection enregistrée de projets est affichée.</span>
+  </div>
+}
+
+@if (loading) {
+  <p class="etat-chargement" role="status">
+    <app-icone nom="loader-circle" [taille]="18"></app-icone>Chargement des projets
+  </p>
+}
+
+@if (!loading && projects.length === 0) {
+  <div class="etat-vide">
+    <p class="titre-3">Aucun projet publié pour le moment</p>
+  </div>
+} @else if (!loading && filteredProjects.length === 0) {
+  <div class="etat-vide">
+    <p class="titre-3">Aucun projet ne correspond</p>
+    <p class="petit">Modifiez la recherche ou choisissez une autre catégorie.</p>
+    <button type="button" (click)="reinitialiser()" class="bouton bouton-secondaire">Réinitialiser les filtres</button>
+  </div>
+}
+
+@if (!loading && filteredProjects.length > 0) {
+  <h2 class="visuellement-masque">Liste des projets</h2>
+  <p class="compteur meta" aria-live="polite">{{ visibleProjects.length }} sur {{ filteredProjects.length }} {{ filteredProjects.length > 1 ? 'projets affichés' : 'projet affiché' }}</p>
+
+  <ul class="grille-cartes">
+    @for (project of visibleProjects; track project.id ?? project.slug) {
+      <li>
+        <app-carte-projet [projet]="project" [niveauTitre]="3" [avecDetail]="true" [signalerEnAvant]="true" (ouvrir)="openProjectModal(project, $event)"></app-carte-projet>
+      </li>
+    }
+  </ul>
+
+  @if (filteredProjects.length > PAGE_SIZE) {
+    <div class="suite">
+      <!-- Un seul bouton dont le libellé change : le focus clavier reste dessus -->
+      <button type="button" (click)="basculerAffichage()" class="bouton bouton-secondaire">
+        <app-icone [nom]="hasMore ? 'chevron-down' : 'chevron-up'" [taille]="18"></app-icone>{{ hasMore ? 'Voir plus de projets (' + remainingCount + ')' : 'Voir moins' }}
+      </button>
+    </div>
+  }
+}
+
+<!-- MODALE DE DÉTAIL : <dialog> natif (focus piégé, Échap, arrière-plan inerte) ; le focus revient au bouton d'origine -->
+@if (selectedProject; as projet) {
+  <dialog
+    #fenetre
+    class="modale-dialogue"
+    aria-labelledby="projet-detail-titre"
+    (close)="apresFermeture()"
+    (mousedown)="appuiModale($event)"
+    (click)="clicModale($event)"
+  >
+    <div class="modale">
+      <div class="modale-entete">
+        <span class="etiquette etiquette-accent">{{ projet.category }}</span>
+        <button type="button" autofocus class="bouton bouton-icone" (click)="closeProjectModal()" aria-label="Fermer le détail du projet">
+          <app-icone nom="x"></app-icone>
+        </button>
+      </div>
+
+      <h2 class="titre-3" id="projet-detail-titre">{{ projet.title }}</h2>
+
+      @if (projet.coverImage) {
+        <img class="modale-image" [src]="projet.coverImage" [alt]="'Capture du projet ' + projet.title" />
+      }
+
+      <p class="modale-texte">{{ projet.description || projet.summary }}</p>
+
+      @if (projet.tags.length) {
+        <div class="modale-bloc">
+          <h3 class="libelle">Stack</h3>
+          <ul class="etiquettes">
+            @for (tag of projet.tags; track $index) {
+              <li class="etiquette">{{ tag }}</li>
+            }
+          </ul>
+        </div>
+      }
+
+      @if (projet.images?.length) {
+        <div class="modale-bloc">
+          <h3 class="libelle">Captures</h3>
+          <div class="galerie">
+            @for (img of projet.images; track $index) {
+              <img [src]="img" [alt]="'Capture ' + ($index + 1) + ' du projet ' + projet.title" loading="lazy" />
+            }
+          </div>
+        </div>
+      }
+
+      @if (projet.demoUrl || projet.githubUrl) {
+        <div class="modale-actions">
+          @if (projet.demoUrl) {
+            <a [href]="projet.demoUrl" target="_blank" rel="noopener noreferrer" class="bouton bouton-principal" [attr.aria-label]="'Voir la démo de ' + projet.title + ' (nouvel onglet)'">
+              <app-icone nom="external-link" [taille]="18"></app-icone>Voir la démo
+            </a>
+          }
+          @if (projet.githubUrl) {
+            <a [href]="projet.githubUrl" target="_blank" rel="noopener noreferrer" class="bouton bouton-secondaire" [attr.aria-label]="'Code de ' + projet.title + ' sur GitHub (nouvel onglet)'">
+              <app-icone nom="github" [taille]="18"></app-icone>Voir le code
+            </a>
+          }
+        </div>
+      }
+    </div>
+  </dialog>
+}

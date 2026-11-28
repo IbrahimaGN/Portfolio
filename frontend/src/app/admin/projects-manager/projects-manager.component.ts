@@ -15,223 +15,243 @@ import { AdminAlertService } from '../shared/admin-alert.service';
           <p class="page-subtitle">Ajoutez, modifiez et organisez vos réalisations</p>
         </div>
         <button (click)="openCreateModal()" class="btn-primary">
-          <i class="fa-solid fa-plus"></i> Nouveau Projet
+          <app-icone nom="plus"></app-icone> Nouveau Projet
         </button>
       </div>
-
+    
       <!-- PROJECTS LIST -->
       <div class="glass-card table-container">
-        <div *ngIf="loading" class="loading-state">
-          <i class="fa-solid fa-spinner fa-spin"></i> Chargement des projets...
-        </div>
-
-        <div *ngIf="!loading && loadError" class="empty-state">
-          <p>Impossible de charger les projets pour le moment.</p>
-          <button type="button" (click)="loadProjects()" class="btn-secondary"><i class="fa-solid fa-rotate-right"></i> Réessayer</button>
-        </div>
-
-        <div *ngIf="!loading && !loadError && projects.length === 0" class="empty-state">
-          <p>Aucun projet enregistré pour l'instant. Cliquez sur "Nouveau Projet" pour en créer un.</p>
-        </div>
-
-        <table *ngIf="!loading && projects.length > 0" class="custom-table">
-          <thead>
-            <tr>
-              <th>Aperçu</th>
-              <th>Titre & Catégorie</th>
-              <th>Tags</th>
-              <th>En Vedette</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let project of projects">
-              <td class="thumb-cell">
-                <img 
-                  [src]="project.coverImage || 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=100&auto=format&fit=crop&q=80'" 
-                  alt="Thumbnail" 
-                  class="project-thumb"
-                />
-              </td>
-              <td>
-                <div class="title-cell">
-                  <span class="project-table-title">{{ project.title }}</span>
-                  <span class="project-table-cat">{{ project.category }}</span>
-                </div>
-              </td>
-              <td>
-                <div class="tags-row">
-                  <span *ngFor="let tag of project.tags.slice(0, 3)" class="mini-tag">{{ tag }}</span>
-                  <span *ngIf="project.tags.length > 3" class="mini-tag">+{{ project.tags.length - 3 }}</span>
-                </div>
-              </td>
-              <td>
-                <span *ngIf="project.featured" class="badge badge-success">Oui</span>
-                <span *ngIf="!project.featured" class="badge">Non</span>
-              </td>
-              <td>
-                <div class="action-buttons-cell">
-                  <button type="button" (click)="openEditModal(project)" class="icon-action-btn edit" title="Modifier" [attr.aria-label]="'Modifier le projet ' + project.title">
-                    <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
-                  </button>
-                  <button type="button" (click)="deleteProject(project.id!)" class="icon-action-btn delete" title="Supprimer" [attr.aria-label]="'Supprimer le projet ' + project.title">
-                    <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
-                  </button>
-                </div>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-
-      <!-- CREATE / EDIT MODAL -->
-      <div *ngIf="showModal" class="modal-backdrop" (click)="closeModal()">
-        <div class="modal-card glass-card" (click)="$event.stopPropagation()" role="dialog" aria-modal="true" aria-labelledby="project-modal-title">
-          <div class="modal-header">
-            <h3 id="project-modal-title">{{ isEditing ? 'Modifier le projet' : 'Créer un nouveau projet' }}</h3>
-            <button type="button" class="close-btn" (click)="closeModal()" aria-label="Fermer"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+        @if (loading) {
+          <div class="loading-state">
+            <app-icone nom="loader-circle"></app-icone> Chargement des projets...
           </div>
-
-          <form #projectForm="ngForm" (ngSubmit)="saveProject(projectForm)" class="modal-form">
-            <div class="form-group">
-              <label class="form-label" for="project-title">Titre du projet *</label>
-              <input
-                type="text"
-                id="project-title"
-                [(ngModel)]="currentProject.title"
-                name="title"
-                required
-                maxlength="200"
-                class="form-input"
-                placeholder="Ex: SaaS Analytics Dashboard"
-              />
-              <!-- Le slug est régénéré par le backend à partir du titre : simple information -->
-              <span class="field-hint">
-                Slug URL généré automatiquement à partir du titre<span *ngIf="isEditing && currentProject.slug"> (actuel : <code>{{ currentProject.slug }}</code>)</span>.
-              </span>
-            </div>
-
-            <div class="form-row">
-              <div class="form-group">
-                <label class="form-label" for="project-category">Catégorie *</label>
-                <select id="project-category" [(ngModel)]="currentProject.category" name="category" required class="form-select">
-                  <option *ngFor="let cat of categoriesDisponibles" [value]="cat">{{ cat }}</option>
-                </select>
-              </div>
-
-              <div class="form-group">
-                <label class="form-label" for="project-tags">Tags / Technologies (séparés par virgules)</label>
-                <input
-                  type="text"
-                  id="project-tags"
-                  maxlength="500"
-                  [ngModel]="tagsString"  
-                  (ngModelChange)="onTagsChange($event)" 
-                  name="tagsString" 
-                  class="form-input" 
-                  placeholder="Angular, Node.js, Docker, Tailwind" 
-                />
-              </div>
-            </div>
-
-            <div class="form-group">
-              <label class="form-label" for="project-summary">Résumé court *</label>
-              <input
-                type="text"
-                id="project-summary"
-                [(ngModel)]="currentProject.summary"
-                name="summary"
-                required
-                maxlength="300"  
-                class="form-input" 
-                placeholder="Brève description de 1 à 2 phrases pour les cartes" 
-              />
-            </div>
-
-            <div class="form-group">
-              <label class="form-label" for="project-description">Description complète</label>
-              <textarea
-                id="project-description"
-                [(ngModel)]="currentProject.description"
-                name="description"
-                maxlength="5000"  
-                rows="4" 
-                class="form-textarea" 
-                placeholder="Détails du projet, défis rencontrés, solutions apportées..."
-              ></textarea>
-            </div>
-
-            <!-- IMAGE UPLOAD / URL -->
-            <div class="form-group">
-              <label class="form-label" for="project-coverImage">Image de couverture</label>
-              <div class="image-upload-row">
-                <input
-                  type="text"
-                  id="project-coverImage"
-                  [(ngModel)]="currentProject.coverImage"
-                  name="coverImage"
-                  maxlength="500"  
-                  class="form-input" 
-                  placeholder="URL d'image ou téléversez ci-contre" 
-                />
-                <label class="btn-secondary upload-label">
-                  <i class="fa-solid fa-cloud-arrow-up"></i>
-                  <span>{{ uploadingImage ? 'Upload...' : 'Téléverser' }}</span>
-                  <input type="file" (change)="onFileSelected($event)" [disabled]="uploadingImage" accept="image/*" class="file-input-hidden" aria-label="Téléverser une image de couverture" />
-                </label>
-              </div>
-              <div *ngIf="currentProject.coverImage" class="image-preview-box">
-                <img [src]="currentProject.coverImage" alt="Preview" class="preview-img" />
-              </div>
-            </div>
-
-            <div class="form-row">
-              <div class="form-group">
-                <label class="form-label" for="project-demoUrl">Lien Démo Live</label>
-                <input
-                  type="text"
-                  id="project-demoUrl"
-                  [(ngModel)]="currentProject.demoUrl"
-                  name="demoUrl"
-                  maxlength="500"  
-                  class="form-input" 
-                  placeholder="https://mon-projet-demo.com" 
-                />
-              </div>
-
-              <div class="form-group">
-                <label class="form-label" for="project-githubUrl">Lien GitHub</label>
-                <input
-                  type="text"
-                  id="project-githubUrl"
-                  [(ngModel)]="currentProject.githubUrl"
-                  name="githubUrl"
-                  maxlength="500"  
-                  class="form-input" 
-                  placeholder="https://github.com/mon-compte/projet" 
-                />
-              </div>
-            </div>
-
-            <div class="checkbox-row">
-              <label class="checkbox-label">
-                <input type="checkbox" [(ngModel)]="currentProject.featured" name="featured" />
-                <span>Mettre en avant sur la page d'accueil (Featured)</span>
-              </label>
-            </div>
-
-            <div class="modal-actions">
-              <button type="button" (click)="closeModal()" class="btn-secondary">Annuler</button>
-              <button type="submit" [disabled]="saving" class="btn-primary">
-                <span *ngIf="!saving"><i class="fa-solid fa-check"></i> Enregistrer</span>
-                <span *ngIf="saving"><i class="fa-solid fa-spinner fa-spin"></i> Sauvegarde...</span>
-              </button>
-            </div>
-          </form>
+        }
+    
+        @if (!loading && loadError) {
+          <div class="empty-state">
+            <p>Impossible de charger les projets pour le moment.</p>
+            <button type="button" (click)="loadProjects()" class="btn-secondary"><app-icone nom="rotate-cw"></app-icone> Réessayer</button>
+          </div>
+        }
+    
+        @if (!loading && !loadError && projects.length === 0) {
+          <div class="empty-state">
+            <p>Aucun projet enregistré pour l'instant. Cliquez sur "Nouveau Projet" pour en créer un.</p>
+          </div>
+        }
+    
+        @if (!loading && projects.length > 0) {
+          <table class="custom-table">
+            <thead>
+              <tr>
+                <th>Aperçu</th>
+                <th>Titre & Catégorie</th>
+                <th>Tags</th>
+                <th>En Vedette</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (project of projects; track project.id) {
+                <tr>
+                  <td class="thumb-cell">
+                    <img
+                      [src]="project.coverImage || 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=100&auto=format&fit=crop&q=80'"
+                      alt="Thumbnail"
+                      class="project-thumb"
+                      />
+                    </td>
+                    <td>
+                      <div class="title-cell">
+                        <span class="project-table-title">{{ project.title }}</span>
+                        <span class="project-table-cat">{{ project.category }}</span>
+                      </div>
+                    </td>
+                    <td>
+                      <div class="tags-row">
+                        @for (tag of project.tags.slice(0, 3); track $index) {
+                          <span class="mini-tag">{{ tag }}</span>
+                        }
+                        @if (project.tags.length > 3) {
+                          <span class="mini-tag">+{{ project.tags.length - 3 }}</span>
+                        }
+                      </div>
+                    </td>
+                    <td>
+                      @if (project.featured) {
+                        <span class="badge badge-success">Oui</span>
+                      }
+                      @if (!project.featured) {
+                        <span class="badge">Non</span>
+                      }
+                    </td>
+                    <td>
+                      <div class="action-buttons-cell">
+                        <button type="button" (click)="openEditModal(project)" class="icon-action-btn edit" title="Modifier" [attr.aria-label]="'Modifier le projet ' + project.title">
+                          <app-icone nom="square-pen"></app-icone>
+                        </button>
+                        <button type="button" (click)="deleteProject(project.id!)" class="icon-action-btn delete" title="Supprimer" [attr.aria-label]="'Supprimer le projet ' + project.title">
+                          <app-icone nom="trash-2"></app-icone>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          }
         </div>
-      </div>
-    </div>
-  `,
+    
+        <!-- CREATE / EDIT MODAL -->
+        @if (showModal) {
+          <div class="modal-backdrop" (click)="closeModal()">
+            <div class="modal-card glass-card" (click)="$event.stopPropagation()" role="dialog" aria-modal="true" aria-labelledby="project-modal-title">
+              <div class="modal-header">
+                <h3 id="project-modal-title">{{ isEditing ? 'Modifier le projet' : 'Créer un nouveau projet' }}</h3>
+                <button type="button" class="close-btn" (click)="closeModal()" aria-label="Fermer"><app-icone nom="x"></app-icone></button>
+              </div>
+              <form #projectForm="ngForm" (ngSubmit)="saveProject(projectForm)" class="modal-form">
+                <div class="form-group">
+                  <label class="form-label" for="project-title">Titre du projet *</label>
+                  <input
+                    type="text"
+                    id="project-title"
+                    [(ngModel)]="currentProject.title"
+                    name="title"
+                    required
+                    maxlength="200"
+                    class="form-input"
+                    placeholder="Ex: SaaS Analytics Dashboard"
+                    />
+                    <!-- Le slug est régénéré par le backend à partir du titre : simple information -->
+                    <span class="field-hint">
+                      Slug URL généré automatiquement à partir du titre@if (isEditing && currentProject.slug) {
+                      <span> (actuel : <code>{{ currentProject.slug }}</code>)</span>
+                      }.
+                    </span>
+                  </div>
+                  <div class="form-row">
+                    <div class="form-group">
+                      <label class="form-label" for="project-category">Catégorie *</label>
+                      <select id="project-category" [(ngModel)]="currentProject.category" name="category" required class="form-select">
+                        @for (cat of categoriesDisponibles; track $index) {
+                          <option [value]="cat">{{ cat }}</option>
+                        }
+                      </select>
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="project-tags">Tags / Technologies (séparés par virgules)</label>
+                      <input
+                        type="text"
+                        id="project-tags"
+                        maxlength="500"
+                        [ngModel]="tagsString"
+                        (ngModelChange)="onTagsChange($event)"
+                        name="tagsString"
+                        class="form-input"
+                        placeholder="Angular, Node.js, Docker, Tailwind"
+                        />
+                      </div>
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="project-summary">Résumé court *</label>
+                      <input
+                        type="text"
+                        id="project-summary"
+                        [(ngModel)]="currentProject.summary"
+                        name="summary"
+                        required
+                        maxlength="300"
+                        class="form-input"
+                        placeholder="Brève description de 1 à 2 phrases pour les cartes"
+                        />
+                      </div>
+                      <div class="form-group">
+                        <label class="form-label" for="project-description">Description complète</label>
+                        <textarea
+                          id="project-description"
+                          [(ngModel)]="currentProject.description"
+                          name="description"
+                          maxlength="5000"
+                          rows="4"
+                          class="form-textarea"
+                          placeholder="Détails du projet, défis rencontrés, solutions apportées..."
+                        ></textarea>
+                      </div>
+                      <!-- IMAGE UPLOAD / URL -->
+                      <div class="form-group">
+                        <label class="form-label" for="project-coverImage">Image de couverture</label>
+                        <div class="image-upload-row">
+                          <input
+                            type="text"
+                            id="project-coverImage"
+                            [(ngModel)]="currentProject.coverImage"
+                            name="coverImage"
+                            maxlength="500"
+                            class="form-input"
+                            placeholder="URL d'image ou téléversez ci-contre"
+                            />
+                            <label class="btn-secondary upload-label">
+                              <app-icone nom="cloud-upload"></app-icone>
+                              <span>{{ uploadingImage ? 'Upload...' : 'Téléverser' }}</span>
+                              <input type="file" (change)="onFileSelected($event)" [disabled]="uploadingImage" accept="image/*" class="file-input-hidden" aria-label="Téléverser une image de couverture" />
+                            </label>
+                          </div>
+                          @if (currentProject.coverImage) {
+                            <div class="image-preview-box">
+                              <img [src]="currentProject.coverImage" alt="Preview" class="preview-img" />
+                            </div>
+                          }
+                        </div>
+                        <div class="form-row">
+                          <div class="form-group">
+                            <label class="form-label" for="project-demoUrl">Lien Démo Live</label>
+                            <input
+                              type="text"
+                              id="project-demoUrl"
+                              [(ngModel)]="currentProject.demoUrl"
+                              name="demoUrl"
+                              maxlength="500"
+                              class="form-input"
+                              placeholder="https://mon-projet-demo.com"
+                              />
+                            </div>
+                            <div class="form-group">
+                              <label class="form-label" for="project-githubUrl">Lien GitHub</label>
+                              <input
+                                type="text"
+                                id="project-githubUrl"
+                                [(ngModel)]="currentProject.githubUrl"
+                                name="githubUrl"
+                                maxlength="500"
+                                class="form-input"
+                                placeholder="https://github.com/mon-compte/projet"
+                                />
+                              </div>
+                            </div>
+                            <div class="checkbox-row">
+                              <label class="checkbox-label">
+                                <input type="checkbox" [(ngModel)]="currentProject.featured" name="featured" />
+                                <span>Mettre en avant sur la page d'accueil (Featured)</span>
+                              </label>
+                            </div>
+                            <div class="modal-actions">
+                              <button type="button" (click)="closeModal()" class="btn-secondary">Annuler</button>
+                              <button type="submit" [disabled]="saving" class="btn-primary">
+                                @if (!saving) {
+                                  <span><app-icone nom="check"></app-icone> Enregistrer</span>
+                                }
+                                @if (saving) {
+                                  <span><app-icone nom="loader-circle"></app-icone> Sauvegarde...</span>
+                                }
+                              </button>
+                            </div>
+                          </form>
+                        </div>
+                      </div>
+                    }
+                  </div>
+    `,
   styles: [`
     .manager-page {
       display: flex;
@@ -298,8 +318,8 @@ import { AdminAlertService } from '../shared/admin-alert.service';
       border: 1px solid var(--glass-border);
       background: var(--bg-tertiary);
       transition: all 0.2s;
-      &.edit { color: var(--accent-primary); &:hover { background: var(--accent-primary); color: #fff; } }
-      &.delete { color: var(--accent-danger); &:hover { background: var(--accent-danger); color: #fff; } }
+      &.edit { color: var(--accent-primary); &:hover { background: var(--accent-primary); color: var(--sur-accent); } }
+      &.delete { color: var(--accent-danger); &:hover { background: var(--accent-danger); color: var(--sur-accent); } }
     }
     .modal-backdrop {
       position: fixed;

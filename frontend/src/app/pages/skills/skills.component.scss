@@ -1,263 +1,106 @@
-.skills-page {
-  display: flex;
-  flex-direction: column;
-  gap: 2.5rem;
+/* Page Compétences : groupes par domaine, niveau en barre fine, méthodes en liste */
+
+.filtres {
+  margin-bottom: var(--space-12);
 }
 
-.page-header {
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.75rem;
-  max-width: 700px;
-  margin: 0 auto;
+.status-banner {
+  margin-bottom: var(--space-8);
 }
 
-.page-title {
-  font-size: clamp(2rem, 4vw, 3rem);
-  font-weight: 800;
+.groupe + .groupe {
+  margin-top: var(--space-12);
 }
 
-.page-description {
-  color: var(--text-secondary);
-  font-size: 1.05rem;
-  line-height: 1.6;
-}
-
-.filter-wrapper {
-  padding: 1rem 1.5rem;
-  display: flex;
-  justify-content: center;
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-
-  @media (max-width: 768px) {
-    padding: 0.75rem 0.5rem;
-    justify-content: flex-start;
-  }
-}
-
-.categories-list {
+.groupe-entete {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.5rem;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-6);
+  margin-bottom: var(--space-4);
+}
 
-  @media (max-width: 768px) {
-    justify-content: flex-start;
-    flex-wrap: nowrap;
-    padding-bottom: 0.25rem;
-    scrollbar-width: none;
-    &::-webkit-scrollbar { display: none; }
+.competences {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 var(--space-6);
+  list-style: none;
+
+  @media (max-width: 1023px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (max-width: 639px) {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
-.category-pill {
-  padding: 0.5rem 1.1rem;
-  background: var(--bg-tertiary);
-  border: 1px solid var(--glass-border);
-  border-radius: 9999px;
-  color: var(--text-secondary);
-  font-size: 0.85rem;
+.competence {
+  display: grid;
+  gap: var(--space-2);
+  padding-block: var(--space-4);
+  border-top: 1px solid var(--ligne);
+}
+
+.competence-ligne {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.competence-nom {
   font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  white-space: nowrap;
-
-  &:hover {
-    color: var(--text-primary);
-    border-color: var(--accent-primary);
-  }
-
-  &.active {
-    background: var(--gradient-main);
-    color: #ffffff;
-    border-color: transparent;
-    box-shadow: 0 4px 12px rgba(99, 102, 241, 0.35);
-  }
-
-  @media (max-width: 480px) {
-    padding: 0.4rem 0.85rem;
-    font-size: 0.8rem;
-  }
+  color: var(--encre);
 }
 
-.skills-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
-  gap: 1.5rem;
-
-  @media (max-width: 480px) {
-    grid-template-columns: 1fr;
-    gap: 1rem;
-  }
-}
-
-.skill-card {
-  padding: 1.5rem;
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
-
-  @media (max-width: 480px) {
-    padding: 1.15rem 1rem;
-    gap: 1rem;
-  }
-}
-
-.skill-header {
-  display: flex;
-  align-items: center;
-  gap: 0.9rem;
-}
-
-.skill-icon-wrapper {
-  width: 2.75rem;
-  height: 2.75rem;
-  border-radius: 0.75rem;
-  background: rgba(99, 102, 241, 0.12);
-  border: 1px solid rgba(99, 102, 241, 0.25);
-  color: var(--accent-primary);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1.1rem;
-  flex-shrink: 0;
-
-  @media (max-width: 480px) {
-    width: 2.4rem;
-    height: 2.4rem;
-    font-size: 1rem;
-  }
-}
-
-.skill-titles {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  min-width: 0;
-}
-
-.skill-title {
-  font-size: 1.05rem;
-  font-weight: 700;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-
-  @media (max-width: 480px) {
-    font-size: 0.95rem;
-  }
-}
-
-.skill-badge {
-  font-size: 0.75rem;
-  color: var(--text-muted);
-}
-
-.skill-level-text {
-  text-align: right;
-  display: flex;
-  flex-direction: column;
+.competence-ligne .meta {
   flex-shrink: 0;
 }
 
-.skill-percent {
-  font-family: var(--font-mono);
-  font-size: 1rem;
-  font-weight: 700;
-  color: var(--accent-secondary);
-
-  @media (max-width: 480px) {
-    font-size: 0.9rem;
-  }
-}
-
-.skill-grade {
-  font-size: 0.7rem;
-  color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-
-.skill-bar-track {
-  width: 100%;
-  height: 8px;
-  background: rgba(255, 255, 255, 0.08);
-  border-radius: 9999px;
+/* Piste creux, remplissage accent, 6px de haut */
+.jauge {
+  height: 6px;
   overflow: hidden;
-}
+  background: var(--creux);
+  border-radius: var(--radius-sm);
 
-.skill-bar-fill {
-  height: 100%;
-  background: var(--gradient-main);
-  border-radius: 9999px;
-  transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-/* METHODOLOGIES */
-.methodologies-section {
-  padding: 2.5rem 2rem;
-  margin-top: 1.5rem;
-  text-align: center;
-
-  @media (max-width: 768px) {
-    padding: 2rem 1.25rem;
-  }
-
-  @media (max-width: 480px) {
-    padding: 1.5rem 1rem;
+  span {
+    display: block;
+    height: 100%;
+    background: var(--accent);
+    border-radius: var(--radius-sm);
   }
 }
 
-.section-title {
-  font-size: clamp(1.4rem, 3.5vw, 1.75rem);
-  font-weight: 800;
-  margin-bottom: 2rem;
-
-  @media (max-width: 480px) {
-    margin-bottom: 1.5rem;
-  }
+/* Méthodes : liste sobre en deux colonnes ; le pied de page apporte l'espace du bas */
+.methodes {
+  padding-bottom: 0;
 }
 
-.methodologies-grid {
+.methodes-liste {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
-  gap: 2rem;
-  text-align: left;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 var(--space-12);
+  margin-top: var(--space-8);
 
-  @media (max-width: 600px) {
-    grid-template-columns: 1fr;
-    gap: 1.25rem;
-  }
-}
-
-.methodology-item {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-
-  h3 {
-    font-size: 1.1rem;
-    font-weight: 700;
+  @media (max-width: 767px) {
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  p {
-    font-size: 0.9rem;
-    color: var(--text-secondary);
-    line-height: 1.6;
+  div {
+    padding-block: var(--space-4);
+    border-top: 1px solid var(--ligne);
   }
-}
 
-.methodology-icon {
-  width: 2.75rem;
-  height: 2.75rem;
-  border-radius: 0.75rem;
-  background: rgba(99, 102, 241, 0.1);
-  color: var(--accent-primary);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1.2rem;
+  dt {
+    font-weight: 600;
+    color: var(--encre);
+  }
+
+  dd {
+    max-width: var(--largeur-texte);
+    color: var(--encre-2);
+  }
 }

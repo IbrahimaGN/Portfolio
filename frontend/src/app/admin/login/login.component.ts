@@ -13,17 +13,19 @@ import { AuthService } from '../../services/auth.service';
           <h2>Connexion Administration</h2>
           <p>Connectez-vous pour gérer votre portfolio en temps réel</p>
         </div>
-
-        <div *ngIf="errorMessage" class="error-alert" role="alert">
-          <i class="fa-solid fa-circle-exclamation"></i>
-          <span>{{ errorMessage }}</span>
-        </div>
-
+    
+        @if (errorMessage) {
+          <div class="error-alert" role="alert">
+            <app-icone nom="circle-alert"></app-icone>
+            <span>{{ errorMessage }}</span>
+          </div>
+        }
+    
         <form #loginForm="ngForm" (ngSubmit)="onLogin(loginForm)" class="login-form">
           <div class="form-group">
             <label class="form-label" for="login-email">Adresse Email</label>
             <div class="input-with-icon">
-              <i class="fa-solid fa-envelope" aria-hidden="true"></i>
+              <app-icone nom="mail"></app-icone>
               <input
                 type="email"
                 id="login-email"
@@ -36,61 +38,69 @@ import { AuthService } from '../../services/auth.service';
                 autocomplete="username"
                 placeholder="admin@portfolio.com"
                 class="form-input"
-              />
+                />
+              </div>
+              @if (emailCtrl.invalid && (emailCtrl.touched || loginForm.submitted)) {
+                <span class="field-error">
+                  {{ emailCtrl.errors?.['required'] ? 'L’adresse email est obligatoire.' : 'Adresse email invalide.' }}
+                </span>
+              }
             </div>
-            <span *ngIf="emailCtrl.invalid && (emailCtrl.touched || loginForm.submitted)" class="field-error">
-              {{ emailCtrl.errors?.['required'] ? 'L’adresse email est obligatoire.' : 'Adresse email invalide.' }}
-            </span>
-          </div>
-
-          <div class="form-group">
-            <label class="form-label" for="login-password">Mot de passe</label>
-            <div class="input-with-icon">
-              <i class="fa-solid fa-lock" aria-hidden="true"></i>
-              <input
-                [type]="showPassword ? 'text' : 'password'"
-                id="login-password"
-                [(ngModel)]="password"
-                #passwordCtrl="ngModel"
-                name="password"
-                required
-                autocomplete="current-password"
-                placeholder="••••••••••••"
-                class="form-input"
-              />
-              <button
-                type="button"
-                (click)="showPassword = !showPassword"
-                class="eye-toggle"
-                [attr.aria-label]="showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'"
-                [attr.aria-pressed]="showPassword"
-              >
-                <i [class]="showPassword ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye'" aria-hidden="true"></i>
+    
+            <div class="form-group">
+              <label class="form-label" for="login-password">Mot de passe</label>
+              <div class="input-with-icon">
+                <app-icone nom="lock"></app-icone>
+                <input
+                  [type]="showPassword ? 'text' : 'password'"
+                  id="login-password"
+                  [(ngModel)]="password"
+                  #passwordCtrl="ngModel"
+                  name="password"
+                  required
+                  autocomplete="current-password"
+                  placeholder="••••••••••••"
+                  class="form-input"
+                  />
+                  <button
+                    type="button"
+                    (click)="showPassword = !showPassword"
+                    class="eye-toggle"
+                    [attr.aria-label]="showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'"
+                    [attr.aria-pressed]="showPassword"
+                    >
+                    <app-icone [nom]="showPassword ? 'eye-off' : 'eye'"></app-icone>
+                  </button>
+                </div>
+                @if (passwordCtrl.invalid && (passwordCtrl.touched || loginForm.submitted)) {
+                  <span class="field-error">
+                    Le mot de passe est obligatoire.
+                  </span>
+                }
+              </div>
+    
+              <button type="submit" [disabled]="loading" class="btn-primary submit-btn">
+                @if (!loading) {
+                  <span>
+                    <app-icone nom="log-in"></app-icone> Se connecter
+                  </span>
+                }
+                @if (loading) {
+                  <span>
+                    <app-icone nom="loader-circle"></app-icone> Authentification...
+                  </span>
+                }
               </button>
+            </form>
+    
+            <div class="login-footer">
+              <a routerLink="/" class="back-link">
+                <app-icone nom="arrow-left"></app-icone> Retour au Portfolio Public
+              </a>
             </div>
-            <span *ngIf="passwordCtrl.invalid && (passwordCtrl.touched || loginForm.submitted)" class="field-error">
-              Le mot de passe est obligatoire.
-            </span>
           </div>
-
-          <button type="submit" [disabled]="loading" class="btn-primary submit-btn">
-            <span *ngIf="!loading">
-              <i class="fa-solid fa-arrow-right-to-bracket"></i> Se connecter
-            </span>
-            <span *ngIf="loading">
-              <i class="fa-solid fa-spinner fa-spin"></i> Authentification...
-            </span>
-          </button>
-        </form>
-
-        <div class="login-footer">
-          <a routerLink="/" class="back-link">
-            <i class="fa-solid fa-arrow-left"></i> Retour au Portfolio Public
-          </a>
         </div>
-      </div>
-    </div>
-  `,
+    `,
   styles: [`
     .login-wrapper {
       min-height: 80vh;
@@ -120,7 +130,7 @@ import { AuthService } from '../../services/auth.service';
     .login-badge {
       display: inline-block;
       background: var(--gradient-main);
-      color: #ffffff;
+      color: var(--sur-accent);
       font-family: var(--font-mono);
       font-size: 0.8rem;
       font-weight: 700;
@@ -131,7 +141,7 @@ import { AuthService } from '../../services/auth.service';
       position: relative;
       display: flex;
       align-items: center;
-      i {
+      app-icone {
         position: absolute;
         left: 1rem;
         color: var(--text-muted);
@@ -149,7 +159,7 @@ import { AuthService } from '../../services/auth.service';
       color: var(--text-muted);
       cursor: pointer;
       padding: 0.25rem;
-      i {
+      app-icone {
         position: static;
       }
     }

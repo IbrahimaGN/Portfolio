@@ -1,189 +1,217 @@
-<div class="contact-page animate-fade-in">
-  <!-- PAGE HEADER -->
-  <div class="page-header">
-    <span class="badge"><i class="fa-solid fa-paper-plane"></i> Contact</span>
-    <h1 class="page-title">Restons en <span class="text-gradient">Contact</span></h1>
-    <p class="page-description">
-      Une question, un projet ou une opportunité de collaboration ? Envoyez-moi un message et je vous répondrai rapidement.
-    </p>
+<header class="entete-page">
+  <h1 class="titre-1">Contact</h1>
+  <p class="texte-intro">Je réponds sous 48 heures ouvrées.</p>
+</header>
+
+<!-- API injoignable : coordonnées enregistrées dans le site -->
+@if (horsLigne) {
+  <div class="status-banner" role="status">
+    <app-icone nom="wifi-off" [taille]="18"></app-icone>
+    <span>Contenu hors ligne : impossible de joindre le serveur. Les coordonnées affichées sont celles enregistrées dans le site, et l'envoi du formulaire peut échouer.</span>
   </div>
+}
 
-  <div class="contact-grid">
-    <!-- DIRECT INFO CARDS -->
-    <div class="contact-info-column">
-      <div class="info-card glass-card">
-        <h3 class="info-card-title">Informations Directes</h3>
-        <p class="info-card-subtitle">Disponible pour missions freelance, CDI et opportunités stimulantes.</p>
+<div class="contact">
+  <!-- FORMULAIRE -->
+  <section class="carte formulaire" aria-labelledby="titre-formulaire">
+    <h2 class="titre-3" id="titre-formulaire">Envoyer un message</h2>
+    <p class="petit">Tous les champs sont obligatoires, sauf l'objet.</p>
 
-        <div class="info-items-list">
-          <div class="contact-method">
-            <div class="method-icon"><i class="fa-solid fa-envelope"></i></div>
-            <div class="method-details">
-              <span class="method-label">Email</span>
-              <span class="method-value">{{ profile?.email || 'contact@example.com' }}</span>
-            </div>
-            <button (click)="copyEmail()" class="copy-btn" [title]="copied ? 'Copié !' : 'Copier l\'adresse email'">
-              <i [class]="copied ? 'fa-solid fa-check text-emerald-400' : 'fa-regular fa-copy'"></i>
+    @if (successMessage) {
+      <div class="alerte alerte-succes" role="status">
+        <app-icone nom="circle-check" [taille]="18"></app-icone>
+        <span>{{ successMessage }}</span>
+      </div>
+    }
+
+    @if (errorMessage) {
+      <div class="alerte alerte-erreur" role="alert">
+        <app-icone nom="triangle-alert" [taille]="18"></app-icone>
+        <span>{{ errorMessage }}</span>
+      </div>
+    }
+
+    <form #f="ngForm" (ngSubmit)="onSubmit(f)" (input)="effacerErreurSiValide(f)" novalidate>
+      <!-- Champ piège anti-robots : invisible pour les visiteurs, doit rester vide -->
+      <div class="piege" aria-hidden="true">
+        <label>Ne pas remplir
+          <input type="text" name="website" [(ngModel)]="formData.website" tabindex="-1" autocomplete="off">
+        </label>
+      </div>
+
+      <!-- Contraintes alignées sur la validation du backend (contactController) -->
+      <div class="rangee">
+        <div class="champ">
+          <label class="champ-libelle" for="contact-name">Nom</label>
+          <input
+            type="text"
+            id="contact-name"
+            class="champ-saisie"
+            [(ngModel)]="formData.name"
+            #nameCtrl="ngModel"
+            name="name"
+            required
+            minlength="2"
+            maxlength="100"
+            autocomplete="name"
+            placeholder="Votre nom"
+            [attr.aria-invalid]="nameCtrl.invalid && nameCtrl.touched"
+            [attr.aria-describedby]="nameCtrl.invalid && nameCtrl.touched ? 'contact-name-error' : null"
+          />
+          @if (nameCtrl.invalid && nameCtrl.touched) {
+            <p id="contact-name-error" class="champ-message-erreur">
+              {{ nameCtrl.errors?.['required'] ? 'Indiquez votre nom.' : 'Le nom doit contenir entre 2 et 100 caractères.' }}
+            </p>
+          }
+        </div>
+
+        <div class="champ">
+          <label class="champ-libelle" for="contact-email">Adresse e-mail</label>
+          <input
+            type="email"
+            id="contact-email"
+            class="champ-saisie"
+            [(ngModel)]="formData.email"
+            #emailCtrl="ngModel"
+            name="email"
+            required
+            maxlength="254"
+            pattern="[^\s@]+@[^\s@]+\.[^\s@]{2,}"
+            autocomplete="email"
+            placeholder="nom@domaine.com"
+            [attr.aria-invalid]="emailCtrl.invalid && emailCtrl.touched"
+            [attr.aria-describedby]="emailCtrl.invalid && emailCtrl.touched ? 'contact-email-error' : null"
+          />
+          @if (emailCtrl.invalid && emailCtrl.touched) {
+            <p id="contact-email-error" class="champ-message-erreur">
+              {{ emailCtrl.errors?.['required'] ? 'Indiquez votre adresse e-mail.' : 'Adresse incomplète : vérifiez le @ et le domaine, par exemple nom@domaine.com.' }}
+            </p>
+          }
+        </div>
+      </div>
+
+      <div class="champ">
+        <label class="champ-libelle" for="contact-subject">Objet</label>
+        <input
+          type="text"
+          id="contact-subject"
+          class="champ-saisie"
+          [(ngModel)]="formData.subject"
+          #subjectCtrl="ngModel"
+          name="subject"
+          maxlength="200"
+          placeholder="Mission Power BI, poste de data analyst…"
+          [attr.aria-invalid]="subjectCtrl.invalid && subjectCtrl.touched"
+          [attr.aria-describedby]="subjectCtrl.invalid && subjectCtrl.touched ? 'contact-subject-error' : null"
+        />
+        @if (subjectCtrl.invalid && subjectCtrl.touched) {
+          <p id="contact-subject-error" class="champ-message-erreur">L'objet ne doit pas dépasser 200 caractères.</p>
+        }
+      </div>
+
+      <div class="champ">
+        <label class="champ-libelle" for="contact-message">Message</label>
+        <textarea
+          id="contact-message"
+          class="champ-saisie"
+          [(ngModel)]="formData.message"
+          #messageCtrl="ngModel"
+          name="message"
+          required
+          minlength="10"
+          maxlength="5000"
+          rows="6"
+          placeholder="Le contexte, le besoin et le délai"
+          [attr.aria-invalid]="messageCtrl.invalid && messageCtrl.touched"
+          [attr.aria-describedby]="messageCtrl.invalid && messageCtrl.touched ? 'contact-message-error contact-message-counter' : 'contact-message-counter'"
+        ></textarea>
+        @if (messageCtrl.invalid && messageCtrl.touched) {
+          <p id="contact-message-error" class="champ-message-erreur">
+            {{ messageCtrl.errors?.['required'] ? 'Écrivez votre message.' : 'Le message doit contenir entre 10 et 5 000 caractères.' }}
+          </p>
+        }
+        <p id="contact-message-counter" class="champ-aide">{{ formData.message?.length || 0 }} / 5 000 caractères, 10 au minimum</p>
+      </div>
+
+      <!-- Bouton actif même si le formulaire est incomplet : la soumission affiche les erreurs champ par champ -->
+      <div>
+        <button type="submit" [disabled]="submitting" class="bouton bouton-principal">
+          @if (submitting) {
+            <app-icone nom="loader-circle" [taille]="18"></app-icone>Envoi en cours
+          } @else {
+            <app-icone nom="send" [taille]="18"></app-icone>Envoyer le message
+          }
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <!-- COORDONNÉES -->
+  <aside class="coordonnees" aria-labelledby="titre-coordonnees">
+    <h2 class="titre-3" id="titre-coordonnees">Coordonnées</h2>
+
+    <dl class="coordonnees-liste">
+      @if (profile?.email) {
+        <div>
+          <dt class="libelle">E-mail</dt>
+          <dd class="coordonnee-email">
+            <a [href]="'mailto:' + profile?.email">{{ profile?.email }}</a>
+            <button type="button" class="bouton bouton-icone" (click)="copyEmail()" aria-label="Copier l'adresse e-mail">
+              <app-icone [nom]="etatCopie === 'faite' ? 'check' : 'copy'" [taille]="18"></app-icone>
             </button>
-          </div>
-
-          <div *ngIf="profile?.phone" class="contact-method">
-            <div class="method-icon"><i class="fa-solid fa-phone"></i></div>
-            <div class="method-details">
-              <span class="method-label">Téléphone</span>
-              <span class="method-value">{{ profile?.phone }}</span>
-            </div>
-          </div>
-
-          <div class="contact-method">
-            <div class="method-icon"><i class="fa-solid fa-location-dot"></i></div>
-            <div class="method-details">
-              <span class="method-label">Localisation</span>
-              <span class="method-value">{{ profile?.location || 'Paris, France & Remote' }}</span>
-            </div>
-          </div>
+            <!-- Mentions visibles masquées aux lecteurs d'écran : la zone aria-live ci-dessous les annonce déjà -->
+            @if (etatCopie === 'faite') {
+              <span class="petit copie-faite" aria-hidden="true">Adresse copiée</span>
+            } @else if (etatCopie === 'echec') {
+              <span class="petit copie-echec" aria-hidden="true">Copie impossible, sélectionnez l'adresse</span>
+            }
+          </dd>
         </div>
-
-        <div class="social-links-box">
-          <span class="social-title">Retrouvez-moi sur les réseaux</span>
-          <div class="social-icons-row">
-            <a *ngIf="profile?.githubUrl" [href]="profile?.githubUrl" target="_blank" rel="noopener noreferrer" class="social-bubble" title="GitHub">
-              <i class="fa-brands fa-github"></i>
-            </a>
-            <a *ngIf="profile?.linkedinUrl" [href]="profile?.linkedinUrl" target="_blank" rel="noopener noreferrer" class="social-bubble" title="LinkedIn">
-              <i class="fa-brands fa-linkedin-in"></i>
-            </a>
-            <a href="https://wa.me/221785187505" target="_blank" rel="noopener noreferrer" class="social-bubble" title="WhatsApp">
-              <i class="fa-brands fa-whatsapp"></i>
-            </a>
-            <a *ngIf="profile?.twitterUrl" [href]="profile?.twitterUrl" target="_blank" rel="noopener noreferrer" class="social-bubble" title="Twitter / X">
-              <i class="fa-brands fa-x-twitter"></i>
-            </a>
-          </div>
+      }
+      @if (telephone) {
+        <div>
+          <dt class="libelle">Téléphone</dt>
+          <dd><a [href]="lienTelephone">{{ telephone }}</a></dd>
         </div>
-      </div>
-    </div>
-
-    <!-- CONTACT FORM -->
-    <div class="contact-form-column">
-      <div class="glass-card form-container">
-        <h3 class="form-title">Envoyez-moi un Message</h3>
-
-        <!-- SUCCESS ALERT -->
-        <div *ngIf="successMessage" class="alert alert-success" role="status">
-          <i class="fa-solid fa-circle-check"></i>
-          <span>{{ successMessage }}</span>
+      }
+      @if (profile?.location) {
+        <div>
+          <dt class="libelle">Lieu</dt>
+          <dd>{{ profile?.location }}</dd>
         </div>
+      }
+    </dl>
+    <!-- Annonce du résultat de la copie (la mention visible est masquée aux lecteurs d'écran pour ne pas la lire deux fois) -->
+    <p class="visuellement-masque" aria-live="polite">{{ annonceCopie }}</p>
 
-        <!-- ERROR ALERT -->
-        <div *ngIf="errorMessage" class="alert alert-danger" role="alert">
-          <i class="fa-solid fa-triangle-exclamation"></i>
-          <span>{{ errorMessage }}</span>
-        </div>
-
-        <form #f="ngForm" (ngSubmit)="onSubmit(f)" class="contact-form">
-          <!-- Champ piège anti-robots : invisible pour les visiteurs, doit rester vide -->
-          <div aria-hidden="true" style="position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden;">
-            <label>Ne pas remplir
-              <input type="text" name="website" [(ngModel)]="formData.website" tabindex="-1" autocomplete="off">
-            </label>
-          </div>
-          <!-- Contraintes alignées sur la validation du backend (contactController) -->
-          <div class="form-row">
-            <div class="form-group">
-              <label class="form-label" for="contact-name">Votre Nom *</label>
-              <input
-                type="text"
-                id="contact-name"
-                [(ngModel)]="formData.name"
-                #nameCtrl="ngModel"
-                name="name"
-                required
-                minlength="2"
-                maxlength="100"
-                autocomplete="name"
-                placeholder="Ex: Jean Dupont"
-                class="form-input"
-                [attr.aria-invalid]="nameCtrl.invalid && nameCtrl.touched"
-                [attr.aria-describedby]="nameCtrl.invalid && nameCtrl.touched ? 'contact-name-error' : null"
-              />
-              <span *ngIf="nameCtrl.invalid && nameCtrl.touched" id="contact-name-error" class="field-error">
-                {{ nameCtrl.errors?.['required'] ? 'Le nom est obligatoire.' : 'Le nom doit contenir entre 2 et 100 caractères.' }}
-              </span>
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="contact-email">Votre Email *</label>
-              <input
-                type="email"
-                id="contact-email"
-                [(ngModel)]="formData.email"
-                #emailCtrl="ngModel"
-                name="email"
-                required
-                maxlength="254"
-                pattern="[^\s@]+@[^\s@]+\.[^\s@]{2,}"
-                autocomplete="email"
-                placeholder="jean.dupont@example.com"
-                class="form-input"
-                [attr.aria-invalid]="emailCtrl.invalid && emailCtrl.touched"
-                [attr.aria-describedby]="emailCtrl.invalid && emailCtrl.touched ? 'contact-email-error' : null"
-              />
-              <span *ngIf="emailCtrl.invalid && emailCtrl.touched" id="contact-email-error" class="field-error">
-                {{ emailCtrl.errors?.['required'] ? 'L’adresse email est obligatoire.' : 'Veuillez saisir une adresse email valide (ex. nom@domaine.com).' }}
-              </span>
-            </div>
-          </div>
-
-          <div class="form-group">
-            <label class="form-label" for="contact-subject">Sujet</label>
-            <input
-              type="text"
-              id="contact-subject"
-              [(ngModel)]="formData.subject"
-              #subjectCtrl="ngModel"
-              name="subject"
-              maxlength="200"
-              placeholder="Ex: Proposition de mission Full Stack / Demande de devis"
-              class="form-input"
-            />
-            <span *ngIf="subjectCtrl.invalid && subjectCtrl.touched" class="field-error">
-              Le sujet ne doit pas dépasser 200 caractères.
-            </span>
-          </div>
-
-          <div class="form-group">
-            <label class="form-label" for="contact-message">Message *</label>
-            <textarea
-              id="contact-message"
-              [(ngModel)]="formData.message"
-              #messageCtrl="ngModel"
-              name="message"
-              required
-              minlength="10"
-              maxlength="5000"
-              rows="5"
-              placeholder="Décrivez votre projet, vos objectifs et vos délais..."
-              class="form-textarea"
-              [attr.aria-invalid]="messageCtrl.invalid && messageCtrl.touched"
-              [attr.aria-describedby]="messageCtrl.invalid && messageCtrl.touched ? 'contact-message-error contact-message-counter' : 'contact-message-counter'"
-            ></textarea>
-            <span *ngIf="messageCtrl.invalid && messageCtrl.touched" id="contact-message-error" class="field-error">
-              {{ messageCtrl.errors?.['required'] ? 'Le message est obligatoire.' : 'Le message doit contenir entre 10 et 5000 caractères.' }}
-            </span>
-            <span id="contact-message-counter" class="char-counter">{{ formData.message?.length || 0 }} / 5000 (10 minimum)</span>
-          </div>
-
-          <!-- Bouton actif même si le formulaire est incomplet : la soumission affiche les erreurs champ par champ -->
-          <button type="submit" [disabled]="submitting" class="btn-primary submit-btn">
-            <span *ngIf="!submitting">
-              <i class="fa-solid fa-paper-plane"></i> Envoyer le message
-            </span>
-            <span *ngIf="submitting">
-              <i class="fa-solid fa-spinner fa-spin"></i> Envoi en cours...
-            </span>
-          </button>
-        </form>
-      </div>
-    </div>
-  </div>
+    <h3 class="libelle reseaux-titre" id="titre-reseaux">Réseaux</h3>
+    <ul class="reseaux" aria-labelledby="titre-reseaux">
+      @if (profile?.githubUrl) {
+        <li>
+          <a [href]="profile?.githubUrl" target="_blank" rel="noopener noreferrer" aria-label="GitHub (nouvel onglet)">
+            <app-icone nom="github" [taille]="18"></app-icone>GitHub
+          </a>
+        </li>
+      }
+      @if (profile?.linkedinUrl) {
+        <li>
+          <a [href]="profile?.linkedinUrl" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn (nouvel onglet)">
+            <app-icone nom="linkedin" [taille]="18"></app-icone>LinkedIn
+          </a>
+        </li>
+      }
+      <li>
+        <a [href]="lienWhatsApp" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp (nouvel onglet)">
+          <app-icone nom="whatsapp" [taille]="18"></app-icone>WhatsApp
+        </a>
+      </li>
+      @if (profile?.twitterUrl) {
+        <li>
+          <a [href]="profile?.twitterUrl" target="_blank" rel="noopener noreferrer" aria-label="X (nouvel onglet)">
+            <app-icone nom="logo-x" [taille]="18"></app-icone>X
+          </a>
+        </li>
+      }
+    </ul>
+  </aside>
 </div>

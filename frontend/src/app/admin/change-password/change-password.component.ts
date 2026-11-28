@@ -17,7 +17,7 @@ const OCTETS_MAX = 72; // limite de bcrypt, en octets UTF-8 (accents et emojis c
           <p class="page-subtitle">Modifiez le mot de passe de votre compte administrateur</p>
         </div>
       </div>
-
+    
       <div class="glass-card password-card">
         <form #passwordForm="ngForm" (ngSubmit)="changerMotDePasse(passwordForm)" class="password-form">
           <div class="form-group">
@@ -31,62 +31,72 @@ const OCTETS_MAX = 72; // limite de bcrypt, en octets UTF-8 (accents et emojis c
               required
               autocomplete="current-password"
               class="form-input"
-            />
-            <span *ngIf="actuelCtrl.invalid && (actuelCtrl.touched || passwordForm.submitted)" class="field-error">
-              Le mot de passe actuel est obligatoire.
-            </span>
+              />
+              @if (actuelCtrl.invalid && (actuelCtrl.touched || passwordForm.submitted)) {
+                <span class="field-error">
+                  Le mot de passe actuel est obligatoire.
+                </span>
+              }
+            </div>
+    
+            <div class="form-group">
+              <label class="form-label" for="pwd-new">Nouveau mot de passe * <span class="label-hint">(12 caractères minimum)</span></label>
+              <input
+                [type]="afficher ? 'text' : 'password'"
+                id="pwd-new"
+                name="newPassword"
+                [(ngModel)]="nouveauMotDePasse"
+                #nouveauCtrl="ngModel"
+                required
+                minlength="12"
+                autocomplete="new-password"
+                class="form-input"
+                />
+                @if ((nouveauCtrl.touched || passwordForm.submitted) && erreurNouveau) {
+                  <span class="field-error">
+                    {{ erreurNouveau }}
+                  </span>
+                }
+              </div>
+    
+              <div class="form-group">
+                <label class="form-label" for="pwd-confirm">Confirmation du nouveau mot de passe *</label>
+                <input
+                  [type]="afficher ? 'text' : 'password'"
+                  id="pwd-confirm"
+                  name="confirmation"
+                  [(ngModel)]="confirmation"
+                  #confirmCtrl="ngModel"
+                  required
+                  autocomplete="new-password"
+                  class="form-input"
+                  />
+                  @if ((confirmCtrl.touched || passwordForm.submitted) && erreurConfirmation) {
+                    <span class="field-error">
+                      {{ erreurConfirmation }}
+                    </span>
+                  }
+                </div>
+    
+                <label class="checkbox-label">
+                  <input type="checkbox" name="afficher" [(ngModel)]="afficher" />
+                  <span>Afficher les mots de passe</span>
+                </label>
+    
+                <div class="form-actions">
+                  <button type="submit" [disabled]="enCours" class="btn-primary">
+                    @if (!enCours) {
+                      <span><app-icone nom="key-round"></app-icone> Changer le mot de passe</span>
+                    }
+                    @if (enCours) {
+                      <span><app-icone nom="loader-circle"></app-icone> Modification...</span>
+                    }
+                  </button>
+                </div>
+              </form>
+            </div>
           </div>
-
-          <div class="form-group">
-            <label class="form-label" for="pwd-new">Nouveau mot de passe * <span class="label-hint">(12 caractères minimum)</span></label>
-            <input
-              [type]="afficher ? 'text' : 'password'"
-              id="pwd-new"
-              name="newPassword"
-              [(ngModel)]="nouveauMotDePasse"
-              #nouveauCtrl="ngModel"
-              required
-              minlength="12"
-              autocomplete="new-password"
-              class="form-input"
-            />
-            <span *ngIf="(nouveauCtrl.touched || passwordForm.submitted) && erreurNouveau" class="field-error">
-              {{ erreurNouveau }}
-            </span>
-          </div>
-
-          <div class="form-group">
-            <label class="form-label" for="pwd-confirm">Confirmation du nouveau mot de passe *</label>
-            <input
-              [type]="afficher ? 'text' : 'password'"
-              id="pwd-confirm"
-              name="confirmation"
-              [(ngModel)]="confirmation"
-              #confirmCtrl="ngModel"
-              required
-              autocomplete="new-password"
-              class="form-input"
-            />
-            <span *ngIf="(confirmCtrl.touched || passwordForm.submitted) && erreurConfirmation" class="field-error">
-              {{ erreurConfirmation }}
-            </span>
-          </div>
-
-          <label class="checkbox-label">
-            <input type="checkbox" name="afficher" [(ngModel)]="afficher" />
-            <span>Afficher les mots de passe</span>
-          </label>
-
-          <div class="form-actions">
-            <button type="submit" [disabled]="enCours" class="btn-primary">
-              <span *ngIf="!enCours"><i class="fa-solid fa-key"></i> Changer le mot de passe</span>
-              <span *ngIf="enCours"><i class="fa-solid fa-spinner fa-spin"></i> Modification...</span>
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
-  `,
+    `,
   styles: [`
     .manager-page { display: flex; flex-direction: column; gap: 1.5rem; }
     .page-title { font-size: 1.75rem; font-weight: 800; }

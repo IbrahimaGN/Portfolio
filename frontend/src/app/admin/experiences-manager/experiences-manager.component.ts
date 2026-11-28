@@ -14,251 +14,254 @@ import { AdminAlertService } from '../shared/admin-alert.service';
           <p class="page-subtitle">Gérez et réorganisez facilement l'ordre d'affichage de votre parcours</p>
         </div>
         <button (click)="openCreateModal()" class="btn-primary">
-          <i class="fa-solid fa-plus"></i> Nouvelle Entrée
+          <app-icone nom="plus"></app-icone> Nouvelle Entrée
         </button>
       </div>
-
+    
       <!-- REORDER TIP & FILTER TABS -->
       <div class="filter-and-tip-row glass-card">
         <div class="filter-tabs">
-          <button 
-            (click)="currentFilter = 'all'" 
-            class="tab-btn" 
+          <button
+            (click)="currentFilter = 'all'"
+            class="tab-btn"
             [class.active]="currentFilter === 'all'"
-          >
+            >
             Tous ({{ experiences.length }})
           </button>
-          <button 
-            (click)="currentFilter = 'work'" 
-            class="tab-btn" 
+          <button
+            (click)="currentFilter = 'work'"
+            class="tab-btn"
             [class.active]="currentFilter === 'work'"
-          >
+            >
             Expériences Pro ({{ workCount }})
           </button>
-          <button 
-            (click)="currentFilter = 'education'" 
-            class="tab-btn" 
+          <button
+            (click)="currentFilter = 'education'"
+            class="tab-btn"
             [class.active]="currentFilter === 'education'"
-          >
+            >
             Formations & Diplômes ({{ eduCount }})
           </button>
         </div>
-
+    
         <div class="reorder-tip">
-          <i class="fa-solid fa-arrows-up-down text-gradient"></i>
+          <app-icone nom="arrow-up-down"></app-icone>
           <span>Utilisez les boutons <strong>▲ / ▼</strong> pour réordonner instantanément vos éléments</span>
         </div>
       </div>
-
-      <div *ngIf="loading" class="glass-card state-box">
-        <i class="fa-solid fa-spinner fa-spin"></i> Chargement des expériences...
-      </div>
-
-      <div *ngIf="!loading && loadError" class="glass-card state-box">
-        <p>Impossible de charger les expériences pour le moment.</p>
-        <button type="button" (click)="loadExperiences()" class="btn-secondary"><i class="fa-solid fa-rotate-right"></i> Réessayer</button>
-      </div>
-
+    
+      @if (loading) {
+        <div class="glass-card state-box">
+          <app-icone nom="loader-circle"></app-icone> Chargement des expériences...
+        </div>
+      }
+    
+      @if (!loading && loadError) {
+        <div class="glass-card state-box">
+          <p>Impossible de charger les expériences pour le moment.</p>
+          <button type="button" (click)="loadExperiences()" class="btn-secondary"><app-icone nom="rotate-cw"></app-icone> Réessayer</button>
+        </div>
+      }
+    
       <!-- EXPERIENCES LIST -->
       <div class="experiences-list">
-        <div *ngFor="let exp of filteredExperiences; let i = index" class="exp-admin-card glass-card">
-          <div class="exp-order-badge">
-            <span class="order-number font-mono">#{{ i + 1 }}</span>
-            <div class="order-arrows">
-              <button 
-                (click)="moveUp(i)" 
-                [disabled]="i === 0 || reordering" 
-                class="arrow-btn"
-                title="Monter d'un rang"
-                aria-label="Monter d'un rang"
-              >
-                <i class="fa-solid fa-chevron-up" aria-hidden="true"></i>
-              </button>
-              <button 
-                (click)="moveDown(i)" 
-                [disabled]="i === filteredExperiences.length - 1 || reordering" 
-                class="arrow-btn"
-                title="Descendre d'un rang"
-                aria-label="Descendre d'un rang"
-              >
-                <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
-              </button>
-            </div>
-          </div>
-
-          <div class="exp-content">
-            <div class="exp-header-row">
-              <div>
-                <span class="exp-dates font-mono">{{ exp.startDate }} — {{ exp.current ? 'Présent' : exp.endDate }}</span>
-                <h3 class="exp-role">{{ exp.role }}</h3>
-                <h4 class="exp-company text-gradient">
-                  {{ exp.company }} 
-                  <span class="badge-type">({{ exp.type }})</span>
-                </h4>
-              </div>
-              <div class="exp-actions">
-                <button type="button" (click)="openEditModal(exp)" class="icon-action-btn edit" title="Modifier" [attr.aria-label]="'Modifier : ' + exp.role">
-                  <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
+        @for (exp of filteredExperiences; track exp.id; let i = $index) {
+          <div class="exp-admin-card glass-card">
+            <div class="exp-order-badge">
+              <span class="order-number font-mono">#{{ i + 1 }}</span>
+              <div class="order-arrows">
+                <button
+                  (click)="moveUp(i)"
+                  [disabled]="i === 0 || reordering"
+                  class="arrow-btn"
+                  title="Monter d'un rang"
+                  aria-label="Monter d'un rang"
+                  >
+                  <app-icone nom="chevron-up"></app-icone>
                 </button>
-                <button type="button" (click)="deleteExperience(exp.id!)" class="icon-action-btn delete" title="Supprimer" [attr.aria-label]="'Supprimer : ' + exp.role">
-                  <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
+                <button
+                  (click)="moveDown(i)"
+                  [disabled]="i === filteredExperiences.length - 1 || reordering"
+                  class="arrow-btn"
+                  title="Descendre d'un rang"
+                  aria-label="Descendre d'un rang"
+                  >
+                  <app-icone nom="chevron-down"></app-icone>
                 </button>
               </div>
             </div>
-
-            <p class="exp-desc">{{ exp.description }}</p>
-
-            <div class="exp-footer">
-              <div class="skills-tags-row">
-                <span *ngFor="let skill of exp.skills" class="mini-tag">{{ skill }}</span>
+            <div class="exp-content">
+              <div class="exp-header-row">
+                <div>
+                  <span class="exp-dates font-mono">{{ exp.startDate }} — {{ exp.current ? 'Présent' : exp.endDate }}</span>
+                  <h3 class="exp-role">{{ exp.role }}</h3>
+                  <h4 class="exp-company text-gradient">
+                    {{ exp.company }}
+                    <span class="badge-type">({{ exp.type }})</span>
+                  </h4>
+                </div>
+                <div class="exp-actions">
+                  <button type="button" (click)="openEditModal(exp)" class="icon-action-btn edit" title="Modifier" [attr.aria-label]="'Modifier : ' + exp.role">
+                    <app-icone nom="square-pen"></app-icone>
+                  </button>
+                  <button type="button" (click)="deleteExperience(exp.id!)" class="icon-action-btn delete" title="Supprimer" [attr.aria-label]="'Supprimer : ' + exp.role">
+                    <app-icone nom="trash-2"></app-icone>
+                  </button>
+                </div>
               </div>
-              <span *ngIf="exp.current" class="badge badge-success">● En cours</span>
+              <p class="exp-desc">{{ exp.description }}</p>
+              <div class="exp-footer">
+                <div class="skills-tags-row">
+                  @for (skill of exp.skills; track $index) {
+                    <span class="mini-tag">{{ skill }}</span>
+                  }
+                </div>
+                @if (exp.current) {
+                  <span class="badge badge-success">● En cours</span>
+                }
+              </div>
             </div>
           </div>
-        </div>
+        }
       </div>
-
+    
       <!-- CREATE / EDIT MODAL -->
-      <div *ngIf="showModal" class="modal-backdrop" (click)="closeModal()">
-        <div class="modal-card glass-card" (click)="$event.stopPropagation()" role="dialog" aria-modal="true" aria-labelledby="exp-modal-title">
-          <div class="modal-header">
-            <h3 id="exp-modal-title">{{ isEditing ? 'Modifier l\'expérience' : 'Ajouter une expérience ou formation' }}</h3>
-            <button type="button" class="close-btn" (click)="closeModal()" aria-label="Fermer"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
-          </div>
-
-          <form #expForm="ngForm" (ngSubmit)="saveExperience(expForm)" class="modal-form">
-            <div class="form-row">
-              <div class="form-group">
-                <label class="form-label" for="exp-role">Poste / Rôle / Diplôme *</label>
-                <input 
-                  type="text" 
-                  id="exp-role"
-                  [(ngModel)]="currentExp.role"
-                  name="role"
-                  maxlength="200"  
-                  required 
-                  class="form-input" 
-                  placeholder="Ex: Data Analyst / Décisionnel & BI" 
-                />
-              </div>
-
-              <div class="form-group">
-                <label class="form-label" for="exp-company">Entreprise / Institution *</label>
-                <input 
-                  type="text" 
-                  id="exp-company"
-                  [(ngModel)]="currentExp.company"
-                  name="company"
-                  maxlength="200"  
-                  required 
-                  class="form-input" 
-                  placeholder="Ex: SONATEL – DEC ou ESP 221" 
-                />
-              </div>
+      @if (showModal) {
+        <div class="modal-backdrop" (click)="closeModal()">
+          <div class="modal-card glass-card" (click)="$event.stopPropagation()" role="dialog" aria-modal="true" aria-labelledby="exp-modal-title">
+            <div class="modal-header">
+              <h3 id="exp-modal-title">{{ isEditing ? 'Modifier l\'expérience' : 'Ajouter une expérience ou formation' }}</h3>
+              <button type="button" class="close-btn" (click)="closeModal()" aria-label="Fermer"><app-icone nom="x"></app-icone></button>
             </div>
-
-            <div class="form-row">
-              <div class="form-group">
-                <label class="form-label" for="exp-type">Type d'expérience *</label>
-                <select id="exp-type" [(ngModel)]="currentExp.type" name="type" required class="form-select">
-                  <option value="Full-time">CDI / Temps plein</option>
-                  <option value="Freelance">Freelance / Prestation</option>
-                  <option value="Internship">Stage / Alternance</option>
-                  <option value="Education">Formation / Diplôme</option>
-                </select>
-              </div>
-
-              <div class="form-group">
-                <label class="form-label" for="exp-location">Localisation</label>
-                <input 
-                  type="text" 
-                  id="exp-location"
-                  [(ngModel)]="currentExp.location"
-                  name="location"
-                  maxlength="150"  
-                  class="form-input" 
-                  placeholder="Ex: Dakar, Sénégal" 
-                />
-              </div>
-            </div>
-
-            <div class="form-row">
-              <div class="form-group">
-                <label class="form-label" for="exp-startDate">Date de début *</label>
-                <input 
-                  type="text" 
-                  id="exp-startDate"
-                  [(ngModel)]="currentExp.startDate"
-                  name="startDate"
-                  maxlength="50"  
-                  required 
-                  class="form-input" 
-                  placeholder="Ex: Juillet 2025 ou 2025" 
-                />
-              </div>
-
-              <div class="form-group">
-                <label class="form-label" for="exp-endDate">Date de fin</label>
-                <input
-                  type="text"
-                  id="exp-endDate"
-                  [(ngModel)]="currentExp.endDate"
-                  [disabled]="currentExp.current || false"
-                  name="endDate"
-                  maxlength="50"  
-                  class="form-input" 
-                  placeholder="Ex: 2026 (ou vide si en cours)" 
-                />
-              </div>
-            </div>
-
-            <div class="checkbox-row">
-              <label class="checkbox-label">
-                <input type="checkbox" [ngModel]="currentExp.current" (ngModelChange)="onCurrentChange($event)" name="current" />
-                <span>Poste actuel / Formation en cours</span>
-              </label>
-            </div>
-
-            <div class="form-group">
-              <label class="form-label" for="exp-description">Description des responsabilités et réalisations *</label>
-              <textarea
-                id="exp-description"
-                [(ngModel)]="currentExp.description"
-                name="description"
-                maxlength="5000"  
-                required 
-                rows="4" 
-                class="form-textarea" 
-                placeholder="Détaillez vos missions, outils et indicateurs..."
-              ></textarea>
-            </div>
-
-            <div class="form-group">
-              <label class="form-label" for="exp-skills">Compétences clés (séparées par virgules)</label>
-              <input
-                type="text"
-                id="exp-skills"
-                maxlength="500"  
-                [ngModel]="skillsString" 
-                (ngModelChange)="onSkillsChange($event)" 
-                name="skillsString" 
-                class="form-input" 
-                placeholder="Power BI, DAX, SQL, Python, ETL" 
-              />
-            </div>
-
-            <div class="modal-actions">
-              <button type="button" (click)="closeModal()" class="btn-secondary">Annuler</button>
-              <button type="submit" [disabled]="saving" class="btn-primary">
-                <span *ngIf="!saving"><i class="fa-solid fa-check"></i> Enregistrer</span>
-                <span *ngIf="saving"><i class="fa-solid fa-spinner fa-spin"></i> Sauvegarde...</span>
-              </button>
-            </div>
-          </form>
-        </div>
-      </div>
-    </div>
-  `,
+            <form #expForm="ngForm" (ngSubmit)="saveExperience(expForm)" class="modal-form">
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="exp-role">Poste / Rôle / Diplôme *</label>
+                  <input
+                    type="text"
+                    id="exp-role"
+                    [(ngModel)]="currentExp.role"
+                    name="role"
+                    maxlength="200"
+                    required
+                    class="form-input"
+                    placeholder="Ex: Data Analyst / Décisionnel & BI"
+                    />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="exp-company">Entreprise / Institution *</label>
+                    <input
+                      type="text"
+                      id="exp-company"
+                      [(ngModel)]="currentExp.company"
+                      name="company"
+                      maxlength="200"
+                      required
+                      class="form-input"
+                      placeholder="Ex: SONATEL – DEC ou ESP 221"
+                      />
+                    </div>
+                  </div>
+                  <div class="form-row">
+                    <div class="form-group">
+                      <label class="form-label" for="exp-type">Type d'expérience *</label>
+                      <select id="exp-type" [(ngModel)]="currentExp.type" name="type" required class="form-select">
+                        <option value="Full-time">CDI / Temps plein</option>
+                        <option value="Freelance">Freelance / Prestation</option>
+                        <option value="Internship">Stage / Alternance</option>
+                        <option value="Education">Formation / Diplôme</option>
+                      </select>
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="exp-location">Localisation</label>
+                      <input
+                        type="text"
+                        id="exp-location"
+                        [(ngModel)]="currentExp.location"
+                        name="location"
+                        maxlength="150"
+                        class="form-input"
+                        placeholder="Ex: Dakar, Sénégal"
+                        />
+                      </div>
+                    </div>
+                    <div class="form-row">
+                      <div class="form-group">
+                        <label class="form-label" for="exp-startDate">Date de début *</label>
+                        <input
+                          type="text"
+                          id="exp-startDate"
+                          [(ngModel)]="currentExp.startDate"
+                          name="startDate"
+                          maxlength="50"
+                          required
+                          class="form-input"
+                          placeholder="Ex: Juillet 2025 ou 2025"
+                          />
+                        </div>
+                        <div class="form-group">
+                          <label class="form-label" for="exp-endDate">Date de fin</label>
+                          <input
+                            type="text"
+                            id="exp-endDate"
+                            [(ngModel)]="currentExp.endDate"
+                            [disabled]="currentExp.current || false"
+                            name="endDate"
+                            maxlength="50"
+                            class="form-input"
+                            placeholder="Ex: 2026 (ou vide si en cours)"
+                            />
+                          </div>
+                        </div>
+                        <div class="checkbox-row">
+                          <label class="checkbox-label">
+                            <input type="checkbox" [ngModel]="currentExp.current" (ngModelChange)="onCurrentChange($event)" name="current" />
+                            <span>Poste actuel / Formation en cours</span>
+                          </label>
+                        </div>
+                        <div class="form-group">
+                          <label class="form-label" for="exp-description">Description des responsabilités et réalisations *</label>
+                          <textarea
+                            id="exp-description"
+                            [(ngModel)]="currentExp.description"
+                            name="description"
+                            maxlength="5000"
+                            required
+                            rows="4"
+                            class="form-textarea"
+                            placeholder="Détaillez vos missions, outils et indicateurs..."
+                          ></textarea>
+                        </div>
+                        <div class="form-group">
+                          <label class="form-label" for="exp-skills">Compétences clés (séparées par virgules)</label>
+                          <input
+                            type="text"
+                            id="exp-skills"
+                            maxlength="500"
+                            [ngModel]="skillsString"
+                            (ngModelChange)="onSkillsChange($event)"
+                            name="skillsString"
+                            class="form-input"
+                            placeholder="Power BI, DAX, SQL, Python, ETL"
+                            />
+                          </div>
+                          <div class="modal-actions">
+                            <button type="button" (click)="closeModal()" class="btn-secondary">Annuler</button>
+                            <button type="submit" [disabled]="saving" class="btn-primary">
+                              @if (!saving) {
+                                <span><app-icone nom="check"></app-icone> Enregistrer</span>
+                              }
+                              @if (saving) {
+                                <span><app-icone nom="loader-circle"></app-icone> Sauvegarde...</span>
+                              }
+                            </button>
+                          </div>
+                        </form>
+                      </div>
+                    </div>
+                  }
+                </div>
+    `,
   styles: [`
     .manager-page { display: flex; flex-direction: column; gap: 1.5rem; }
     .page-heading-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
@@ -294,7 +297,7 @@ import { AdminAlertService } from '../shared/admin-alert.service';
       &:hover { color: var(--text-primary); border-color: var(--accent-primary); }
       &.active {
         background: var(--gradient-main);
-        color: #ffffff;
+        color: var(--sur-accent);
         border-color: transparent;
       }
     }
@@ -380,7 +383,7 @@ import { AdminAlertService } from '../shared/admin-alert.service';
 
       &:hover:not(:disabled) {
         background: var(--accent-primary);
-        color: #ffffff;
+        color: var(--sur-accent);
         border-color: transparent;
       }
 
@@ -418,8 +421,8 @@ import { AdminAlertService } from '../shared/admin-alert.service';
       border: 1px solid var(--glass-border);
       background: var(--bg-tertiary);
       transition: all 0.2s;
-      &.edit { color: var(--accent-primary); &:hover { background: var(--accent-primary); color: #fff; } }
-      &.delete { color: var(--accent-danger); &:hover { background: var(--accent-danger); color: #fff; } }
+      &.edit { color: var(--accent-primary); &:hover { background: var(--accent-primary); color: var(--sur-accent); } }
+      &.delete { color: var(--accent-danger); &:hover { background: var(--accent-danger); color: var(--sur-accent); } }
     }
 
     .modal-backdrop {

@@ -15,120 +15,131 @@ import { AdminAlertService } from '../shared/admin-alert.service';
           <p class="page-subtitle">Ajoutez vos compétences, niveaux de maîtrise et classements</p>
         </div>
         <button (click)="openCreateModal()" class="btn-primary">
-          <i class="fa-solid fa-plus"></i> Nouvelle Compétence
+          <app-icone nom="plus"></app-icone> Nouvelle Compétence
         </button>
       </div>
-
-      <div *ngIf="loading" class="glass-card state-box">
-        <i class="fa-solid fa-spinner fa-spin"></i> Chargement des compétences...
-      </div>
-
-      <div *ngIf="!loading && loadError" class="glass-card state-box">
-        <p>Impossible de charger les compétences pour le moment.</p>
-        <button type="button" (click)="loadSkills()" class="btn-secondary"><i class="fa-solid fa-rotate-right"></i> Réessayer</button>
-      </div>
-
+    
+      @if (loading) {
+        <div class="glass-card state-box">
+          <app-icone nom="loader-circle"></app-icone> Chargement des compétences...
+        </div>
+      }
+    
+      @if (!loading && loadError) {
+        <div class="glass-card state-box">
+          <p>Impossible de charger les compétences pour le moment.</p>
+          <button type="button" (click)="loadSkills()" class="btn-secondary"><app-icone nom="rotate-cw"></app-icone> Réessayer</button>
+        </div>
+      }
+    
       <!-- SKILLS GRID -->
       <div class="skills-manager-grid">
-        <div *ngFor="let skill of skills" class="skill-admin-card glass-card">
-          <div class="card-header">
-            <div class="skill-info">
-              <span class="skill-name">{{ skill.name }}</span>
-              <span class="skill-category">{{ skill.category }}</span>
+        @for (skill of skills; track skill.id) {
+          <div class="skill-admin-card glass-card">
+            <div class="card-header">
+              <div class="skill-info">
+                <span class="skill-name">{{ skill.name }}</span>
+                <span class="skill-category">{{ skill.category }}</span>
+              </div>
+              <div class="card-actions">
+                <button type="button" (click)="openEditModal(skill)" class="icon-action-btn edit" title="Modifier" [attr.aria-label]="'Modifier la compétence ' + skill.name">
+                  <app-icone nom="square-pen"></app-icone>
+                </button>
+                <button type="button" (click)="deleteSkill(skill.id!)" class="icon-action-btn delete" title="Supprimer" [attr.aria-label]="'Supprimer la compétence ' + skill.name">
+                  <app-icone nom="trash-2"></app-icone>
+                </button>
+              </div>
             </div>
-            <div class="card-actions">
-              <button type="button" (click)="openEditModal(skill)" class="icon-action-btn edit" title="Modifier" [attr.aria-label]="'Modifier la compétence ' + skill.name">
-                <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
-              </button>
-              <button type="button" (click)="deleteSkill(skill.id!)" class="icon-action-btn delete" title="Supprimer" [attr.aria-label]="'Supprimer la compétence ' + skill.name">
-                <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
-              </button>
+            <div class="progress-section">
+              <div class="level-indicator">
+                <span>Niveau de maîtrise</span>
+                <span class="level-value font-mono">{{ skill.level }}%</span>
+              </div>
+              <div class="progress-bar-bg">
+                <div class="progress-bar-fill" [style.width.%]="skill.level"></div>
+              </div>
+            </div>
+            <div class="card-footer">
+              @if (skill.featured) {
+                <span class="badge badge-success">En vedette</span>
+              }
+              @if (!skill.featured) {
+                <span class="badge">Standard</span>
+              }
             </div>
           </div>
-
-          <div class="progress-section">
-            <div class="level-indicator">
-              <span>Niveau de maîtrise</span>
-              <span class="level-value font-mono">{{ skill.level }}%</span>
-            </div>
-            <div class="progress-bar-bg">
-              <div class="progress-bar-fill" [style.width.%]="skill.level"></div>
-            </div>
-          </div>
-
-          <div class="card-footer">
-            <span *ngIf="skill.featured" class="badge badge-success">En vedette</span>
-            <span *ngIf="!skill.featured" class="badge">Standard</span>
-          </div>
-        </div>
+        }
       </div>
-
+    
       <!-- CREATE / EDIT MODAL -->
-      <div *ngIf="showModal" class="modal-backdrop" (click)="closeModal()">
-        <div class="modal-card glass-card" (click)="$event.stopPropagation()" role="dialog" aria-modal="true" aria-labelledby="skill-modal-title">
-          <div class="modal-header">
-            <h3 id="skill-modal-title">{{ isEditing ? 'Modifier la compétence' : 'Ajouter une compétence' }}</h3>
-            <button type="button" class="close-btn" (click)="closeModal()" aria-label="Fermer"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
-          </div>
-
-          <form #skillForm="ngForm" (ngSubmit)="saveSkill(skillForm)" class="modal-form">
-            <div class="form-group">
-              <label class="form-label" for="skill-name">Nom de la technologie / compétence *</label>
-              <input
-                type="text"
-                id="skill-name"
-                [(ngModel)]="currentSkill.name"
-                name="name"
-                required
-                maxlength="100"  
-                class="form-input" 
-                placeholder="Ex: Angular, PostgreSQL, Docker..." 
-              />
+      @if (showModal) {
+        <div class="modal-backdrop" (click)="closeModal()">
+          <div class="modal-card glass-card" (click)="$event.stopPropagation()" role="dialog" aria-modal="true" aria-labelledby="skill-modal-title">
+            <div class="modal-header">
+              <h3 id="skill-modal-title">{{ isEditing ? 'Modifier la compétence' : 'Ajouter une compétence' }}</h3>
+              <button type="button" class="close-btn" (click)="closeModal()" aria-label="Fermer"><app-icone nom="x"></app-icone></button>
             </div>
-
-            <div class="form-row">
+            <form #skillForm="ngForm" (ngSubmit)="saveSkill(skillForm)" class="modal-form">
               <div class="form-group">
-                <label class="form-label" for="skill-category">Catégorie *</label>
-                <select id="skill-category" [(ngModel)]="currentSkill.category" name="category" required class="form-select">
-                  <option *ngFor="let cat of categoriesDisponibles" [value]="cat">{{ cat }}</option>
-                </select>
-              </div>
-
-              <div class="form-group">
-                <label class="form-label" for="skill-level">Niveau de maîtrise ({{ currentSkill.level }}%) *</label>
+                <label class="form-label" for="skill-name">Nom de la technologie / compétence *</label>
                 <input
-                  type="range"
-                  id="skill-level"
-                  min="0"
-                  max="100"
-                  step="1"
+                  type="text"
+                  id="skill-name"
+                  [(ngModel)]="currentSkill.name"
+                  name="name"
                   required
-                  [(ngModel)]="currentSkill.level"
-                  name="level"  
-                  class="range-slider" 
-                />
+                  maxlength="100"
+                  class="form-input"
+                  placeholder="Ex: Angular, PostgreSQL, Docker..."
+                  />
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label" for="skill-category">Catégorie *</label>
+                    <select id="skill-category" [(ngModel)]="currentSkill.category" name="category" required class="form-select">
+                      @for (cat of categoriesDisponibles; track $index) {
+                        <option [value]="cat">{{ cat }}</option>
+                      }
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="skill-level">Niveau de maîtrise ({{ currentSkill.level }}%) *</label>
+                    <input
+                      type="range"
+                      id="skill-level"
+                      min="0"
+                      max="100"
+                      step="1"
+                      required
+                      [(ngModel)]="currentSkill.level"
+                      name="level"
+                      class="range-slider"
+                      />
+                    </div>
+                  </div>
+                  <div class="checkbox-row">
+                    <label class="checkbox-label">
+                      <input type="checkbox" [(ngModel)]="currentSkill.featured" name="featured" />
+                      <span>Afficher en vedette sur la page d'accueil</span>
+                    </label>
+                  </div>
+                  <div class="modal-actions">
+                    <button type="button" (click)="closeModal()" class="btn-secondary">Annuler</button>
+                    <button type="submit" [disabled]="saving" class="btn-primary">
+                      @if (!saving) {
+                        <span><app-icone nom="check"></app-icone> Enregistrer</span>
+                      }
+                      @if (saving) {
+                        <span><app-icone nom="loader-circle"></app-icone> Sauvegarde...</span>
+                      }
+                    </button>
+                  </div>
+                </form>
               </div>
             </div>
-
-            <div class="checkbox-row">
-              <label class="checkbox-label">
-                <input type="checkbox" [(ngModel)]="currentSkill.featured" name="featured" />
-                <span>Afficher en vedette sur la page d'accueil</span>
-              </label>
-            </div>
-
-            <div class="modal-actions">
-              <button type="button" (click)="closeModal()" class="btn-secondary">Annuler</button>
-              <button type="submit" [disabled]="saving" class="btn-primary">
-                <span *ngIf="!saving"><i class="fa-solid fa-check"></i> Enregistrer</span>
-                <span *ngIf="saving"><i class="fa-solid fa-spinner fa-spin"></i> Sauvegarde...</span>
-              </button>
-            </div>
-          </form>
+          }
         </div>
-      </div>
-    </div>
-  `,
+    `,
   styles: [`
     .manager-page { display: flex; flex-direction: column; gap: 1.5rem; }
     .page-heading-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
@@ -168,8 +179,8 @@ import { AdminAlertService } from '../shared/admin-alert.service';
       border: 1px solid var(--glass-border);
       background: var(--bg-tertiary);
       transition: all 0.2s;
-      &.edit { color: var(--accent-primary); &:hover { background: var(--accent-primary); color: #fff; } }
-      &.delete { color: var(--accent-danger); &:hover { background: var(--accent-danger); color: #fff; } }
+      &.edit { color: var(--accent-primary); &:hover { background: var(--accent-primary); color: var(--sur-accent); } }
+      &.delete { color: var(--accent-danger); &:hover { background: var(--accent-danger); color: var(--sur-accent); } }
     }
     .progress-section { display: flex; flex-direction: column; gap: 0.35rem; }
     .level-indicator { display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--text-muted); }
@@ -177,7 +188,7 @@ import { AdminAlertService } from '../shared/admin-alert.service';
     .progress-bar-bg {
       width: 100%;
       height: 6px;
-      background: rgba(255, 255, 255, 0.08);
+      background: var(--creux);
       border-radius: 9999px;
       overflow: hidden;
     }

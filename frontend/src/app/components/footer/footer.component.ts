@@ -1,148 +1,163 @@
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ApiService } from '../../services/api.service';
 import { Profile } from '../../core/models/portfolio.models';
+import { lienWhatsApp } from '../../core/constants/contact';
 
 @Component({
   selector: 'app-footer',
   template: `
-    <footer class="footer-wrapper">
-      <div class="container">
-        <div class="glass-card footer-content">
-          <div class="footer-top">
-            <div class="footer-brand">
-              <h3>Ibgn<span class="text-gradient">.devData</span></h3>
-              <!-- <p class="footer-bio">{{ profile?.bio || 'Développeur Full Stack passionné par la création d’expériences web modernes, performantes et intuitives.' }}</p> -->
-            </div>
+    <footer class="pied">
+      <div class="container pied-interieur">
+        <div class="pied-ligne">
+          <p class="pied-identite">
+            <span class="pied-nom">{{ profile?.fullName || 'Ibrahima GNINGUE' }}</span>
+            <span class="pied-metier">Data analyst et développeur full stack</span>
+          </p>
 
-            <div class="footer-socials">
-              <a *ngIf="profile?.githubUrl" [href]="profile?.githubUrl" target="_blank" rel="noopener noreferrer" class="social-icon" title="GitHub">
-                <i class="fa-brands fa-github"></i>
-              </a>
-              <a *ngIf="profile?.linkedinUrl" [href]="profile?.linkedinUrl" target="_blank" rel="noopener noreferrer" class="social-icon" title="LinkedIn">
-                <i class="fa-brands fa-linkedin-in"></i>
-              </a>
-              <a href="https://wa.me/221785187505" target="_blank" rel="noopener noreferrer" class="social-icon" title="WhatsApp">
-                <i class="fa-brands fa-whatsapp"></i>
-              </a>
-              <a *ngIf="profile?.twitterUrl" [href]="profile?.twitterUrl" target="_blank" rel="noopener noreferrer" class="social-icon" title="Twitter / X">
-                <i class="fa-brands fa-x-twitter"></i>
-              </a>
-              <a *ngIf="profile?.email" [href]="'mailto:' + profile?.email" class="social-icon" title="Envoyer un email">
-                <i class="fa-solid fa-envelope"></i>
-              </a>
-            </div>
-          </div>
-
-          <div class="footer-divider"></div>
-
-          <div class="footer-bottom">
-            <p>&copy; {{ currentYear }} {{ profile?.fullName || 'Ibgn' }}. Tous droits réservés.</p>
-            <p *ngIf="erreurProfil" class="footer-offline">
-              <i class="fa-solid fa-wifi" aria-hidden="true"></i> Liens de profil indisponibles pour le moment.
-            </p>
-            <!-- <p class="footer-built">Propulsé par <span class="text-gradient font-bold">Angular & Node.js</span> • Docker Ready</p> -->
-          </div>
+          <nav aria-label="Pied de page">
+            <ul class="pied-liens">
+              <li><a routerLink="/">Accueil</a></li>
+              <li><a routerLink="/projects">Projets</a></li>
+              <li><a routerLink="/skills">Compétences</a></li>
+              <li><a routerLink="/profile">Parcours</a></li>
+              <li><a routerLink="/contact">Contact</a></li>
+            </ul>
+          </nav>
         </div>
+
+        <div class="pied-ligne pied-ligne-basse">
+          <ul class="pied-contacts" aria-label="Me contacter">
+            @if (profile?.email) {
+              <li>
+                <a [href]="'mailto:' + profile?.email"><app-icone nom="mail" [taille]="18"></app-icone>{{ profile?.email }}</a>
+              </li>
+            }
+            @if (profile?.githubUrl) {
+              <li>
+                <a [href]="profile?.githubUrl" target="_blank" rel="noopener noreferrer" aria-label="GitHub (nouvel onglet)"><app-icone nom="github" [taille]="18"></app-icone>GitHub</a>
+              </li>
+            }
+            @if (profile?.linkedinUrl) {
+              <li>
+                <a [href]="profile?.linkedinUrl" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn (nouvel onglet)"><app-icone nom="linkedin" [taille]="18"></app-icone>LinkedIn</a>
+              </li>
+            }
+            @if (profile?.twitterUrl) {
+              <li>
+                <a [href]="profile?.twitterUrl" target="_blank" rel="noopener noreferrer" aria-label="X (nouvel onglet)"><app-icone nom="logo-x" [taille]="18"></app-icone>X</a>
+              </li>
+            }
+            <!-- Lien construit depuis le téléphone du profil, numéro de repli sinon (core/constants/contact.ts) -->
+            <li>
+              <a [href]="lienWhatsApp" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp (nouvel onglet)"><app-icone nom="whatsapp" [taille]="18"></app-icone>WhatsApp</a>
+            </li>
+          </ul>
+
+          <p class="pied-mentions">&copy; {{ currentYear }} {{ profile?.fullName || 'Ibrahima GNINGUE' }}</p>
+        </div>
+
+        @if (erreurProfil) {
+          <p class="pied-hors-ligne" role="status">
+            <app-icone nom="wifi-off" [taille]="18"></app-icone> Liens de profil indisponibles pour le moment.
+          </p>
+        }
       </div>
     </footer>
   `,
   styles: [`
-    .footer-wrapper {
-      margin-top: 5rem;
-      padding-bottom: 2rem;
+    .pied {
+      margin-top: var(--space-24);
+      background: var(--surface);
+      border-top: 1px solid var(--ligne);
 
-      @media (max-width: 768px) {
-        margin-top: 3.5rem;
-        padding-bottom: 1.5rem;
+      @media (max-width: 639px) {
+        margin-top: var(--space-16);
       }
     }
-    .footer-content {
-      padding: 2.5rem 2rem 1.5rem;
-
-      @media (max-width: 768px) {
-        padding: 1.75rem 1.25rem 1.25rem;
-      }
+    .pied-interieur {
+      display: grid;
+      gap: var(--space-6);
+      padding-block: var(--space-8);
     }
-    .footer-top {
+    .pied-ligne {
       display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 2rem;
       flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-4) var(--space-8);
+    }
+    .pied-ligne-basse {
+      padding-top: var(--space-6);
+      border-top: 1px solid var(--ligne);
+    }
+    .pied-identite {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: var(--space-1) var(--space-3);
+    }
+    .pied-nom {
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 17px;
+      letter-spacing: -0.01em;
+      color: var(--encre);
+    }
+    .pied-metier {
+      font-size: 15px;
+      color: var(--encre-2);
+    }
+    .pied-liens,
+    .pied-contacts {
+      display: flex;
+      flex-wrap: wrap;
+      list-style: none;
+    }
+    .pied-liens {
+      gap: var(--space-1) var(--space-4);
 
-      @media (max-width: 640px) {
-        flex-direction: column;
+      a {
+        font-size: 15px;
+        color: var(--encre-2);
+
+        &:hover {
+          color: var(--accent);
+        }
+      }
+    }
+    .pied-contacts {
+      gap: var(--space-2) var(--space-6);
+
+      a {
+        display: inline-flex;
         align-items: center;
-        text-align: center;
-        gap: 1.25rem;
+        gap: var(--space-2);
+        font-size: 15px;
+        color: var(--accent);
+
+        &:hover {
+          color: var(--accent-fort);
+          text-decoration: underline;
+          text-underline-offset: 3px;
+        }
       }
     }
-    .footer-brand {
-      max-width: 450px;
-      h3 {
-        font-size: 1.5rem;
-        margin-bottom: 0.5rem;
-      }
-      .footer-bio {
-        color: var(--text-muted);
-        font-size: 0.9rem;
-      }
+    .pied-mentions {
+      font-size: 14px;
+      line-height: 22px;
+      color: var(--encre-3);
     }
-    .footer-socials {
-      display: flex;
-      gap: 0.75rem;
-      flex-wrap: wrap;
-      justify-content: center;
-    }
-    .social-icon {
-      width: 2.5rem;
-      height: 2.5rem;
+    .pied-hors-ligne {
       display: flex;
       align-items: center;
-      justify-content: center;
-      background: var(--bg-tertiary);
-      border: 1px solid var(--glass-border);
-      border-radius: 0.625rem;
-      color: var(--text-secondary);
-      font-size: 1.1rem;
-      transition: all 0.2s;
+      gap: var(--space-2);
+      font-size: 14px;
+      line-height: 22px;
+      color: var(--encre-2);
 
-      &:hover {
-        background: var(--gradient-main);
-        color: #ffffff;
-        transform: translateY(-3px);
-        border-color: transparent;
+      app-icone {
+        color: var(--ocre);
       }
-    }
-    .footer-divider {
-      height: 1px;
-      background: var(--glass-border);
-      margin: 2rem 0 1.25rem;
-
-      @media (max-width: 640px) {
-        margin: 1.25rem 0 1rem;
-      }
-    }
-    .footer-bottom {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 1rem;
-      font-size: 0.85rem;
-      color: var(--text-muted);
-
-      @media (max-width: 640px) {
-        justify-content: center;
-        text-align: center;
-      }
-    }
-    .font-bold {
-      font-weight: 700;
-    }
-    .footer-offline {
-      font-size: 0.8rem;
-      color: var(--text-warning);
     }
   `],
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -154,6 +169,10 @@ export class FooterComponent implements OnInit {
   currentYear = new Date().getFullYear();
 
   constructor(private api: ApiService) {}
+
+  get lienWhatsApp(): string {
+    return lienWhatsApp(this.profile?.phone);
+  }
 
   ngOnInit(): void {
     this.api.getProfile().subscribe({

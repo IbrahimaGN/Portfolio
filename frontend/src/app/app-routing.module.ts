@@ -8,12 +8,12 @@ import { ProfileComponent } from './pages/profile/profile.component';
 import { ContactComponent } from './pages/contact/contact.component';
 
 const routes: Routes = [
-  // Public Portfolio Pages
-  { path: '', component: HomeComponent, pathMatch: 'full' },
-  { path: 'projects', component: ProjectsComponent },
-  { path: 'skills', component: SkillsComponent },
-  { path: 'profile', component: ProfileComponent },
-  { path: 'contact', component: ContactComponent },
+  // Pages publiques ; « title » devient le titre de l'onglet du navigateur
+  { path: '', component: HomeComponent, pathMatch: 'full', title: 'Ibrahima GNINGUE · Data analyst et développeur full stack' },
+  { path: 'projects', component: ProjectsComponent, title: 'Projets · Ibrahima GNINGUE' },
+  { path: 'skills', component: SkillsComponent, title: 'Compétences · Ibrahima GNINGUE' },
+  { path: 'profile', component: ProfileComponent, title: 'Parcours · Ibrahima GNINGUE' },
+  { path: 'contact', component: ContactComponent, title: 'Contact · Ibrahima GNINGUE' },
 
   // Administration chargée à la demande : /admin/login (public) et back-office protégé
   // par AuthGuard (voir admin/admin-routing.module.ts)

@@ -6,20 +6,21 @@ import { AdminAlertService } from './admin-alert.service';
   selector: 'app-admin-alert',
   template: `
     <div class="admin-alert-zone" role="status" aria-live="polite">
-      <div
-        *ngIf="alertService.alerte$ | async as alerte"
-        class="admin-alert"
-        [class.alert-success]="alerte.succes"
-        [class.alert-danger]="!alerte.succes"
-      >
-        <i [class]="alerte.succes ? 'fa-solid fa-circle-check' : 'fa-solid fa-triangle-exclamation'" aria-hidden="true"></i>
-        <span class="alert-text">{{ alerte.message }}</span>
-        <button type="button" class="alert-close" (click)="alertService.fermer()" aria-label="Fermer la notification">
-          <i class="fa-solid fa-xmark" aria-hidden="true"></i>
-        </button>
-      </div>
+      @if (alertService.alerte$ | async; as alerte) {
+        <div
+          class="admin-alert"
+          [class.alert-success]="alerte.succes"
+          [class.alert-danger]="!alerte.succes"
+          >
+          <app-icone [nom]="alerte.succes ? 'circle-check' : 'triangle-alert'"></app-icone>
+          <span class="alert-text">{{ alerte.message }}</span>
+          <button type="button" class="alert-close" (click)="alertService.fermer()" aria-label="Fermer la notification">
+            <app-icone nom="x"></app-icone>
+          </button>
+        </div>
+      }
     </div>
-  `,
+    `,
   styles: [`
     .admin-alert-zone {
       position: fixed;

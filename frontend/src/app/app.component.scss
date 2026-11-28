@@ -2,19 +2,10 @@
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  padding-top: 5.5rem;
   width: 100%;
-  overflow-x: hidden;
+  overflow-x: clip; /* clip plutôt que hidden : garde la barre de navigation « sticky » */
 
-  @media (max-width: 868px) {
-    padding-top: 4.85rem;
-  }
-
-  @media (max-width: 480px) {
-    padding-top: 4.25rem;
-  }
-
-  /* Administration : pas de navbar fixe à compenser */
+  /* Administration : pas de barre de navigation publique */
   &.admin-mode {
     padding-top: 1.5rem;
 
@@ -24,7 +15,13 @@
   }
 }
 
+/* La barre de navigation est « sticky » : le contenu commence juste en dessous */
 .main-content {
   flex: 1;
   width: 100%;
+  padding-top: var(--space-6);
+}
+
+.admin-mode .main-content {
+  padding-top: 0;
 }

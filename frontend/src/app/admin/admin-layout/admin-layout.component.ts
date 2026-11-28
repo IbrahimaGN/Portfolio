@@ -15,67 +15,69 @@ import { MessagesNonLusService } from '../shared/messages-non-lus.service';
       <aside class="admin-sidebar glass-card">
         <div class="sidebar-header">
           <div class="admin-logo">
-            <span class="logo-badge"><i class="fa-solid fa-bolt"></i></span>
+            <span class="logo-badge"><app-icone nom="zap"></app-icone></span>
             <span class="logo-title">Admin<span class="text-gradient">Panel</span></span>
           </div>
         </div>
-
+    
         <nav class="sidebar-nav">
           <a routerLink="/admin/dashboard" routerLinkActive="active" class="nav-item">
-            <i class="fa-solid fa-chart-pie"></i>
+            <app-icone nom="chart-pie"></app-icone>
             <span>Tableau de bord</span>
           </a>
           <a routerLink="/admin/projects" routerLinkActive="active" class="nav-item">
-            <i class="fa-solid fa-laptop-code"></i>
+            <app-icone nom="laptop"></app-icone>
             <span>Projets</span>
           </a>
           <a routerLink="/admin/skills" routerLinkActive="active" class="nav-item">
-            <i class="fa-solid fa-microchip"></i>
+            <app-icone nom="cpu"></app-icone>
             <span>Compétences</span>
           </a>
           <a routerLink="/admin/experiences" routerLinkActive="active" class="nav-item">
-            <i class="fa-solid fa-timeline"></i>
+            <app-icone nom="briefcase"></app-icone>
             <span>Expériences</span>
           </a>
           <a routerLink="/admin/profile" routerLinkActive="active" class="nav-item">
-            <i class="fa-solid fa-user-gear"></i>
+            <app-icone nom="user-cog"></app-icone>
             <span>Profil & Bio</span>
           </a>
           <a routerLink="/admin/messages" routerLinkActive="active" class="nav-item">
-            <i class="fa-solid fa-inbox"></i>
+            <app-icone nom="inbox"></app-icone>
             <span>Messages</span>
-            <span *ngIf="unreadCount > 0" class="unread-pill" [attr.aria-label]="unreadCount + ' message(s) non lu(s)'">{{ unreadCount }}</span>
+            @if (unreadCount > 0) {
+              <span class="unread-pill" [attr.aria-label]="unreadCount + ' message(s) non lu(s)'">{{ unreadCount }}</span>
+            }
           </a>
           <a routerLink="/admin/password" routerLinkActive="active" class="nav-item">
-            <i class="fa-solid fa-key"></i>
+            <app-icone nom="key-round"></app-icone>
             <span>Mot de passe</span>
           </a>
         </nav>
-
+    
         <div class="sidebar-footer">
           <a routerLink="/" class="nav-item public-link" title="Voir le site public">
-            <i class="fa-solid fa-arrow-up-right-from-square"></i>
+            <app-icone nom="external-link"></app-icone>
             <span>Voir le site</span>
           </a>
           <button type="button" (click)="toggleTheme()" class="nav-item" [attr.aria-label]="isDark ? 'Passer en mode clair' : 'Passer en mode sombre'">
-            <i [class]="isDark ? 'fa-solid fa-sun' : 'fa-solid fa-moon'"></i>
+            <app-icone [nom]="isDark ? 'sun' : 'moon'"></app-icone>
             <span>{{ isDark ? 'Mode clair' : 'Mode sombre' }}</span>
           </button>
           <button type="button" (click)="logout()" class="nav-item logout-btn" title="Se déconnecter">
-            <i class="fa-solid fa-arrow-right-from-bracket"></i>
+            <app-icone nom="log-out"></app-icone>
             <span>Déconnexion</span>
           </button>
         </div>
       </aside>
-
+    
       <!-- MAIN CONTENT -->
       <main class="admin-content">
         <router-outlet></router-outlet>
       </main>
-
+    
       <app-admin-alert></app-admin-alert>
     </div>
-  `,
+    `,
   styles: [`
     .admin-container {
       display: grid;
@@ -130,7 +132,7 @@ import { MessagesNonLusService } from '../shared/messages-non-lus.service';
       height: 2rem;
       border-radius: 0.5rem;
       background: var(--gradient-main);
-      color: #ffffff;
+      color: var(--sur-accent);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -166,7 +168,7 @@ import { MessagesNonLusService } from '../shared/messages-non-lus.service';
       width: 100%;
       text-align: left;
 
-      i {
+      app-icone {
         font-size: 1rem;
         width: 1.25rem;
       }
@@ -178,7 +180,7 @@ import { MessagesNonLusService } from '../shared/messages-non-lus.service';
 
       &.active {
         background: var(--gradient-main);
-        color: #ffffff;
+        color: var(--sur-accent);
         box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
       }
 
@@ -193,7 +195,7 @@ import { MessagesNonLusService } from '../shared/messages-non-lus.service';
     .unread-pill {
       margin-left: auto;
       background: var(--accent-danger);
-      color: #ffffff;
+      color: var(--sur-accent);
       font-size: 0.75rem;
       font-weight: 700;
       padding: 0.15rem 0.5rem;

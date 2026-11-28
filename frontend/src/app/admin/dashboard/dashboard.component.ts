@@ -12,99 +12,109 @@ import { MessagesNonLusService } from '../shared/messages-non-lus.service';
         <h1 class="page-title">Tableau de <span class="text-gradient">Bord</span></h1>
         <p class="page-subtitle">Vue d'ensemble et statistiques de votre portfolio</p>
       </div>
-
+    
       <!-- METRIC STATS -->
       <div class="metrics-grid">
         <div class="metric-card glass-card">
-          <div class="metric-icon projects-icon"><i class="fa-solid fa-laptop-code"></i></div>
+          <div class="metric-icon projects-icon"><app-icone nom="laptop"></app-icone></div>
           <div class="metric-info">
             <span class="metric-count">{{ projectsCount ?? '—' }}</span>
             <span class="metric-label">Projets créés</span>
           </div>
-          <a routerLink="/admin/projects" class="metric-link" aria-label="Gérer les projets"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+          <a routerLink="/admin/projects" class="metric-link" aria-label="Gérer les projets"><app-icone nom="arrow-right"></app-icone></a>
         </div>
-
+    
         <div class="metric-card glass-card">
-          <div class="metric-icon skills-icon"><i class="fa-solid fa-microchip"></i></div>
+          <div class="metric-icon skills-icon"><app-icone nom="cpu"></app-icone></div>
           <div class="metric-info">
             <span class="metric-count">{{ skillsCount ?? '—' }}</span>
             <span class="metric-label">Compétences</span>
           </div>
-          <a routerLink="/admin/skills" class="metric-link" aria-label="Gérer les compétences"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+          <a routerLink="/admin/skills" class="metric-link" aria-label="Gérer les compétences"><app-icone nom="arrow-right"></app-icone></a>
         </div>
-
+    
         <div class="metric-card glass-card">
-          <div class="metric-icon exp-icon"><i class="fa-solid fa-timeline"></i></div>
+          <div class="metric-icon exp-icon"><app-icone nom="briefcase"></app-icone></div>
           <div class="metric-info">
             <span class="metric-count">{{ experiencesCount ?? '—' }}</span>
             <span class="metric-label">Expériences</span>
           </div>
-          <a routerLink="/admin/experiences" class="metric-link" aria-label="Gérer les expériences"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+          <a routerLink="/admin/experiences" class="metric-link" aria-label="Gérer les expériences"><app-icone nom="arrow-right"></app-icone></a>
         </div>
-
+    
         <div class="metric-card glass-card">
-          <div class="metric-icon messages-icon"><i class="fa-solid fa-inbox"></i></div>
+          <div class="metric-icon messages-icon"><app-icone nom="inbox"></app-icone></div>
           <div class="metric-info">
             <span class="metric-count">{{ unreadMessagesCount ?? '—' }}</span>
             <span class="metric-label">Messages non lus</span>
           </div>
-          <a routerLink="/admin/messages" class="metric-link" aria-label="Voir les messages"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+          <a routerLink="/admin/messages" class="metric-link" aria-label="Voir les messages"><app-icone nom="arrow-right"></app-icone></a>
         </div>
       </div>
-
+    
       <!-- QUICK ACTIONS -->
       <div class="quick-actions glass-card">
         <h3>Actions Rapides</h3>
         <div class="actions-buttons-row">
           <a routerLink="/admin/projects" class="btn-primary">
-            <i class="fa-solid fa-plus"></i> Nouveau Projet
+            <app-icone nom="plus"></app-icone> Nouveau Projet
           </a>
           <a routerLink="/admin/skills" class="btn-secondary">
-            <i class="fa-solid fa-plus"></i> Nouvelle Compétence
+            <app-icone nom="plus"></app-icone> Nouvelle Compétence
           </a>
           <a routerLink="/admin/experiences" class="btn-secondary">
-            <i class="fa-solid fa-plus"></i> Nouvelle Expérience
+            <app-icone nom="plus"></app-icone> Nouvelle Expérience
           </a>
           <a routerLink="/admin/profile" class="btn-outline">
-            <i class="fa-solid fa-user-pen"></i> Modifier Profil
+            <app-icone nom="user-pen"></app-icone> Modifier Profil
           </a>
         </div>
       </div>
-
+    
       <!-- RECENT MESSAGES -->
       <div class="recent-messages glass-card">
         <div class="section-title-row">
           <h3>Derniers Messages Reçus</h3>
           <a routerLink="/admin/messages" class="see-all-link">Voir tous les messages</a>
         </div>
-
-        <div *ngIf="messagesError" class="no-messages">
-          <i class="fa-solid fa-triangle-exclamation text-muted"></i>
-          <p>Impossible de charger les messages pour le moment.</p>
-        </div>
-
-        <div *ngIf="!messagesError && recentMessages.length === 0" class="no-messages">
-          <i class="fa-solid fa-inbox text-muted"></i>
-          <p>Aucun message reçu pour le moment.</p>
-        </div>
-
-        <div *ngIf="recentMessages.length > 0" class="messages-list">
-          <div *ngFor="let msg of recentMessages" class="message-row" [class.unread]="!msg.isRead">
-            <div class="msg-avatar">{{ msg.name.charAt(0) }}</div>
-            <div class="msg-details">
-              <div class="msg-header-info">
-                <span class="msg-sender">{{ msg.name }}</span>
-                <span class="msg-email">&lt;{{ msg.email }}&gt;</span>
-                <span class="msg-date">{{ msg.createdAt | date:'short' }}</span>
-              </div>
-              <p class="msg-text">{{ msg.message }}</p>
-            </div>
-            <span *ngIf="!msg.isRead" class="badge badge-cyan">Nouveau</span>
+    
+        @if (messagesError) {
+          <div class="no-messages">
+            <app-icone nom="triangle-alert" class="text-muted"></app-icone>
+            <p>Impossible de charger les messages pour le moment.</p>
           </div>
-        </div>
+        }
+    
+        @if (!messagesError && recentMessages.length === 0) {
+          <div class="no-messages">
+            <app-icone nom="inbox" class="text-muted"></app-icone>
+            <p>Aucun message reçu pour le moment.</p>
+          </div>
+        }
+    
+        @if (recentMessages.length > 0) {
+          <div class="messages-list">
+            @for (msg of recentMessages; track msg.id) {
+              <div class="message-row" [class.unread]="!msg.isRead">
+                <div class="msg-avatar">{{ msg.name.charAt(0) }}</div>
+                <div class="msg-details">
+                  <div class="msg-header-info">
+                    <span class="msg-sender">{{ msg.name }}</span>
+                    <span class="msg-email">&lt;{{ msg.email }}&gt;</span>
+                    <span class="msg-date">{{ msg.createdAt | date:'short' }}</span>
+                  </div>
+                  <p class="msg-text">{{ msg.message }}</p>
+                </div>
+                @if (!msg.isRead) {
+                  <span class="badge badge-cyan">Nouveau</span>
+                }
+              </div>
+            }
+          </div>
+        }
       </div>
     </div>
-  `,
+    `,
   styles: [`
     .dashboard-page {
       display: flex;
@@ -213,7 +223,7 @@ import { MessagesNonLusService } from '../shared/messages-non-lus.service';
       height: 2.25rem;
       border-radius: 50%;
       background: var(--gradient-main);
-      color: #ffffff;
+      color: var(--sur-accent);
       display: flex;
       align-items: center;
       justify-content: center;

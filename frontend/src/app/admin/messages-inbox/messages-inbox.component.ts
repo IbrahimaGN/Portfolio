@@ -15,77 +15,84 @@ import { MessagesNonLusService } from '../shared/messages-non-lus.service';
         </div>
         <span class="badge badge-cyan">{{ unreadCount }} message(s) non lu(s)</span>
       </div>
-
+    
       <!-- MESSAGES LIST -->
       <div class="messages-container">
-        <div *ngIf="loading" class="loading-state">
-          <i class="fa-solid fa-spinner fa-spin"></i> Chargement des messages...
-        </div>
-
-        <div *ngIf="!loading && loadError" class="empty-state glass-card">
-          <i class="fa-solid fa-triangle-exclamation empty-icon"></i>
-          <h3>Messages indisponibles</h3>
-          <p>Impossible de charger les messages pour le moment.</p>
-          <button type="button" (click)="loadMessages()" class="btn-secondary retry-btn"><i class="fa-solid fa-rotate-right"></i> Réessayer</button>
-        </div>
-
-        <div *ngIf="!loading && !loadError && messages.length === 0" class="empty-state glass-card">
-          <i class="fa-solid fa-inbox empty-icon"></i>
-          <h3>Aucun message</h3>
-          <p>Vous n'avez pas encore reçu de message via le formulaire.</p>
-        </div>
-
-        <div *ngIf="!loading && messages.length > 0" class="messages-stack">
-          <div 
-            *ngFor="let msg of messages" 
-            class="message-card glass-card"
-            [class.unread-border]="!msg.isRead"
-          >
-            <div class="message-top">
-              <div class="sender-info">
-                <div class="sender-avatar">{{ msg.name.charAt(0) }}</div>
-                <div>
-                  <h4 class="sender-name">{{ msg.name }}</h4>
-                  <a [href]="lienEmail(msg)" class="sender-email">{{ msg.email }}</a>
+        @if (loading) {
+          <div class="loading-state">
+            <app-icone nom="loader-circle"></app-icone> Chargement des messages...
+          </div>
+        }
+    
+        @if (!loading && loadError) {
+          <div class="empty-state glass-card">
+            <app-icone nom="triangle-alert" class="empty-icon"></app-icone>
+            <h3>Messages indisponibles</h3>
+            <p>Impossible de charger les messages pour le moment.</p>
+            <button type="button" (click)="loadMessages()" class="btn-secondary retry-btn"><app-icone nom="rotate-cw"></app-icone> Réessayer</button>
+          </div>
+        }
+    
+        @if (!loading && !loadError && messages.length === 0) {
+          <div class="empty-state glass-card">
+            <app-icone nom="inbox" class="empty-icon"></app-icone>
+            <h3>Aucun message</h3>
+            <p>Vous n'avez pas encore reçu de message via le formulaire.</p>
+          </div>
+        }
+    
+        @if (!loading && messages.length > 0) {
+          <div class="messages-stack">
+            @for (msg of messages; track msg.id) {
+              <div
+                class="message-card glass-card"
+                [class.unread-border]="!msg.isRead"
+                >
+                <div class="message-top">
+                  <div class="sender-info">
+                    <div class="sender-avatar">{{ msg.name.charAt(0) }}</div>
+                    <div>
+                      <h4 class="sender-name">{{ msg.name }}</h4>
+                      <a [href]="lienEmail(msg)" class="sender-email">{{ msg.email }}</a>
+                    </div>
+                  </div>
+                  <div class="message-meta-actions">
+                    <span class="message-timestamp">{{ msg.createdAt | date:'d MMM y, HH:mm' }}</span>
+                    <button
+                      type="button"
+                      (click)="toggleRead(msg)"
+                      class="icon-action-btn"
+                      [title]="msg.isRead ? 'Marquer comme non lu' : 'Marquer comme lu'"
+                      [attr.aria-label]="msg.isRead ? 'Marquer comme non lu' : 'Marquer comme lu'"
+                      >
+                      <app-icone [nom]="msg.isRead ? 'mail' : 'mail-open'"></app-icone>
+                    </button>
+                    <button type="button" (click)="deleteMessage(msg.id!)" class="icon-action-btn delete" title="Supprimer définitivement" [attr.aria-label]="'Supprimer définitivement le message de ' + msg.name">
+                      <app-icone nom="trash-2"></app-icone>
+                    </button>
+                  </div>
+                </div>
+                @if (msg.subject) {
+                  <div class="message-subject-line">
+                    <span class="subject-label">Sujet:</span>
+                    <span class="subject-text">{{ msg.subject }}</span>
+                  </div>
+                }
+                <div class="message-body">
+                  <p>{{ msg.message }}</p>
+                </div>
+                <div class="message-reply-row">
+                  <a [href]="lienReponse(msg)" class="btn-secondary reply-btn">
+                    <app-icone nom="reply"></app-icone> Répondre par Email
+                  </a>
                 </div>
               </div>
-
-              <div class="message-meta-actions">
-                <span class="message-timestamp">{{ msg.createdAt | date:'d MMM y, HH:mm' }}</span>
-                <button
-                  type="button"
-                  (click)="toggleRead(msg)"
-                  class="icon-action-btn"
-                  [title]="msg.isRead ? 'Marquer comme non lu' : 'Marquer comme lu'"
-                  [attr.aria-label]="msg.isRead ? 'Marquer comme non lu' : 'Marquer comme lu'"
-                >
-                  <i [class]="msg.isRead ? 'fa-regular fa-envelope' : 'fa-solid fa-envelope-open text-cyan-400'" aria-hidden="true"></i>
-                </button>
-                <button type="button" (click)="deleteMessage(msg.id!)" class="icon-action-btn delete" title="Supprimer définitivement" [attr.aria-label]="'Supprimer définitivement le message de ' + msg.name">
-                  <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
-                </button>
-              </div>
-            </div>
-
-            <div *ngIf="msg.subject" class="message-subject-line">
-              <span class="subject-label">Sujet:</span>
-              <span class="subject-text">{{ msg.subject }}</span>
-            </div>
-
-            <div class="message-body">
-              <p>{{ msg.message }}</p>
-            </div>
-
-            <div class="message-reply-row">
-              <a [href]="lienReponse(msg)" class="btn-secondary reply-btn">
-                <i class="fa-solid fa-reply"></i> Répondre par Email
-              </a>
-            </div>
+            }
           </div>
-        </div>
+        }
       </div>
     </div>
-  `,
+    `,
   styles: [`
     .manager-page { display: flex; flex-direction: column; gap: 1.5rem; }
     .page-heading-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
@@ -111,7 +118,7 @@ import { MessagesNonLusService } from '../shared/messages-non-lus.service';
       height: 2.75rem;
       border-radius: 50%;
       background: var(--gradient-main);
-      color: #ffffff;
+      color: var(--sur-accent);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -136,7 +143,7 @@ import { MessagesNonLusService } from '../shared/messages-non-lus.service';
       color: var(--text-secondary);
       transition: all 0.2s;
       &:hover { color: var(--accent-primary); border-color: var(--accent-primary); }
-      &.delete:hover { background: var(--accent-danger); color: #fff; border-color: transparent; }
+      &.delete:hover { background: var(--accent-danger); color: var(--sur-accent); border-color: transparent; }
     }
     .message-subject-line {
       display: flex;

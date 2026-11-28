@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
 import { AdminRoutingModule } from './admin-routing.module';
+import { SharedModule } from '../shared/shared.module';
 
 import { AdminLoginComponent } from './login/login.component';
 import { AdminLayoutComponent } from './admin-layout/admin-layout.component';
@@ -35,6 +36,7 @@ import { AdminAlertComponent } from './shared/admin-alert.component';
   imports: [
     CommonModule,
     FormsModule,
+    SharedModule,
     AdminRoutingModule
   ]
 })

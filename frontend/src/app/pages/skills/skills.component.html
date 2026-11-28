@@ -1,90 +1,76 @@
-<div class="skills-page animate-fade-in">
-  <!-- PAGE HEADER -->
-  <div class="page-header">
-    <span class="badge"><i class="fa-solid fa-microchip"></i> Expertise</span>
-    <h1 class="page-title">Mes <span class="text-gradient">Compétences Techniques</span></h1>
-    <p class="page-description">
-      Panorama des technologies, frameworks et méthodologies que j'utilise pour concevoir des applications web et logicielles fiables.
-    </p>
-  </div>
+<header class="entete-page">
+  <h1 class="titre-1">Compétences</h1>
+  <p class="texte-intro">Les outils et les langages que j'utilise, regroupés par domaine, avec le niveau que je leur attribue.</p>
+</header>
 
-  <!-- CATEGORY FILTER PILLS -->
-  <div class="filter-wrapper glass-card">
-    <div class="categories-list">
-      <button 
-        *ngFor="let cat of categories" 
-        (click)="selectedCategory = cat"
-        class="category-pill"
-        [class.active]="selectedCategory === cat"
-      >
-        {{ cat }}
-      </button>
-    </div>
-  </div>
+<div class="onglets filtres" role="group" aria-label="Filtrer par domaine">
+  @for (cat of categories; track cat) {
+    <button type="button" class="onglet" (click)="choisirCategorie(cat)" [attr.aria-pressed]="selectedCategory === cat">{{ cat }}</button>
+  }
+</div>
 
-  <!-- CONTENU HORS LIGNE (API injoignable : compétences de repli) -->
-  <div *ngIf="!loading && horsLigne" class="status-banner" role="status">
-    <i class="fa-solid fa-wifi" aria-hidden="true"></i>
+<!-- CONTENU HORS LIGNE (API injoignable : compétences de repli) -->
+@if (!loading && horsLigne) {
+  <div class="status-banner" role="status">
+    <app-icone nom="wifi-off" [taille]="18"></app-icone>
     <span>Contenu hors ligne : impossible de joindre le serveur, une sélection enregistrée de compétences est affichée.</span>
   </div>
+}
 
-  <!-- LOADING SPINNER -->
-  <div *ngIf="loading" class="loading-container">
-    <div class="spinner"></div>
-    <p>Chargement des compétences...</p>
+@if (loading) {
+  <p class="etat-chargement" role="status">
+    <app-icone nom="loader-circle" [taille]="18"></app-icone>Chargement des compétences
+  </p>
+}
+
+@if (!loading && skills.length === 0) {
+  <div class="etat-vide">
+    <p class="titre-3">Aucune compétence publiée pour le moment</p>
   </div>
+}
 
-  <!-- SKILLS GRID -->
-  <div *ngIf="!loading" class="skills-grid">
-    <div *ngFor="let skill of filteredSkills" class="skill-card glass-card-interactive">
-      <div class="skill-header">
-        <div class="skill-icon-wrapper">
-          <i class="fa-solid fa-code"></i>
-        </div>
-        <div class="skill-titles">
-          <h3 class="skill-title">{{ skill.name }}</h3>
-          <span class="skill-badge">{{ skill.category }}</span>
-        </div>
-        <div class="skill-level-text">
-          <span class="skill-percent">{{ skill.level }}%</span>
-          <span class="skill-grade">{{ getLevelLabel(skill.level) }}</span>
-        </div>
+@if (!loading) {
+  @for (groupe of groupes; track groupe.categorie; let i = $index) {
+    <section class="groupe" [attr.aria-labelledby]="'groupe-' + i">
+      <div class="groupe-entete">
+        <h2 class="titre-2" [id]="'groupe-' + i">{{ groupe.categorie }}</h2>
+        <span class="meta">{{ groupe.competences.length }} {{ groupe.competences.length > 1 ? 'compétences' : 'compétence' }}</span>
       </div>
+      <ul class="competences">
+        @for (skill of groupe.competences; track skill.id ?? skill.name) {
+          <li class="competence">
+            <div class="competence-ligne">
+              <span class="competence-nom">{{ skill.name }}</span>
+              <span class="meta">{{ libelleNiveau(skill.level) }}</span>
+            </div>
+            <!-- Barre décorative : le niveau est donné en toutes lettres juste au-dessus -->
+            <div class="jauge" aria-hidden="true"><span [style.width.%]="skill.level"></span></div>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+}
 
-      <!-- Animated Progress bar -->
-      <div class="skill-bar-track">
-        <div 
-          class="skill-bar-fill"
-          [style.width.%]="skill.level"
-        ></div>
-      </div>
+<!-- MÉTHODES DE TRAVAIL -->
+<section class="section methodes" aria-labelledby="titre-methodes">
+  <h2 class="titre-2" id="titre-methodes">Méthodes de travail</h2>
+  <dl class="methodes-liste">
+    <div>
+      <dt>Code et tests</dt>
+      <dd>Tests automatisés, architecture découplée et code lisible par l'équipe qui le reprend.</dd>
     </div>
-  </div>
-
-  <!-- HIGHLIGHTS / METHODOLOGIES SECTION -->
-  <div class="methodologies-section glass-card">
-    <h2 class="section-title text-gradient">Méthodologies & Bonnes Pratiques</h2>
-    <div class="methodologies-grid">
-      <div class="methodology-item">
-        <div class="methodology-icon"><i class="fa-solid fa-vial-circle-check"></i></div>
-        <h3>Clean Code & Tests</h3>
-        <p>Développement piloté par les tests (TDD), architecture découplée et code maintenable.</p>
-      </div>
-      <div class="methodology-item">
-        <div class="methodology-icon"><i class="fa-solid fa-cubes"></i></div>
-        <h3>Architecture Modulaire</h3>
-        <p>Micro-services, API RESTful, state management réactif et conteneurisation Docker.</p>
-      </div>
-      <div class="methodology-item">
-        <div class="methodology-icon"><i class="fa-solid fa-shield-halved"></i></div>
-        <h3>Sécurité & Performance</h3>
-        <p>Authentification JWT sécurisée, protection CSRF/XSS, optimisation du bundle web et CDN.</p>
-      </div>
-      <div class="methodology-item">
-        <div class="methodology-icon"><i class="fa-solid fa-users-gear"></i></div>
-        <h3>Agilité & DevOps</h3>
-        <p>Intégration et déploiement continus (CI/CD), Git Flow, revues de code et travail collaboratif.</p>
-      </div>
+    <div>
+      <dt>Architecture modulaire</dt>
+      <dd>Microservices, API REST, gestion d'état réactive et conteneurs Docker.</dd>
     </div>
-  </div>
-</div>
+    <div>
+      <dt>Sécurité et performance</dt>
+      <dd>Authentification JWT, protection contre les failles CSRF et XSS, bundle web allégé et CDN.</dd>
+    </div>
+    <div>
+      <dt>Agilité et DevOps</dt>
+      <dd>Intégration et déploiement continus, Git Flow, revues de code et travail en équipe.</dd>
+    </div>
+  </dl>
+</section>

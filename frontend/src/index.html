@@ -1,22 +1,37 @@
 <!doctype html>
-<html lang="fr" class="dark">
+<html lang="fr">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <base href="/">
-    <title>Ibrahima GNINGUE | Développeur Full Stack & Data Specialist (Data Engineer / Scientist / Analyst & BI)</title>
-    <meta name="description" content="Portfolio professionnel d'Ibrahima GNINGUE - Développeur Full Stack, Data Analyst, Data Engineer, Data Scientist et Expert Business Intelligence & Power BI.">
+    <title>Ibrahima GNINGUE · Data analyst et développeur full stack</title>
+    <meta name="description" content="Ibrahima GNINGUE, data analyst et développeur full stack à Dakar. Tableaux de bord Power BI, pipelines de données et applications web : projets, compétences, parcours et contact.">
+    <meta name="theme-color" content="#F4F5F7" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0E1115" media="(prefers-color-scheme: dark)">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
 
-    <!-- Google Fonts: Inter, Plus Jakarta Sans, JetBrains Mono -->
+    <!-- Thème appliqué avant le démarrage d'Angular (pas de flash) : choix enregistré
+         par ThemeService (clé portfolio-theme), sinon préférence du système -->
+    <script>
+      (function () {
+        var sombre;
+        try {
+          var choix = localStorage.getItem('portfolio-theme');
+          if (choix === 'dark' || choix === 'light') sombre = choix === 'dark';
+        } catch (e) {}
+        if (sombre === undefined) {
+          sombre = !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        }
+        if (sombre) document.documentElement.classList.add('dark');
+      })();
+    </script>
+
+    <!-- Google Fonts : Schibsted Grotesk (titres), IBM Plex Sans (texte), IBM Plex Mono (données) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-
-    <!-- FontAwesome 6 Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;600&family=Schibsted+Grotesk:wght@600&display=swap" rel="stylesheet">
   </head>
-  <body class="bg-slate-950 text-slate-100 antialiased selection:bg-indigo-500 selection:text-white">
+  <body>
     <app-root></app-root>
   </body>
 </html>

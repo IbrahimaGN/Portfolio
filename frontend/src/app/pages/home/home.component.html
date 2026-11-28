@@ -1,212 +1,162 @@
-<div class="home-container animate-fade-in">
-  <!-- HERO SECTION -->
-  <section class="hero-section">
-    <div class="hero-glow"></div>
-    <div class="hero-content">
-      <!-- Status Badge -->
-      <div class="status-badge-container">
-        <span class="badge-glow badge-success">
-          <span class="pulse-dot"></span>
-          {{ profile?.status || 'Disponible pour nouveaux projets & opportunités' }}
-        </span>
-      </div>
-
-      <!-- API injoignable : les informations affichées sont celles enregistrées dans le site -->
-      <div *ngIf="erreurProfil" class="status-banner" role="status" style="margin-bottom: 1.25rem;">
-        <i class="fa-solid fa-wifi" aria-hidden="true"></i>
-        <span>Contenu hors ligne : les informations de profil n'ont pas pu être actualisées.</span>
-      </div>
-
-      <div class="hero-grid">
-        <div class="hero-text">
-          <h2 class="hero-greeting">Bonjour, je suis</h2>
-          <h1 class="hero-name">{{ profile?.fullName || 'Alexandre Dupont' }}</h1>
-          <h3 class="hero-title text-gradient">{{ profile?.title || 'Développeur Full Stack & Architecte Cloud' }}</h3>
-          
-          <p class="hero-bio">
-            {{ profile?.bio || 'Passionné par la conception d’applications web et mobiles modernes, scalables et ultra-rapides. Spécialisé en Développement Data/BI & Développement web et Mobile.' }}
-          </p>
-
-          <div class="hero-cta">
-            <a routerLink="/projects" class="btn-primary">
-              <i class="fa-solid fa-laptop-code"></i> Explorer mes projets
-            </a>
-            <button *ngIf="profile?.cvUrl" (click)="downloadCv()" class="btn-secondary" style="cursor: pointer; border: none;">
-              <i class="fa-solid fa-file-arrow-down"></i> Télécharger CV
-            </button>
-            <a routerLink="/contact" class="btn-outline">
-              <i class="fa-solid fa-paper-plane"></i> Me contacter
-            </a>
-          </div>
-
-          <!-- Social Quick Links -->
-          <div class="hero-socials">
-            <a *ngIf="profile?.githubUrl" [href]="profile?.githubUrl" target="_blank" rel="noopener noreferrer" class="social-btn" title="GitHub">
-              <i class="fa-brands fa-github"></i>
-            </a>
-            <a *ngIf="profile?.linkedinUrl" [href]="profile?.linkedinUrl" target="_blank" rel="noopener noreferrer" class="social-btn" title="LinkedIn">
-              <i class="fa-brands fa-linkedin-in"></i>
-            </a>
-            <a href="https://wa.me/221785187505" target="_blank" rel="noopener noreferrer" class="social-btn" title="WhatsApp">
-              <i class="fa-brands fa-whatsapp"></i>
-            </a>
-            <a *ngIf="profile?.twitterUrl" [href]="profile?.twitterUrl" target="_blank" rel="noopener noreferrer" class="social-btn" title="Twitter">
-              <i class="fa-brands fa-x-twitter"></i>
-            </a>
-            <a *ngIf="profile?.email" [href]="'mailto:' + profile?.email" class="social-btn" title="Email">
-              <i class="fa-solid fa-envelope"></i>
-            </a>
-          </div>
-        </div>
-
-        <div class="hero-visual">
-          <div class="avatar-card glass-card">
-            <div class="avatar-wrapper">
-              <img 
-                [src]="profile?.avatarUrl || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=500&auto=format&fit=crop&q=80'" 
-                alt="Avatar" 
-                class="avatar-img"
-              />
-              <div class="avatar-backdrop"></div>
-            </div>
-            <div class="avatar-info">
-              <div class="avatar-location">
-                <i class="fa-solid fa-location-dot text-gradient"></i>
-                <span>{{ profile?.location || 'Paris, France / Remote' }}</span>
-              </div>
-              <div class="avatar-exp">
-                <span class="badge badge-cyan">Khalil DevData Pro</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+<!-- OUVERTURE : nom, métier, présentation, deux actions, liens et photo -->
+<section class="ouverture" aria-labelledby="accueil-nom">
+  <!-- API injoignable : les informations affichées sont celles enregistrées dans le site -->
+  @if (erreurProfil) {
+    <div class="status-banner bandeau" role="status">
+      <app-icone nom="wifi-off" [taille]="18"></app-icone>
+      <span>Contenu hors ligne : les informations de profil n'ont pas pu être actualisées.</span>
     </div>
+  }
+
+  <div class="ouverture-grille">
+    <div class="ouverture-texte">
+      @if (statut; as s) {
+        <p class="statut">
+          @if (s.disponible) {
+            <span class="etiquette etiquette-succes">Disponible</span>
+          }
+          @if (s.texte) {
+            <span class="petit">{{ s.texte }}</span>
+          }
+        </p>
+      }
+
+      <h1 class="titre-hero" id="accueil-nom">{{ nom }}</h1>
+      <p class="metier">{{ metier }}</p>
+
+      @if (profile?.bio) {
+        <p class="texte bio">{{ profile?.bio }}</p>
+      }
+
+      <div class="actions">
+        <a routerLink="/projects" class="bouton bouton-principal">Voir les projets</a>
+        @if (profile?.cvUrl) {
+          <button type="button" (click)="downloadCv()" class="bouton bouton-secondaire">
+            <app-icone nom="file-down" [taille]="18"></app-icone>Télécharger le CV
+          </button>
+        } @else {
+          <a routerLink="/contact" class="bouton bouton-secondaire">Me contacter</a>
+        }
+      </div>
+
+      <ul class="reseaux" aria-label="Me retrouver en ligne">
+        @if (profile?.githubUrl) {
+          <li>
+            <a [href]="profile?.githubUrl" target="_blank" rel="noopener noreferrer" class="bouton bouton-icone" aria-label="GitHub (nouvel onglet)">
+              <app-icone nom="github"></app-icone>
+            </a>
+          </li>
+        }
+        @if (profile?.linkedinUrl) {
+          <li>
+            <a [href]="profile?.linkedinUrl" target="_blank" rel="noopener noreferrer" class="bouton bouton-icone" aria-label="LinkedIn (nouvel onglet)">
+              <app-icone nom="linkedin"></app-icone>
+            </a>
+          </li>
+        }
+        @if (profile?.email) {
+          <li>
+            <a [href]="'mailto:' + profile?.email" class="bouton bouton-icone" [attr.aria-label]="'Écrire à ' + profile?.email">
+              <app-icone nom="mail"></app-icone>
+            </a>
+          </li>
+        }
+        <li>
+          <a [href]="lienWhatsApp" target="_blank" rel="noopener noreferrer" class="bouton bouton-icone" aria-label="WhatsApp (nouvel onglet)">
+            <app-icone nom="whatsapp"></app-icone>
+          </a>
+        </li>
+        @if (profile?.twitterUrl) {
+          <li>
+            <a [href]="profile?.twitterUrl" target="_blank" rel="noopener noreferrer" class="bouton bouton-icone" aria-label="X (nouvel onglet)">
+              <app-icone nom="logo-x"></app-icone>
+            </a>
+          </li>
+        }
+      </ul>
+
+      @if (profile?.location) {
+        <p class="lieu meta">
+          <app-icone nom="map-pin" [taille]="16"></app-icone>{{ profile?.location }}
+        </p>
+      }
+    </div>
+
+    @if (profile?.avatarUrl) {
+      <img class="photo" [src]="profile?.avatarUrl" [alt]="libellePhoto" width="320" height="320" />
+    } @else {
+      <!-- Sans photo : initiales en HTML, qui suivent le thème et la police du site -->
+      <div class="photo photo-repli" role="img" [attr.aria-label]="libelleInitiales">{{ initiales }}</div>
+    }
+  </div>
+</section>
+
+<!-- CHIFFRES : comptés dans les données de l'API, jamais saisis à la main -->
+@if (chiffres.length) {
+  <section class="section-creux chiffres" aria-label="En chiffres">
+    <dl class="chiffres-liste">
+      @for (c of chiffres; track c.libelle) {
+        <div class="chiffres-element">
+          <dt class="libelle">{{ c.libelle }}</dt>
+          <dd class="chiffre">{{ c.valeur }}</dd>
+        </div>
+      }
+    </dl>
   </section>
+}
 
-  <!-- KEY STATS SECTION -->
-  <section class="stats-section">
-    <div class="stats-grid">
-      <div *ngFor="let stat of stats" class="stat-card glass-card">
-        <div class="stat-icon">
-          <i [class]="stat.icon"></i>
-        </div>
-        <div class="stat-info">
-          <div class="stat-value text-gradient">{{ stat.value }}</div>
-          <div class="stat-label">{{ stat.label }}</div>
-        </div>
-      </div>
-    </div>
-  </section>
+<!-- PROJETS MIS EN AVANT -->
+<section class="section" aria-labelledby="titre-projets">
+  <div class="section-entete">
+    <h2 class="titre-2" id="titre-projets">Projets mis en avant</h2>
+    <a routerLink="/projects" class="bouton bouton-lien">Tous les projets<app-icone nom="arrow-right" [taille]="16"></app-icone></a>
+  </div>
 
-  <!-- FEATURED PROJECTS SECTION -->
-  <section class="section-featured-projects">
-    <div class="section-header">
-      <div class="section-badge">
-        <span class="badge"><i class="fa-solid fa-star"></i> Showcase</span>
-      </div>
-      <h2 class="section-title">Projets <span class="text-gradient">En Vedette</span></h2>
-      <p class="section-subtitle">Découvrez une sélection de mes réalisations les plus marquantes.</p>
-    </div>
-
-    <div *ngIf="erreurProjets" class="status-banner status-error" role="status">
-      <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+  @if (erreurProjets) {
+    <div class="status-banner status-error" role="status">
+      <app-icone nom="triangle-alert" [taille]="18"></app-icone>
       <span>Impossible de charger les projets pour le moment.</span>
     </div>
+  }
 
-    <div class="projects-grid">
-      <div *ngFor="let project of featuredProjects" class="project-card glass-card-interactive">
-        <div class="project-image-container">
-          <img 
-            [src]="project.coverImage || 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=600&auto=format&fit=crop&q=80'" 
-            [alt]="project.title" 
-            class="project-image"
-          />
-          <div class="project-overlay">
-            <a *ngIf="project.demoUrl" [href]="project.demoUrl" target="_blank" rel="noopener noreferrer" class="overlay-btn" title="Voir la démo en direct">
-              <i class="fa-solid fa-arrow-up-right-from-square"></i>
-            </a>
-            <a *ngIf="project.githubUrl" [href]="project.githubUrl" target="_blank" rel="noopener noreferrer" class="overlay-btn" title="Code source GitHub">
-              <i class="fa-brands fa-github"></i>
-            </a>
-          </div>
-          <span class="project-category-badge">{{ project.category }}</span>
-        </div>
+  @if (featuredProjects.length) {
+    <ul class="grille-cartes">
+      @for (project of featuredProjects; track project.id ?? project.slug) {
+        <li><app-carte-projet [projet]="project" [lienVersProjets]="true"></app-carte-projet></li>
+      }
+    </ul>
+  }
+</section>
 
-        <div class="project-body">
-          <h3 class="project-title">{{ project.title }}</h3>
-          <p class="project-summary">{{ project.summary }}</p>
+<!-- COMPÉTENCES PRINCIPALES -->
+<section class="section section-creux" aria-labelledby="titre-competences">
+  <div class="section-entete">
+    <h2 class="titre-2" id="titre-competences">Compétences principales</h2>
+    <a routerLink="/skills" class="bouton bouton-lien">Toutes les compétences<app-icone nom="arrow-right" [taille]="16"></app-icone></a>
+  </div>
 
-          <div class="project-tags">
-            <span *ngFor="let tag of project.tags" class="tag-pill">{{ tag }}</span>
-          </div>
-
-          <div class="project-footer">
-            <a routerLink="/projects" class="project-link">
-              En savoir plus <i class="fa-solid fa-arrow-right"></i>
-            </a>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="section-cta">
-      <a routerLink="/projects" class="btn-primary">
-        Voir tous les projets ({{ featuredProjects.length }}+) <i class="fa-solid fa-arrow-right"></i>
-      </a>
-    </div>
-  </section>
-
-  <!-- SKILLS PREVIEW SECTION -->
-  <section class="section-skills-preview">
-    <div class="section-header">
-      <div class="section-badge">
-        <span class="badge"><i class="fa-solid fa-microchip"></i> Stack Technique</span>
-      </div>
-      <h2 class="section-title">Compétences & <span class="text-gradient">Technologies</span></h2>
-      <p class="section-subtitle">Technologies de pointe utilisées au quotidien pour créer des solutions robustes.</p>
-    </div>
-
-    <div *ngIf="erreurCompetences" class="status-banner status-error" role="status">
-      <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+  @if (erreurCompetences) {
+    <div class="status-banner status-error" role="status">
+      <app-icone nom="triangle-alert" [taille]="18"></app-icone>
       <span>Impossible de charger les compétences pour le moment.</span>
     </div>
+  }
 
-    <div class="skills-grid">
-      <div *ngFor="let skill of featuredSkills" class="skill-card glass-card">
-        <div class="skill-top">
-          <div class="skill-icon-circle">
-            <i class="fa-solid fa-code"></i>
-          </div>
-          <div class="skill-meta">
-            <span class="skill-name">{{ skill.name }}</span>
-            <span class="skill-category">{{ skill.category }}</span>
-          </div>
-          <span class="skill-percentage">{{ skill.level }}%</span>
-        </div>
-        <div class="progress-bar-bg">
-          <div class="progress-bar-fill" [style.width.%]="skill.level"></div>
-        </div>
-      </div>
-    </div>
+  @if (featuredSkills.length) {
+    <ul class="competences">
+      @for (skill of featuredSkills; track skill.id ?? skill.name) {
+        <li class="competence">
+          <span class="competence-nom">{{ skill.name }}</span>
+          <span class="meta">{{ skill.category }} · {{ libelleNiveau(skill.level) }}</span>
+        </li>
+      }
+    </ul>
+  }
+</section>
 
-    <div class="section-cta">
-      <a routerLink="/skills" class="btn-secondary">
-        Explorer toutes les compétences <i class="fa-solid fa-arrow-right"></i>
-      </a>
-    </div>
-  </section>
-
-  <!-- CTA CONTACT BANNER -->
-  <section class="cta-banner glass-card">
-    <div class="cta-text">
-      <h2 class="cta-title">Vous avez un projet en tête ?</h2>
-      <p class="cta-subtitle">Discutons de vos besoins et transformons vos idées en applications performantes.</p>
-    </div>
-    <div class="cta-action">
-      <a routerLink="/contact" class="btn-primary">
-        <i class="fa-solid fa-comments"></i> Démarrer une conversation
-      </a>
-    </div>
-  </section>
-</div>
+<!-- APPEL AU CONTACT -->
+<section class="section contact" aria-labelledby="titre-contact">
+  <h2 class="titre-2" id="titre-contact">Un poste ou une mission en data</h2>
+  <p class="texte">Décrivez le contexte, le besoin et le délai en quelques lignes. Je réponds sous 48 heures ouvrées.</p>
+  <a routerLink="/contact" class="bouton bouton-principal">Écrire un message</a>
+</section>
