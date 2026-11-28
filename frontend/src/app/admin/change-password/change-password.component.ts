@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { NgForm } from '@angular/forms';
 import { AuthService } from '../../services/auth.service';
 import { AdminAlertService } from '../shared/admin-alert.service';
@@ -100,7 +100,9 @@ const OCTETS_MAX = 72; // limite de bcrypt, en octets UTF-8 (accents et emojis c
       .password-card { padding: 1.25rem 1rem; }
       .form-actions .btn-primary { width: 100%; }
     }
-  `]
+  `],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false
 })
 export class ChangePasswordComponent {
   motDePasseActuel = '';

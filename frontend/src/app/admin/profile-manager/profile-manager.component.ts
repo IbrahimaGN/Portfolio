@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { NgForm } from '@angular/forms';
 import { ApiService } from '../../services/api.service';
 import { Profile } from '../../core/models/portfolio.models';
@@ -292,7 +292,9 @@ import { AdminAlertService } from '../shared/admin-alert.service';
     }
     .section-subheading { font-size: 1.05rem; font-weight: 700; }
     .form-actions { display: flex; justify-content: flex-end; padding-top: 1rem; border-top: 1px solid var(--glass-border); }
-  `]
+  `],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false
 })
 export class ProfileManagerComponent implements OnInit {
   profile: Profile = {

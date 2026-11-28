@@ -1,4 +1,4 @@
-import { Component, HostListener, OnInit } from '@angular/core';
+import { Component, HostListener, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { NgForm } from '@angular/forms';
 import { ApiService } from '../../services/api.service';
 import { Experience } from '../../core/models/portfolio.models';
@@ -458,7 +458,9 @@ import { AdminAlertService } from '../shared/admin-alert.service';
     .checkbox-label { display: flex; align-items: center; gap: 0.5rem; cursor: pointer; font-size: 0.85rem; }
     .modal-actions { display: flex; justify-content: flex-end; gap: 0.75rem; padding-top: 1rem; border-top: 1px solid var(--glass-border); }
     .state-box { padding: 1.5rem; text-align: center; color: var(--text-muted); display: flex; flex-direction: column; align-items: center; gap: 0.75rem; }
-  `]
+  `],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false
 })
 export class ExperiencesManagerComponent implements OnInit {
   experiences: Experience[] = [];

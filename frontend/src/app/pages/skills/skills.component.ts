@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ApiService } from '../../services/api.service';
 import { Skill } from '../../core/models/portfolio.models';
 import { CATEGORIES_COMPETENCES } from '../../core/constants/categories';
@@ -6,7 +6,9 @@ import { CATEGORIES_COMPETENCES } from '../../core/constants/categories';
 @Component({
   selector: 'app-skills',
   templateUrl: './skills.component.html',
-  styleUrls: ['./skills.component.scss']
+  styleUrls: ['./skills.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false
 })
 export class SkillsComponent implements OnInit {
   skills: Skill[] = [];

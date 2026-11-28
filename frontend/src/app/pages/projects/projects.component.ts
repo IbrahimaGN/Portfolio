@@ -1,4 +1,4 @@
-import { Component, HostListener, OnInit } from '@angular/core';
+import { Component, HostListener, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ApiService } from '../../services/api.service';
 import { Project } from '../../core/models/portfolio.models';
 import { CATEGORIES_PROJETS } from '../../core/constants/categories';
@@ -6,7 +6,9 @@ import { CATEGORIES_PROJETS } from '../../core/constants/categories';
 @Component({
   selector: 'app-projects',
   templateUrl: './projects.component.html',
-  styleUrls: ['./projects.component.scss']
+  styleUrls: ['./projects.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false
 })
 export class ProjectsComponent implements OnInit {
   projects: Project[] = [];

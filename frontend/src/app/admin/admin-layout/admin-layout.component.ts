@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { AuthService } from '../../services/auth.service';
@@ -238,7 +238,9 @@ import { MessagesNonLusService } from '../shared/messages-non-lus.service';
       width: 100%;
       overflow-x: hidden;
     }
-  `]
+  `],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false
 })
 export class AdminLayoutComponent implements OnInit, OnDestroy {
   unreadCount = 0;

@@ -17,8 +17,8 @@ import { AdminAlertComponent } from './shared/admin-alert.component';
 
 // Module d'administration chargé à la demande (route /admin) : son code n'est plus
 // embarqué dans le bundle du site public. La page de connexion en fait partie car
-// elle ne sert qu'aux administrateurs ; HttpClientModule n'est volontairement pas
-// réimporté ici pour conserver l'intercepteur JWT déclaré dans AppModule.
+// elle ne sert qu'aux administrateurs. Ne pas redéclarer provideHttpClient ici : le module
+// doit utiliser le HttpClient racine d'AppModule, qui porte l'intercepteur JWT.
 @NgModule({
   declarations: [
     AdminLoginComponent,

@@ -4,9 +4,9 @@
 
 ### Data Analyst • Développeur Full Stack • Business Intelligence
 
-[![Angular](https://img.shields.io/badge/Angular-17-DD0031?style=for-the-badge&logo=angular&logoColor=white)](https://angular.io/)
-[![Node.js](https://img.shields.io/badge/Node.js-18-339933?style=for-the-badge&logo=node.js&logoColor=white)](https://nodejs.org/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Angular](https://img.shields.io/badge/Angular-22-DD0031?style=for-the-badge&logo=angular&logoColor=white)](https://angular.io/)
+[![Node.js](https://img.shields.io/badge/Node.js-22_%7C_24-339933?style=for-the-badge&logo=node.js&logoColor=white)](https://nodejs.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-15-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)](https://postgresql.org/)
 [![Prisma](https://img.shields.io/badge/Prisma-5-2D3748?style=for-the-badge&logo=prisma&logoColor=white)](https://prisma.io/)
 [![Docker](https://img.shields.io/badge/Docker-✓-2496ED?style=for-the-badge&logo=docker&logoColor=white)](https://docker.com/)
@@ -39,7 +39,7 @@
 
 ## 🎯 Aperçu du Projet
 
-Portfolio professionnel moderne développé en **Angular 17** (frontend) et **Node.js / Express** (backend), avec une base de données **PostgreSQL** gérée par **Prisma ORM**. Il présente mon parcours, mes compétences, mes 19 projets réels GitHub et inclut un **panneau d'administration complet** pour gérer dynamiquement tout le contenu.
+Portfolio professionnel moderne développé en **Angular 22** (frontend) et **Node.js / Express** (backend), avec une base de données **PostgreSQL** gérée par **Prisma ORM**. Il présente mon parcours, mes compétences, mes 19 projets réels GitHub et inclut un **panneau d'administration complet** pour gérer dynamiquement tout le contenu.
 
 > 💡 Le projet est **entièrement déployable gratuitement** sur Neon (base de données), Render (backend) et Vercel (frontend) — sans aucune carte bancaire requise.
 
@@ -50,8 +50,8 @@ Portfolio professionnel moderne développé en **Angular 17** (frontend) et **No
 ### Frontend
 | Technologie | Version | Rôle |
 |---|---|---|
-| **Angular** | 17 | Framework SPA principal |
-| **TypeScript** | 5.x | Typage statique |
+| **Angular** | 22.3 | Framework SPA principal (NgModule, zone.js 0.15, builder `application` / esbuild) |
+| **TypeScript** | 6.0 | Typage statique |
 | **SCSS** | — | Styles & animations |
 | **Angular Router** | — | Navigation SPA avec Guards |
 | **RxJS** | — | Gestion des états & streams HTTP |
@@ -127,7 +127,7 @@ Portfolio/
 │       │   └── index.js            # Router principal
 │       └── server.js               # Point d'entrée Express
 │
-├── 🌐 frontend/                    # Application Angular 17
+├── 🌐 frontend/                    # Application Angular 22
 │   └── src/
 │       ├── app/
 │       │   ├── admin/              # Panneau d'administration (protégé)
@@ -166,9 +166,9 @@ Portfolio/
 ## 📌 Prérequis
 
 - [Node.js](https://nodejs.org/) `22.x` pour le backend (champ `engines` de `backend/package.json`, image Docker `node:22-slim`, Render)
-  - le frontend (Angular 16) n'est officiellement supporté que sur Node 16/18 : son image Docker reste en `node:18-alpine` en attendant la migration d'Angular
+- Node.js `24.x` pour le frontend (champ `engines` de `frontend/package.json`, image Docker `node:24-alpine`, Vercel) : Angular 22 exige Node `^22.22.3`, `^24.15.0` ou `>= 26` et refuse de démarrer sur une 22 plus ancienne
 - [npm](https://npmjs.com/) `>= 9.x`
-- Angular CLI 16 : celle du projet, via `npx ng` (aucune installation globale nécessaire)
+- Angular CLI 22.3 : celle du projet, via `npx ng` (aucune installation globale nécessaire)
 - [Docker Desktop](https://www.docker.com/products/docker-desktop/) (base PostgreSQL locale ou stack complète)
 - Un compte [Cloudinary](https://cloudinary.com/) gratuit
 
@@ -397,7 +397,7 @@ Si un build échoue (`P1012` : `DIRECT_URL` manquante, `P3005` : baseline non fa
 
 4. Cliquer sur **Deploy** ✅
 
-`frontend/vercel.json` gère le fallback SPA (`rewrites` vers `/index.html`, appliqué seulement si aucun fichier statique ne correspond), les en-têtes de sécurité (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`) et un cache long `immutable` sur les fichiers `.js`/`.css` hachés par Angular. Le build Vercel utilise la configuration `production` (`environment.prod.ts`, API Render).
+`frontend/vercel.json` gère le fallback SPA (`rewrites` vers `/index.html`, appliqué seulement si aucun fichier statique ne correspond), les en-têtes de sécurité (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`) et un cache long `immutable` sur les fichiers `.js`/`.css` hachés par Angular (builder `application` : `main-XXXXXXXX.js`, `chunk-XXXXXXXX.js`, `polyfills-XXXXXXXX.js`, `styles-XXXXXXXX.css`, générés directement dans `dist/portfolio-frontend`, jamais `index.html`). Le build Vercel utilise la configuration `production` (`environment.prod.ts`, API Render).
 
 ---
 

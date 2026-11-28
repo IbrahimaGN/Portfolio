@@ -1,7 +1,7 @@
 # ==============================================================================
 # STAGE 1: Build the Angular Application
 # ==============================================================================
-FROM node:18-alpine AS build
+FROM node:24-alpine AS build
 
 WORKDIR /app
 
@@ -20,7 +20,7 @@ RUN npm run build -- --configuration docker
 # ==============================================================================
 # STAGE 2: Serve the compiled app with Nginx Alpine
 # ==============================================================================
-FROM nginx:1.25-alpine
+FROM nginx:1.30-alpine
 
 # Remove default nginx static assets
 RUN rm -rf /usr/share/nginx/html/*

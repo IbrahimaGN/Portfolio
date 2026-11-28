@@ -1,4 +1,4 @@
-import { Component, HostListener, OnInit } from '@angular/core';
+import { Component, HostListener, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { NgForm } from '@angular/forms';
 import { ApiService } from '../../services/api.service';
 import { Project } from '../../core/models/portfolio.models';
@@ -364,7 +364,9 @@ import { AdminAlertService } from '../shared/admin-alert.service';
       border-top: 1px solid var(--glass-border);
     }
     .loading-state, .empty-state { text-align: center; padding: 2rem; color: var(--text-muted); }
-  `]
+  `],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false
 })
 export class ProjectsManagerComponent implements OnInit {
   projects: Project[] = [];

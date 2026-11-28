@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ApiService } from '../../services/api.service';
 import { ContactMessage } from '../../core/models/portfolio.models';
 import { AdminAlertService } from '../shared/admin-alert.service';
@@ -243,7 +243,9 @@ import { MessagesNonLusService } from '../shared/messages-non-lus.service';
       text-overflow: ellipsis;
       margin-top: 0.25rem;
     }
-  `]
+  `],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false
 })
 export class AdminDashboardComponent implements OnInit {
   // null = valeur inconnue (chargement en cours ou échec) : affichée « — » et non « 0 »

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ApiService } from '../../services/api.service';
 import { ContactMessage } from '../../core/models/portfolio.models';
 import { AdminAlertService } from '../shared/admin-alert.service';
@@ -165,7 +165,9 @@ import { MessagesNonLusService } from '../shared/messages-non-lus.service';
       .empty-icon { font-size: 3rem; margin-bottom: 1rem; color: var(--text-muted); }
       .retry-btn { margin-top: 1rem; }
     }
-  `]
+  `],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false
 })
 export class MessagesInboxComponent implements OnInit {
   messages: ContactMessage[] = [];

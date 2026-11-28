@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { AdminAlertService } from './admin-alert.service';
 
 // Notification flottante de l'administration, visible même au-dessus des modales
@@ -52,7 +52,9 @@ import { AdminAlertService } from './admin-alert.service';
       padding: 0.25rem;
       font-size: 0.95rem;
     }
-  `]
+  `],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false
 })
 export class AdminAlertComponent {
   constructor(public alertService: AdminAlertService) {}

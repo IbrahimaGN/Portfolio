@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ApiService } from '../../services/api.service';
 import { Profile } from '../../core/models/portfolio.models';
 
@@ -144,7 +144,9 @@ import { Profile } from '../../core/models/portfolio.models';
       font-size: 0.8rem;
       color: var(--text-warning);
     }
-  `]
+  `],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false
 })
 export class FooterComponent implements OnInit {
   profile: Profile | null = null;

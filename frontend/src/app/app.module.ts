@@ -1,6 +1,6 @@
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
-import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
+import { HTTP_INTERCEPTORS, provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 
 import { AppRoutingModule } from './app-routing.module';
@@ -39,7 +39,6 @@ import { JwtInterceptor } from './core/interceptors/jwt.interceptor';
   ],
   imports: [
     BrowserModule,
-    HttpClientModule,
     FormsModule,
     AppRoutingModule
   ],
@@ -48,6 +47,9 @@ import { JwtInterceptor } from './core/interceptors/jwt.interceptor';
     AuthService,
     ThemeService,
     AuthGuard,
+    // HttpClient (remplace HttpClientModule) ; withInterceptorsFromDi() garde actif
+    // l'intercepteur JWT déclaré via HTTP_INTERCEPTORS ci-dessous
+    provideHttpClient(withXhr(), withInterceptorsFromDi()),
     {
       provide: HTTP_INTERCEPTORS,
       useClass: JwtInterceptor,
