@@ -3,33 +3,30 @@
   "framework": null,
   "buildCommand": "npm run build",
   "outputDirectory": "dist/portfolio-frontend",
-  "rewrites": [
+  "routes": [
     {
-      "source": "/:chemin([^.]*)",
-      "destination": "/index.html"
-    }
-  ],
-  "headers": [
-    {
-      "source": "/(.*)",
-      "headers": [
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "X-Frame-Options", "value": "DENY" },
-        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
-        { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" }
-      ]
+      "src": "/(.*)",
+      "headers": {
+        "X-Content-Type-Options": "nosniff",
+        "X-Frame-Options": "DENY",
+        "Referrer-Policy": "strict-origin-when-cross-origin",
+        "Permissions-Policy": "camera=(), microphone=(), geolocation=()"
+      },
+      "continue": true
     },
     {
-      "source": "/admin(.*)",
-      "headers": [
-        { "key": "X-Robots-Tag", "value": "noindex, nofollow" }
-      ]
+      "src": "/admin(.*)",
+      "headers": { "X-Robots-Tag": "noindex, nofollow" },
+      "continue": true
     },
+    { "handle": "filesystem" },
+    { "src": "/[^.]*", "dest": "/index.html" },
+    { "src": "/(.*)", "status": 404, "dest": "/404.html" },
+    { "handle": "hit" },
     {
-      "source": "/([^/]+)-([A-Z0-9]{8})\\.(js|css)",
-      "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
-      ]
+      "src": "/([^/]+)-([A-Z0-9]{8})\\.(js|css)",
+      "headers": { "Cache-Control": "public, max-age=31536000, immutable" },
+      "continue": true
     }
   ]
 }

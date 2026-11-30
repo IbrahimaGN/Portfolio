@@ -416,12 +416,17 @@ Si un build échoue (`P1012` : `DIRECT_URL` manquante, `P3005` : baseline non fa
 | Champ | Valeur |
 |---|---|
 | Root Directory | `frontend` |
-| Framework Preset | `Angular` |
+| Framework Preset | `Other` |
 | Output Directory | `dist/portfolio-frontend` |
 
 4. Cliquer sur **Deploy** ✅
 
-`frontend/vercel.json` gère le fallback SPA (`rewrites` vers `/index.html`, appliqué seulement si aucun fichier statique ne correspond), les en-têtes de sécurité (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`) et un cache long `immutable` sur les fichiers `.js`/`.css` hachés par Angular (builder `application` : `main-XXXXXXXX.js`, `chunk-XXXXXXXX.js`, `polyfills-XXXXXXXX.js`, `styles-XXXXXXXX.css`, générés directement dans `dist/portfolio-frontend`, jamais `index.html`). Le build Vercel utilise la configuration `production` (`environment.prod.ts`, API Render).
+`frontend/vercel.json` utilise la syntaxe `routes` (la seule qui permet de répondre 404) :
+- en-têtes de sécurité (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`) partout, et `X-Robots-Tag: noindex, nofollow` sur `/admin` ;
+- fichier existant servi tel quel ; adresse sans point (route Angular) renvoyée vers `/index.html` ; fichier absent (adresse avec un point) en **404** avec `src/404.html`. Vercel reconnaît Angular dans `package.json`, même avec le préréglage `Other`, et ajouterait sinon un renvoi de tout fichier absent vers `index.html` ;
+- cache long `immutable` (phase `hit`, donc jamais sur une 404) sur les fichiers `.js`/`.css` hachés par Angular (builder `application` : `main-XXXXXXXX.js`, `chunk-XXXXXXXX.js`, `polyfills-XXXXXXXX.js`, `styles-XXXXXXXX.css`, générés directement dans `dist/portfolio-frontend`, jamais `index.html`).
+
+> ⚠️ `routes` ne peut pas être combiné avec `headers`, `rewrites`, `redirects`, `cleanUrls` ou `trailingSlash` dans `vercel.json` : le déploiement échouerait. Tout ajout passe par `routes`. `frontend/nginx.conf` (Docker) applique les mêmes règles. Le build Vercel utilise la configuration `production` (`environment.prod.ts`, API Render).
 
 ---
 
