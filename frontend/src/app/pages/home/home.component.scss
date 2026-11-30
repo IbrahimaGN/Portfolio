@@ -51,6 +51,8 @@
 
 .bio {
   margin-top: var(--space-2);
+  // Sauts de ligne saisis dans l'admin conservés (paragraphes de la présentation)
+  white-space: pre-line;
 }
 
 .actions {
