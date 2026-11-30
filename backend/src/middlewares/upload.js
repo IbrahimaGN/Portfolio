@@ -1,19 +1,46 @@
 import multer from 'multer';
 import cloudinary from '../config/cloudinary.js';
 
-// Paramètres d'envoi vers Cloudinary (identiques à l'ancienne configuration multer-storage-cloudinary).
-// Recréés à chaque envoi car le SDK Cloudinary retire certaines clés des options qu'il reçoit.
-const creerParametresCloudinary = () => ({
-  folder: 'portfolio_assets',
-  allowed_formats: ['jpg', 'jpeg', 'png', 'webp', 'gif', 'svg', 'pdf'],
-  transformation: [{ quality: 'auto', fetch_format: 'auto' }],
-  // Type « image » comme avant : Cloudinary range aussi les PDF et SVG dans ce type,
-  // et refuse d'office un fichier qui n'est pas une image (le type MIME est déclaré par le client)
-  resource_type: 'image',
-  // Délai d'inactivité de la connexion vers Cloudinary (60 s par défaut) : libère plus vite
-  // la connexion d'un envoi abandonné (fichier trop volumineux, erreur côté Cloudinary)
-  timeout: 20000,
-});
+// Paramètres d'envoi vers Cloudinary, recréés à chaque envoi car le SDK Cloudinary
+// retire certaines clés des options qu'il reçoit.
+// Type « image » pour tous les fichiers : Cloudinary range aussi les PDF et SVG dans ce type,
+// et refuse d'office un fichier dont le contenu ne correspond pas aux formats autorisés
+// (le type MIME est déclaré par le client, Cloudinary lit le contenu réel).
+// Types MIME enregistrés tels quels, avec le seul format que Cloudinary doit y détecter
+const FORMATS_SANS_TRANSFORMATION = {
+  'application/pdf': 'pdf',
+  'image/svg+xml': 'svg',
+  'image/gif': 'gif',
+};
+
+const creerParametresCloudinary = (file) => {
+  const communs = {
+    folder: 'portfolio_assets',
+    resource_type: 'image',
+    // Délai d'inactivité de la connexion vers Cloudinary (60 s par défaut) : libère plus vite
+    // la connexion d'un envoi abandonné (fichier trop volumineux, erreur côté Cloudinary)
+    timeout: 20000,
+  };
+
+  // PDF (CV) : enregistré tel quel. Une transformation à l'envoi (fetch_format « auto ») le
+  // convertirait en une image PNG de sa première page : texte non sélectionnable, pages suivantes perdues.
+  // La livraison des PDF doit être autorisée dans Cloudinary (Settings > Security >
+  // « Allow delivery of PDF and ZIP files »), sinon Cloudinary répond 401 au téléchargement.
+  // SVG et GIF : même traitement, la transformation les réduirait à une image fixe
+  // (SVG rastérisé, GIF animé ramené à sa première image). L'optimisation reste possible à la livraison.
+  const formatSansTransformation = FORMATS_SANS_TRANSFORMATION[file.mimetype];
+  if (formatSansTransformation) {
+    return { ...communs, allowed_formats: [formatSansTransformation] };
+  }
+
+  // Images matricielles : compression et format optimisés à l'envoi. PDF, SVG et GIF sont exclus
+  // ici pour qu'un tel fichier déclaré sous un autre type soit refusé au lieu d'être converti.
+  return {
+    ...communs,
+    allowed_formats: ['jpg', 'jpeg', 'png', 'webp'],
+    transformation: [{ quality: 'auto', fetch_format: 'auto' }],
+  };
+};
 
 // Erreur renvoyée au client quand Cloudinary échoue : jamais le statut ni le message bruts du SDK
 // (un 401 Cloudinary déconnecterait l'admin côté frontend, et le message contient des détails techniques)
@@ -65,7 +92,7 @@ const stockageCloudinary = {
     });
 
     try {
-      fluxCloudinary = cloudinary.uploader.upload_stream(creerParametresCloudinary(), (err, result) => {
+      fluxCloudinary = cloudinary.uploader.upload_stream(creerParametresCloudinary(file), (err, result) => {
         if (err) {
           // Cloudinary a déjà répondu : on arrête seulement d'envoyer la suite du fichier
           detacherFlux();

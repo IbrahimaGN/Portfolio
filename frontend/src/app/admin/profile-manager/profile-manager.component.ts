@@ -84,7 +84,7 @@ import { AdminAlertService } from '../shared/admin-alert.service';
                         <label class="btn-secondary upload-btn" [class.is-disabled]="!charge || uploadingCv">
                           <app-icone nom="file-down"></app-icone>
                           <span>{{ uploadingCv ? 'Upload...' : 'Uploader CV' }}</span>
-                          <input type="file" (change)="onCvSelected($event)" [disabled]="!charge || uploadingCv" accept="application/pdf,image/*" class="file-hidden" aria-label="Téléverser le CV" />
+                          <input type="file" (change)="onCvSelected($event)" [disabled]="!charge || uploadingCv" accept="application/pdf" class="file-hidden" aria-label="Téléverser le CV" />
                         </label>
                       </div>
                       <p class="field-hint">Hébergé et servi via Cloudinary CDN</p>
@@ -378,6 +378,11 @@ export class ProfileManagerComponent implements OnInit {
   onCvSelected(event: any): void {
     const file: File = event.target.files[0];
     event.target.value = '';
+    // Le CV est téléchargé par les visiteurs sous un nom en .pdf : seul un PDF est accepté
+    if (file && file.type !== 'application/pdf') {
+      this.alertService.erreur('Le CV doit être un fichier PDF.');
+      return;
+    }
     if (file && this.charge) {
       this.uploadingCv = true;
       this.api.uploadFile(file).subscribe({
