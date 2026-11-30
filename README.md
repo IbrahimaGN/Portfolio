@@ -13,7 +13,7 @@
 
 **Portfolio personnel full stack avec panneau d'administration — 100% open source, déployable gratuitement**
 
-[🌐 Voir le Portfolio en ligne](#) • [📖 API Docs](#) • [📂 Dépôt GitHub](https://github.com/IbrahimaGN/Portfolio)
+[🌐 Voir le Portfolio en ligne](https://ibrahima-devdata.vercel.app) • [📖 API REST](#-api-rest--endpoints) • [📂 Dépôt GitHub](https://github.com/IbrahimaGN/Portfolio)
 
 </div>
 
@@ -24,6 +24,7 @@
 - [Aperçu du Projet](#-aperçu-du-projet)
 - [Stack Technique](#-stack-technique)
 - [Fonctionnalités](#-fonctionnalités)
+- [Design et accessibilité](#-design-et-accessibilité)
 - [Architecture du Projet](#-architecture-du-projet)
 - [Prérequis](#-prérequis)
 - [Installation en Local](#-installation-en-local)
@@ -32,7 +33,6 @@
 - [API REST — Endpoints](#-api-rest--endpoints)
 - [Panneau d'Administration](#-panneau-dadministration)
 - [Projets & Compétences](#-projets--compétences)
-- [Responsive Design](#-responsive-design)
 - [Auteur](#-auteur)
 
 ---
@@ -52,7 +52,7 @@ Portfolio professionnel moderne développé en **Angular 22** (frontend) et **No
 |---|---|---|
 | **Angular** | 22.3 | Framework SPA principal (NgModule, zone.js 0.15, builder `application` / esbuild) |
 | **TypeScript** | 6.0 | Typage statique |
-| **SCSS** | — | Styles & animations |
+| **SCSS** | — | Jetons de la charte graphique, thèmes clair et sombre |
 | **Angular Router** | — | Navigation SPA avec Guards |
 | **RxJS** | — | Gestion des états & streams HTTP |
 
@@ -84,13 +84,14 @@ Portfolio professionnel moderne développé en **Angular 22** (frontend) et **No
 ## ✨ Fonctionnalités
 
 ### Public
-- 🏠 **Page d'accueil** avec statistiques animées, projets mis en avant et CTA
-- 👤 **Profil complet** — Bio, expériences professionnelles, formations, certifications, soft skills, langues
-- 💻 **Page Projets** — 19 projets réels GitHub avec filtrage par catégorie, recherche dynamique, pagination (4 par défaut) et bouton "Voir plus"
-- 🧠 **Compétences** — Barres de niveaux animées, filtrage par catégorie (BI, Data Science, Full Stack, DevOps...)
+- 🏠 **Page d'accueil** — présentation, chiffres clés, projets mis en avant et contact
+- 👤 **Parcours** — Expériences professionnelles, formations et certifications
+- 💻 **Page Projets** — 19 projets réels GitHub avec filtrage par catégorie, recherche dynamique, affichage par 6 avec un bouton « Voir plus »
+- 🧠 **Compétences** — Niveaux par compétence, filtrage par catégorie (BI, Data Science, Full Stack, DevOps...)
 - 📬 **Formulaire de contact** sécurisé avec validations côté client et serveur
 - 📄 **Téléchargement du CV** depuis Cloudinary (téléchargement direct en local)
-- 🌙 **Mode Sombre / Clair** avec persistance localStorage
+- 🌙 **Thèmes clair et sombre** — suit le réglage du système, ou le choix du visiteur (enregistré dans le navigateur)
+- 🔎 **Référencement** — titre, description et lien canonique par page, aperçu de partage (Open Graph) commun au site, administration exclue de l'indexation, `robots.txt` et `sitemap.xml`
 
 ### Administration (protégée par JWT)
 - 🔐 **Connexion sécurisée** (email + mot de passe hashé bcrypt)
@@ -98,7 +99,25 @@ Portfolio professionnel moderne développé en **Angular 22** (frontend) et **No
 - 📁 **Gestion des projets** — Création, édition, suppression et réordonnancement
 - 💼 **Gestion des expériences** — CRUD complet avec réorganisation de l'ordre
 - 🔧 **Gestion des compétences** — Ajout, suppression et niveaux en pourcentage
-- 📨 **Centre de messages** — Lecture des messages du formulaire de contact
+- 📨 **Centre de messages** — Lecture des messages du formulaire de contact, statut lu / non lu
+- 🔑 **Changement du mot de passe** administrateur
+
+---
+
+## 🎨 Design et accessibilité
+
+Charte graphique sobre, sans effets décoratifs : un seul accent cobalt, l'ocre réservé aux chiffres clés, des bordures plutôt que des ombres, ni dégradé ni effet de verre.
+
+| Élément | Choix |
+|---|---|
+| **Polices** | Schibsted Grotesk (titres), IBM Plex Sans (texte), IBM Plex Mono (données, dates) |
+| **Thèmes** | Clair et sombre, mêmes jetons de couleur (`--fond`, `--surface`, `--encre`, `--accent`…) redéfinis sous `html.dark` ; un script dans `index.html` applique le thème avant le démarrage d'Angular (pas de flash) |
+| **Icônes** | SVG intégrés via le composant `app-icone` ([Lucide](https://lucide.dev), licence ISC, et [Simple Icons](https://simpleicons.org), CC0), sans police d'icônes |
+| **Espacements** | Grille de 4 px, rayons de 4, 6 et 10 px |
+
+**Responsive** : menu repliable sous 768 px (site public et administration), grilles fluides, tableaux de l'administration présentés en fiches dans les conteneurs étroits (requêtes de conteneur), messagerie en deux colonnes à partir de 1024 px.
+
+**Accessibilité** : navigation complète au clavier (focus visible, focus déplacé vers le contenu après une navigation depuis le menu mobile, fenêtres modales qui gardent le focus et le rendent à la fermeture), libellés reliés à chaque champ et erreurs annoncées sous le champ, contrastes d'au moins 4,5:1 dans les deux thèmes, animations désactivées si le système demande moins de mouvement.
 
 ---
 
@@ -130,16 +149,16 @@ Portfolio/
 ├── 🌐 frontend/                    # Application Angular 22
 │   └── src/
 │       ├── app/
-│       │   ├── admin/              # Panneau d'administration (protégé)
-│       │   │   ├── admin-layout/
-│       │   │   ├── experiences-manager/
-│       │   │   ├── projects-manager/
-│       │   │   ├── skills-manager/
-│       │   │   └── profile-manager/
+│       │   ├── admin/              # Panneau d'administration (chargé à la demande, protégé)
+│       │   │   ├── login/ · admin-layout/ · dashboard/
+│       │   │   ├── projects-manager/ · skills-manager/ · experiences-manager/
+│       │   │   ├── profile-manager/ · messages-inbox/ · change-password/
+│       │   │   └── shared/         # Alertes, compteur de non-lus, piège à focus des modales
 │       │   ├── components/
 │       │   │   ├── navbar/         # Navigation responsive avec menu mobile
 │       │   │   └── footer/         # Pied de page
 │       │   ├── core/
+│       │   │   ├── constants/      # Liens de contact (WhatsApp, téléphone), niveaux de compétence
 │       │   │   ├── guards/         # AuthGuard (protection routes admin)
 │       │   │   └── models/         # Interfaces TypeScript (Portfolio Models)
 │       │   ├── pages/
@@ -148,14 +167,19 @@ Portfolio/
 │       │   │   ├── projects/       # Galerie de projets
 │       │   │   ├── skills/         # Compétences détaillées
 │       │   │   └── contact/        # Formulaire de contact
+│       │   ├── shared/             # Icônes SVG (app-icone), carte de projet
 │       │   └── services/
 │       │       ├── api.service.ts  # Tous les appels HTTP backend
-│       │       └── auth.service.ts # Authentification JWT
+│       │       ├── auth.service.ts # Authentification JWT
+│       │       ├── seo.service.ts  # Description, lien canonique et Open Graph par page
+│       │       └── theme.service.ts # Thème clair / sombre
 │       ├── environments/
 │       │   ├── environment.ts        # Dev (localhost:5000)
 │       │   ├── environment.prod.ts   # Prod (Render URL)
 │       │   └── environment.docker.ts # Docker (/api, proxifié par Nginx vers le backend local)
-│       └── styles.scss             # Thèmes globaux, variables SCSS, responsive
+│       ├── styles.scss             # Jetons de la charte (couleurs des deux thèmes, typo, espacements), classes communes
+│       ├── styles/_admin.scss      # Classes communes de l'administration
+│       └── robots.txt · sitemap.xml
 │
 ├── 🐳 docker-compose.yml           # Stack locale complète (PostgreSQL 16 + backend + frontend Nginx)
 └── .gitignore
@@ -467,23 +491,6 @@ Accessible via `/admin/login` avec les identifiants `ADMIN_EMAIL` / `ADMIN_PASSW
 | 🟠 Data Engineering | Pipeline ETL R, Structuration multi-formats, Projet R |
 | 🟢 Full Stack Web | Portfolio, API REST, HTML/CSS |
 | 🟡 Mobile | Zento Wallet App (Flutter/Dart) |
-
----
-
-## 📱 Responsive Design
-
-Optimisé pour tous les appareils, de 320px à 1920px :
-
-| Breakpoint | Appareil cible |
-|---|---|
-| `≤ 320px` | Très petits smartphones |
-| `≤ 480px` | Smartphones standards |
-| `≤ 640px` | Grands smartphones |
-| `≤ 868px` | Tablettes portrait |
-| `≤ 1024px` | Tablettes paysage / petits laptops |
-| `> 1024px` | Desktops & grands écrans |
-
-Points clés : menu hamburger mobile, grilles CSS fluides, anti-zoom iOS, filtres tactiles, modales adaptées.
 
 ---
 

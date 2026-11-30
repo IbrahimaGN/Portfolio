@@ -2,6 +2,7 @@ import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/
 import { NavigationEnd, NavigationError, Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { ThemeService } from './services/theme.service';
+import { SeoService } from './services/seo.service';
 
 @Component({
   selector: 'app-root',
@@ -18,7 +19,7 @@ export class AppComponent implements OnInit, OnDestroy {
 
   private navigationSub?: Subscription;
 
-  constructor(private themeService: ThemeService, private router: Router) {}
+  constructor(private themeService: ThemeService, private router: Router, private seo: SeoService) {}
 
   ngOnInit(): void {
     this.themeService.initTheme();
@@ -26,6 +27,10 @@ export class AppComponent implements OnInit, OnDestroy {
     this.navigationSub = this.router.events.subscribe(event => {
       if (event instanceof NavigationEnd) {
         this.isAdminRoute = this.estRouteAdmin(event.urlAfterRedirects);
+        // Une adresse inconnue est redirigée vers l'accueil par la route « ** » : pas d'indexation (soft 404)
+        const adresseInconnue =
+          event.urlAfterRedirects.split(/[?#]/)[0] === '/' && event.url.split(/[?#]/)[0] !== '/';
+        this.seo.mettreAJour(event.urlAfterRedirects, this.router.routerState.snapshot.root, this.isAdminRoute, adresseInconnue);
       } else if (event instanceof NavigationError && this.estEchecChargementModule(event.error)) {
         // Après un redéploiement, un onglet resté ouvert réclame un ancien fichier JS qui n'existe plus :
         // on recharge la page sur l'URL demandée pour récupérer la nouvelle version

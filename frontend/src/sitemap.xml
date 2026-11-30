@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Pages publiques du portfolio (l'administration est exclue, voir robots.txt) -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://ibrahima-devdata.vercel.app/</loc></url>
+  <url><loc>https://ibrahima-devdata.vercel.app/projects</loc></url>
+  <url><loc>https://ibrahima-devdata.vercel.app/skills</loc></url>
+  <url><loc>https://ibrahima-devdata.vercel.app/profile</loc></url>
+  <url><loc>https://ibrahima-devdata.vercel.app/contact</loc></url>
+</urlset>
