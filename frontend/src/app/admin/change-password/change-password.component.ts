@@ -10,105 +10,96 @@ const OCTETS_MAX = 72; // limite de bcrypt, en octets UTF-8 (accents et emojis c
 @Component({
   selector: 'app-change-password',
   template: `
-    <div class="manager-page animate-fade-in">
-      <div class="page-heading-row">
-        <div>
-          <h1 class="page-title">Mot de <span class="text-gradient">passe</span></h1>
-          <p class="page-subtitle">Modifiez le mot de passe de votre compte administrateur</p>
-        </div>
+    <header class="admin-entete">
+      <div>
+        <h1 class="titre-2">Mot de passe</h1>
+        <p>Modifiez le mot de passe du compte administrateur.</p>
       </div>
-    
-      <div class="glass-card password-card">
-        <form #passwordForm="ngForm" (ngSubmit)="changerMotDePasse(passwordForm)" class="password-form">
-          <div class="form-group">
-            <label class="form-label" for="pwd-current">Mot de passe actuel *</label>
-            <input
-              [type]="afficher ? 'text' : 'password'"
-              id="pwd-current"
-              name="currentPassword"
-              [(ngModel)]="motDePasseActuel"
-              #actuelCtrl="ngModel"
-              required
-              autocomplete="current-password"
-              class="form-input"
-              />
-              @if (actuelCtrl.invalid && (actuelCtrl.touched || passwordForm.submitted)) {
-                <span class="field-error">
-                  Le mot de passe actuel est obligatoire.
-                </span>
-              }
-            </div>
-    
-            <div class="form-group">
-              <label class="form-label" for="pwd-new">Nouveau mot de passe * <span class="label-hint">(12 caractères minimum)</span></label>
-              <input
-                [type]="afficher ? 'text' : 'password'"
-                id="pwd-new"
-                name="newPassword"
-                [(ngModel)]="nouveauMotDePasse"
-                #nouveauCtrl="ngModel"
-                required
-                minlength="12"
-                autocomplete="new-password"
-                class="form-input"
-                />
-                @if ((nouveauCtrl.touched || passwordForm.submitted) && erreurNouveau) {
-                  <span class="field-error">
-                    {{ erreurNouveau }}
-                  </span>
-                }
-              </div>
-    
-              <div class="form-group">
-                <label class="form-label" for="pwd-confirm">Confirmation du nouveau mot de passe *</label>
-                <input
-                  [type]="afficher ? 'text' : 'password'"
-                  id="pwd-confirm"
-                  name="confirmation"
-                  [(ngModel)]="confirmation"
-                  #confirmCtrl="ngModel"
-                  required
-                  autocomplete="new-password"
-                  class="form-input"
-                  />
-                  @if ((confirmCtrl.touched || passwordForm.submitted) && erreurConfirmation) {
-                    <span class="field-error">
-                      {{ erreurConfirmation }}
-                    </span>
-                  }
-                </div>
-    
-                <label class="checkbox-label">
-                  <input type="checkbox" name="afficher" [(ngModel)]="afficher" />
-                  <span>Afficher les mots de passe</span>
-                </label>
-    
-                <div class="form-actions">
-                  <button type="submit" [disabled]="enCours" class="btn-primary">
-                    @if (!enCours) {
-                      <span><app-icone nom="key-round"></app-icone> Changer le mot de passe</span>
-                    }
-                    @if (enCours) {
-                      <span><app-icone nom="loader-circle"></app-icone> Modification...</span>
-                    }
-                  </button>
-                </div>
-              </form>
-            </div>
-          </div>
+    </header>
+
+    <div class="admin-cadre carte-mdp">
+      <form #passwordForm="ngForm" (ngSubmit)="changerMotDePasse(passwordForm)" class="admin-formulaire">
+        <div class="champ">
+          <label class="champ-libelle" for="pwd-current">Mot de passe actuel</label>
+          <input
+            [type]="afficher ? 'text' : 'password'"
+            id="pwd-current"
+            name="currentPassword"
+            [(ngModel)]="motDePasseActuel"
+            #actuelCtrl="ngModel"
+            required
+            autocomplete="current-password"
+            class="champ-saisie"
+            [attr.aria-invalid]="actuelCtrl.invalid && (actuelCtrl.touched || passwordForm.submitted)"
+            [attr.aria-describedby]="actuelCtrl.invalid && (actuelCtrl.touched || passwordForm.submitted) ? 'pwd-current-erreur' : null"
+          />
+          @if (actuelCtrl.invalid && (actuelCtrl.touched || passwordForm.submitted)) {
+            <p id="pwd-current-erreur" class="champ-message-erreur">Le mot de passe actuel est obligatoire.</p>
+          }
+        </div>
+
+        <div class="champ">
+          <label class="champ-libelle" for="pwd-new">Nouveau mot de passe</label>
+          <input
+            [type]="afficher ? 'text' : 'password'"
+            id="pwd-new"
+            name="newPassword"
+            [(ngModel)]="nouveauMotDePasse"
+            #nouveauCtrl="ngModel"
+            required
+            minlength="12"
+            autocomplete="new-password"
+            class="champ-saisie"
+            [attr.aria-invalid]="(nouveauCtrl.touched || passwordForm.submitted) && !!erreurNouveau"
+            [attr.aria-describedby]="(nouveauCtrl.touched || passwordForm.submitted) && erreurNouveau ? 'pwd-new-aide pwd-new-erreur' : 'pwd-new-aide'"
+          />
+          <p id="pwd-new-aide" class="champ-aide">12 caractères au minimum, différent du mot de passe actuel.</p>
+          @if ((nouveauCtrl.touched || passwordForm.submitted) && erreurNouveau) {
+            <p id="pwd-new-erreur" class="champ-message-erreur">{{ erreurNouveau }}</p>
+          }
+        </div>
+
+        <div class="champ">
+          <label class="champ-libelle" for="pwd-confirm">Confirmation du nouveau mot de passe</label>
+          <input
+            [type]="afficher ? 'text' : 'password'"
+            id="pwd-confirm"
+            name="confirmation"
+            [(ngModel)]="confirmation"
+            #confirmCtrl="ngModel"
+            required
+            autocomplete="new-password"
+            class="champ-saisie"
+            [attr.aria-invalid]="(confirmCtrl.touched || passwordForm.submitted) && !!erreurConfirmation"
+            [attr.aria-describedby]="(confirmCtrl.touched || passwordForm.submitted) && erreurConfirmation ? 'pwd-confirm-erreur' : null"
+          />
+          @if ((confirmCtrl.touched || passwordForm.submitted) && erreurConfirmation) {
+            <p id="pwd-confirm-erreur" class="champ-message-erreur">{{ erreurConfirmation }}</p>
+          }
+        </div>
+
+        <label class="admin-case">
+          <input type="checkbox" name="afficher" [(ngModel)]="afficher" />
+          <span>Afficher les mots de passe</span>
+        </label>
+
+        <div class="admin-pied">
+          <button type="submit" [disabled]="enCours" class="bouton bouton-principal">
+            @if (enCours) {
+              <app-icone nom="loader-circle" [taille]="18"></app-icone>Modification en cours
+            } @else {
+              Changer le mot de passe
+            }
+          </button>
+        </div>
+      </form>
+    </div>
     `,
   styles: [`
-    .manager-page { display: flex; flex-direction: column; gap: 1.5rem; }
-    .page-title { font-size: 1.75rem; font-weight: 800; }
-    .page-subtitle { color: var(--text-muted); font-size: 0.9rem; }
-    .password-card { padding: 2rem; max-width: 560px; width: 100%; }
-    .password-form { display: flex; flex-direction: column; gap: 0.25rem; }
-    .label-hint { font-weight: 400; color: var(--text-muted); }
-    .checkbox-label { display: flex; align-items: center; gap: 0.5rem; cursor: pointer; font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1rem; }
-    .form-actions { display: flex; justify-content: flex-end; padding-top: 1rem; border-top: 1px solid var(--glass-border); }
-    @media (max-width: 600px) {
-      .password-card { padding: 1.25rem 1rem; }
-      .form-actions .btn-primary { width: 100%; }
+    .carte-mdp {
+      max-width: 560px;
+      padding: var(--space-8);
+      @media (max-width: 639px) { padding: var(--space-6) var(--space-4); }
     }
   `],
   changeDetection: ChangeDetectionStrategy.Eager,

@@ -19,12 +19,12 @@
 
 <!-- CONTENU HORS LIGNE (API injoignable : profil ou parcours de repli) -->
 @if (!loading && horsLigne) {
-  <div class="status-banner" role="status">
+  <div class="bandeau-etat" role="status">
     <app-icone nom="wifi-off" [taille]="18"></app-icone>
     <span>Contenu hors ligne : impossible de joindre le serveur, un parcours enregistré est affiché.</span>
   </div>
 } @else if (erreurProfil) {
-  <div class="status-banner" role="status">
+  <div class="bandeau-etat" role="status">
     <app-icone nom="wifi-off" [taille]="18"></app-icone>
     <span>Contenu hors ligne : les informations de profil n'ont pas pu être actualisées.</span>
   </div>

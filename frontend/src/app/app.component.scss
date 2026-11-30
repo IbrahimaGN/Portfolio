@@ -4,15 +4,6 @@
   flex-direction: column;
   width: 100%;
   overflow-x: clip; /* clip plutôt que hidden : garde la barre de navigation « sticky » */
-
-  /* Administration : pas de barre de navigation publique */
-  &.admin-mode {
-    padding-top: 1.5rem;
-
-    @media (max-width: 868px) {
-      padding-top: 1rem;
-    }
-  }
 }
 
 /* La barre de navigation est « sticky » : le contenu commence juste en dessous */
@@ -22,6 +13,7 @@
   padding-top: var(--space-6);
 }
 
+/* Administration : pas de barre de navigation publique, le back-office gère ses marges */
 .admin-mode .main-content {
   padding-top: 0;
 }

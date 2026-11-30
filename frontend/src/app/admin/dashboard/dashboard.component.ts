@@ -7,251 +7,143 @@ import { MessagesNonLusService } from '../shared/messages-non-lus.service';
 @Component({
   selector: 'app-admin-dashboard',
   template: `
-    <div class="dashboard-page animate-fade-in">
-      <div class="page-heading">
-        <h1 class="page-title">Tableau de <span class="text-gradient">Bord</span></h1>
-        <p class="page-subtitle">Vue d'ensemble et statistiques de votre portfolio</p>
+    <header class="admin-entete">
+      <div>
+        <h1 class="titre-2">Tableau de bord</h1>
+        <p>Contenu publié sur le site et derniers messages reçus.</p>
       </div>
-    
-      <!-- METRIC STATS -->
-      <div class="metrics-grid">
-        <div class="metric-card glass-card">
-          <div class="metric-icon projects-icon"><app-icone nom="laptop"></app-icone></div>
-          <div class="metric-info">
-            <span class="metric-count">{{ projectsCount ?? '—' }}</span>
-            <span class="metric-label">Projets créés</span>
-          </div>
-          <a routerLink="/admin/projects" class="metric-link" aria-label="Gérer les projets"><app-icone nom="arrow-right"></app-icone></a>
-        </div>
-    
-        <div class="metric-card glass-card">
-          <div class="metric-icon skills-icon"><app-icone nom="cpu"></app-icone></div>
-          <div class="metric-info">
-            <span class="metric-count">{{ skillsCount ?? '—' }}</span>
-            <span class="metric-label">Compétences</span>
-          </div>
-          <a routerLink="/admin/skills" class="metric-link" aria-label="Gérer les compétences"><app-icone nom="arrow-right"></app-icone></a>
-        </div>
-    
-        <div class="metric-card glass-card">
-          <div class="metric-icon exp-icon"><app-icone nom="briefcase"></app-icone></div>
-          <div class="metric-info">
-            <span class="metric-count">{{ experiencesCount ?? '—' }}</span>
-            <span class="metric-label">Expériences</span>
-          </div>
-          <a routerLink="/admin/experiences" class="metric-link" aria-label="Gérer les expériences"><app-icone nom="arrow-right"></app-icone></a>
-        </div>
-    
-        <div class="metric-card glass-card">
-          <div class="metric-icon messages-icon"><app-icone nom="inbox"></app-icone></div>
-          <div class="metric-info">
-            <span class="metric-count">{{ unreadMessagesCount ?? '—' }}</span>
-            <span class="metric-label">Messages non lus</span>
-          </div>
-          <a routerLink="/admin/messages" class="metric-link" aria-label="Voir les messages"><app-icone nom="arrow-right"></app-icone></a>
-        </div>
+    </header>
+
+    <!-- « — » tant que la valeur est inconnue (chargement en cours ou échec), jamais un faux zéro -->
+    <section aria-labelledby="indicateurs-titre">
+      <h2 id="indicateurs-titre" class="visuellement-masque">Indicateurs</h2>
+      <ul class="indicateurs">
+        <li class="carte indicateur">
+          <span class="libelle">Projets</span>
+          <span class="chiffre">{{ projectsCount ?? '—' }}</span>
+          <a routerLink="/admin/projects">Gérer les projets</a>
+        </li>
+        <li class="carte indicateur">
+          <span class="libelle">Compétences</span>
+          <span class="chiffre">{{ skillsCount ?? '—' }}</span>
+          <a routerLink="/admin/skills">Gérer les compétences</a>
+        </li>
+        <li class="carte indicateur">
+          <span class="libelle">Parcours</span>
+          <span class="chiffre">{{ experiencesCount ?? '—' }}</span>
+          <a routerLink="/admin/experiences">Gérer le parcours</a>
+        </li>
+        <li class="carte indicateur">
+          <span class="libelle">Messages non lus</span>
+          <span class="chiffre" [class.chiffre-cle]="(unreadMessagesCount ?? 0) > 0">{{ unreadMessagesCount ?? '—' }}</span>
+          <a routerLink="/admin/messages">Lire les messages</a>
+        </li>
+      </ul>
+    </section>
+
+    <section class="carte derniers" aria-labelledby="derniers-titre">
+      <div class="derniers-entete">
+        <h2 class="titre-3" id="derniers-titre">Derniers messages</h2>
+        <a routerLink="/admin/messages" class="bouton bouton-lien">Voir tous les messages</a>
       </div>
-    
-      <!-- QUICK ACTIONS -->
-      <div class="quick-actions glass-card">
-        <h3>Actions Rapides</h3>
-        <div class="actions-buttons-row">
-          <a routerLink="/admin/projects" class="btn-primary">
-            <app-icone nom="plus"></app-icone> Nouveau Projet
-          </a>
-          <a routerLink="/admin/skills" class="btn-secondary">
-            <app-icone nom="plus"></app-icone> Nouvelle Compétence
-          </a>
-          <a routerLink="/admin/experiences" class="btn-secondary">
-            <app-icone nom="plus"></app-icone> Nouvelle Expérience
-          </a>
-          <a routerLink="/admin/profile" class="btn-outline">
-            <app-icone nom="user-pen"></app-icone> Modifier Profil
-          </a>
-        </div>
-      </div>
-    
-      <!-- RECENT MESSAGES -->
-      <div class="recent-messages glass-card">
-        <div class="section-title-row">
-          <h3>Derniers Messages Reçus</h3>
-          <a routerLink="/admin/messages" class="see-all-link">Voir tous les messages</a>
-        </div>
-    
-        @if (messagesError) {
-          <div class="no-messages">
-            <app-icone nom="triangle-alert" class="text-muted"></app-icone>
-            <p>Impossible de charger les messages pour le moment.</p>
-          </div>
-        }
-    
-        @if (!messagesError && recentMessages.length === 0) {
-          <div class="no-messages">
-            <app-icone nom="inbox" class="text-muted"></app-icone>
-            <p>Aucun message reçu pour le moment.</p>
-          </div>
-        }
-    
-        @if (recentMessages.length > 0) {
-          <div class="messages-list">
-            @for (msg of recentMessages; track msg.id) {
-              <div class="message-row" [class.unread]="!msg.isRead">
-                <div class="msg-avatar">{{ msg.name.charAt(0) }}</div>
-                <div class="msg-details">
-                  <div class="msg-header-info">
-                    <span class="msg-sender">{{ msg.name }}</span>
-                    <span class="msg-email">&lt;{{ msg.email }}&gt;</span>
-                    <span class="msg-date">{{ msg.createdAt | date:'short' }}</span>
-                  </div>
-                  <p class="msg-text">{{ msg.message }}</p>
-                </div>
+
+      @if (messagesError) {
+        <p class="derniers-etat">
+          <app-icone nom="triangle-alert" [taille]="18"></app-icone>
+          Impossible de charger les messages pour le moment.
+        </p>
+      } @else if (unreadMessagesCount === null) {
+        <p class="derniers-etat">
+          <app-icone nom="loader-circle" [taille]="18"></app-icone>
+          Chargement des messages
+        </p>
+      } @else if (recentMessages.length === 0) {
+        <p class="derniers-etat">Aucun message reçu pour le moment.</p>
+      } @else {
+        <ul class="admin-liste">
+          @for (msg of recentMessages; track msg.id) {
+            <li class="message">
+              <div class="message-tete">
+                <span class="texte-fort">{{ msg.name }}</span>
                 @if (!msg.isRead) {
-                  <span class="badge badge-cyan">Nouveau</span>
+                  <span class="etiquette etiquette-accent">Non lu</span>
                 }
+                <time class="meta message-date" [attr.datetime]="msg.createdAt">{{ msg.createdAt | date:'dd/MM/yyyy HH:mm' }}</time>
               </div>
-            }
-          </div>
-        }
-      </div>
-    </div>
+              <p class="meta">{{ msg.email }}</p>
+              <p class="message-extrait">
+                @if (msg.subject) {
+                  <span class="texte-fort">{{ msg.subject }}</span> ·
+                }
+                {{ msg.message }}
+              </p>
+            </li>
+          }
+        </ul>
+      }
+    </section>
     `,
   styles: [`
-    .dashboard-page {
-      display: flex;
-      flex-direction: column;
-      gap: 1.75rem;
-    }
-    .page-title {
-      font-size: 1.75rem;
-      font-weight: 800;
-    }
-    .page-subtitle {
-      color: var(--text-muted);
-      font-size: 0.9rem;
-    }
-    .metrics-grid {
+    .indicateurs {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 1rem;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-4);
+      list-style: none;
+      @media (max-width: 1279px) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
-    .metric-card {
-      padding: 1.25rem;
-      display: flex;
-      align-items: center;
-      gap: 1rem;
-      position: relative;
+    .indicateur {
+      display: grid;
+      gap: var(--space-2);
+      padding: var(--space-4) var(--space-6);
+      @media (max-width: 639px) { padding: var(--space-4); }
+      a { justify-self: start; font-size: 14px; line-height: 22px; text-decoration: underline; text-underline-offset: 3px; }
     }
-    .metric-icon {
-      width: 2.75rem;
-      height: 2.75rem;
-      border-radius: 0.75rem;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.2rem;
+    /* Chiffre clé : seul usage de l'ocre sur cet écran */
+    .chiffre-cle { color: var(--ocre); }
+    .derniers {
+      margin-top: var(--space-8);
+      padding: 0;
     }
-    .projects-icon { background: rgba(99, 102, 241, 0.15); color: var(--accent-primary); }
-    .skills-icon { background: rgba(6, 182, 212, 0.15); color: var(--accent-secondary); }
-    .exp-icon { background: rgba(168, 85, 247, 0.15); color: var(--accent-tertiary); }
-    .messages-icon { background: rgba(239, 68, 68, 0.15); color: var(--accent-danger); }
-    .metric-info {
-      display: flex;
-      flex-direction: column;
-      flex: 1;
-    }
-    .metric-count {
-      font-size: 1.5rem;
-      font-weight: 800;
-    }
-    .metric-label {
-      font-size: 0.8rem;
-      color: var(--text-muted);
-    }
-    .metric-link {
-      color: var(--text-muted);
-      &:hover { color: var(--accent-primary); }
-    }
-    .quick-actions {
-      padding: 1.5rem;
-      h3 { font-size: 1.1rem; margin-bottom: 1rem; }
-    }
-    .actions-buttons-row {
+    .derniers-entete {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.75rem;
-    }
-    .recent-messages {
-      padding: 1.5rem;
-    }
-    .section-title-row {
-      display: flex;
+      align-items: center;
       justify-content: space-between;
-      align-items: center;
-      margin-bottom: 1.25rem;
-      h3 { font-size: 1.1rem; }
+      gap: var(--space-2) var(--space-4);
+      padding: var(--space-4) var(--space-6);
+      border-bottom: 1px solid var(--ligne);
     }
-    .see-all-link {
-      font-size: 0.85rem;
-      color: var(--accent-primary);
-      font-weight: 600;
-    }
-    .no-messages {
-      text-align: center;
-      padding: 2rem;
-      color: var(--text-muted);
-      font-size: 0.9rem;
-    }
-    .messages-list {
-      display: flex;
-      flex-direction: column;
-      gap: 0.75rem;
-    }
-    .message-row {
-      padding: 1rem;
-      background: var(--bg-tertiary);
-      border: 1px solid var(--glass-border);
-      border-radius: 0.75rem;
+    .derniers-etat {
       display: flex;
       align-items: center;
-      gap: 1rem;
-      &.unread {
-        border-color: rgba(99, 102, 241, 0.4);
-      }
+      gap: var(--space-2);
+      padding: var(--space-8) var(--space-6);
+      color: var(--encre-2);
     }
-    .msg-avatar {
-      width: 2.25rem;
-      height: 2.25rem;
-      border-radius: 50%;
-      background: var(--gradient-main);
-      color: var(--sur-accent);
+    .message {
+      display: grid;
+      gap: var(--space-1);
+      padding: var(--space-4) var(--space-6);
+      & + & { border-top: 1px solid var(--ligne); }
+    }
+    .message-tete {
       display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 700;
-      font-size: 0.85rem;
-      text-transform: uppercase;
-    }
-    .msg-details {
-      flex: 1;
-      min-width: 0;
-    }
-    .msg-header-info {
-      display: flex;
-      gap: 0.5rem;
-      font-size: 0.85rem;
-      align-items: center;
       flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-2) var(--space-3);
     }
-    .msg-sender { font-weight: 700; }
-    .msg-email { color: var(--text-muted); font-size: 0.8rem; }
-    .msg-date { margin-left: auto; color: var(--text-muted); font-size: 0.75rem; }
-    .msg-text {
-      font-size: 0.85rem;
-      color: var(--text-secondary);
-      white-space: nowrap;
+    .message-date { margin-left: auto; }
+    .message-extrait {
       overflow: hidden;
+      font-size: 15px;
+      line-height: 22px;
+      color: var(--encre-2);
+      white-space: nowrap;
       text-overflow: ellipsis;
-      margin-top: 0.25rem;
+    }
+    @media (max-width: 639px) {
+      .derniers-entete, .message { padding-inline: var(--space-4); }
+      .message-date { margin-left: 0; width: 100%; }
     }
   `],
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -296,11 +188,17 @@ export class AdminDashboardComponent implements OnInit {
 
     this.api.getMessages().subscribe({
       next: res => {
-        if (res.success && res.data) {
-          this.unreadMessagesCount = res.data.filter(m => !m.isRead).length;
-          this.recentMessages = res.data.slice(0, 5);
-          this.nonLusService.definir(this.unreadMessagesCount);
+        if (!res.success) {
+          // Réponse en échec : l'état « Chargement » ne doit pas rester affiché
+          this.messagesError = true;
+          this.alertService.erreur(res.message || 'Impossible de charger les messages.');
+          return;
         }
+        // Succès sans données : aucun message
+        const messages = res.data ?? [];
+        this.unreadMessagesCount = messages.filter(m => !m.isRead).length;
+        this.recentMessages = messages.slice(0, 5);
+        this.nonLusService.definir(this.unreadMessagesCount);
       },
       error: err => {
         this.messagesError = true;

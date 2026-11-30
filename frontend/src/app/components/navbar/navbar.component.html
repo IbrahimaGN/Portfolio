@@ -7,7 +7,7 @@
       routerLinkActive
       [routerLinkActiveOptions]="{ exact: true }"
       ariaCurrentWhenActive="page"
-      (click)="fermerMenu()"
+      (click)="surClicLien('/')"
     >Ibrahima GNINGUE</a>
 
     <div class="barre-actions">
@@ -33,7 +33,8 @@
         <span>Menu</span>
       </button>
 
-      <!-- Liens : en ligne sur ordinateur, dans un panneau sous 768px -->
+      <!-- Liens : en ligne sur ordinateur, dans un panneau sous 768px. Ils ne ferment pas le menu
+           eux-mêmes : NavigationEnd s'en charge et place le focus sur le contenu -->
       <ul id="menu-principal" class="barre-liens" [class.ouvert]="menuOuvert">
         @for (lien of liens; track lien.chemin) {
           <li>
@@ -41,7 +42,7 @@
               [routerLink]="lien.chemin"
               routerLinkActive
               ariaCurrentWhenActive="page"
-              (click)="fermerMenu()"
+              (click)="surClicLien(lien.chemin)"
             >{{ lien.libelle }}</a>
           </li>
         }

@@ -8,382 +8,284 @@ import { AdminAlertService } from '../shared/admin-alert.service';
 @Component({
   selector: 'app-projects-manager',
   template: `
-    <div class="manager-page animate-fade-in">
-      <div class="page-heading-row">
-        <div>
-          <h1 class="page-title">Gestion des <span class="text-gradient">Projets</span></h1>
-          <p class="page-subtitle">Ajoutez, modifiez et organisez vos réalisations</p>
-        </div>
-        <button (click)="openCreateModal()" class="btn-primary">
-          <app-icone nom="plus"></app-icone> Nouveau Projet
+    <header class="admin-entete">
+      <div>
+        <h1 class="titre-2">Projets</h1>
+        <p>Les projets présentés sur le site. Ceux mis en avant apparaissent aussi sur l'accueil.</p>
+      </div>
+      <button type="button" (click)="openCreateModal()" class="bouton bouton-principal">
+        <app-icone nom="plus" [taille]="18"></app-icone>Nouveau projet
+      </button>
+    </header>
+
+    <!-- Pendant un rechargement, le tableau reste affiché : ses boutons gardent le focus -->
+    @if (loading && projects.length === 0) {
+      <div class="etat-chargement">
+        <app-icone nom="loader-circle" [taille]="18"></app-icone>Chargement des projets
+      </div>
+    }
+
+    @if (!loading && loadError) {
+      <div class="etat-vide">
+        <p>Impossible de charger les projets pour le moment.</p>
+        <button type="button" (click)="loadProjects()" class="bouton">
+          <app-icone nom="rotate-cw" [taille]="18"></app-icone>Réessayer
         </button>
       </div>
-    
-      <!-- PROJECTS LIST -->
-      <div class="glass-card table-container">
-        @if (loading) {
-          <div class="loading-state">
-            <app-icone nom="loader-circle"></app-icone> Chargement des projets...
-          </div>
-        }
-    
-        @if (!loading && loadError) {
-          <div class="empty-state">
-            <p>Impossible de charger les projets pour le moment.</p>
-            <button type="button" (click)="loadProjects()" class="btn-secondary"><app-icone nom="rotate-cw"></app-icone> Réessayer</button>
-          </div>
-        }
-    
-        @if (!loading && !loadError && projects.length === 0) {
-          <div class="empty-state">
-            <p>Aucun projet enregistré pour l'instant. Cliquez sur "Nouveau Projet" pour en créer un.</p>
-          </div>
-        }
-    
-        @if (!loading && projects.length > 0) {
-          <table class="custom-table">
-            <thead>
+    }
+
+    @if (!loading && !loadError && projects.length === 0) {
+      <div class="etat-vide">
+        <p class="texte-fort">Aucun projet</p>
+        <p>Cliquez sur « Nouveau projet » pour ajouter le premier.</p>
+      </div>
+    }
+
+    @if (projects.length > 0) {
+      <div class="admin-cadre">
+        <table class="admin-tableau">
+          <caption class="visuellement-masque">Projets enregistrés</caption>
+          <thead>
+            <tr>
+              <th scope="col">Projet</th>
+              <th scope="col">Technologies</th>
+              <th scope="col">Accueil</th>
+              <th scope="col" class="admin-colonne-actions">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (project of projects; track project.id) {
               <tr>
-                <th>Aperçu</th>
-                <th>Titre & Catégorie</th>
-                <th>Tags</th>
-                <th>En Vedette</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (project of projects; track project.id) {
-                <tr>
-                  <td class="thumb-cell">
-                    <img
-                      [src]="project.coverImage || 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=100&auto=format&fit=crop&q=80'"
-                      alt="Thumbnail"
-                      class="project-thumb"
-                      />
-                    </td>
-                    <td>
-                      <div class="title-cell">
-                        <span class="project-table-title">{{ project.title }}</span>
-                        <span class="project-table-cat">{{ project.category }}</span>
-                      </div>
-                    </td>
-                    <td>
-                      <div class="tags-row">
-                        @for (tag of project.tags.slice(0, 3); track $index) {
-                          <span class="mini-tag">{{ tag }}</span>
-                        }
-                        @if (project.tags.length > 3) {
-                          <span class="mini-tag">+{{ project.tags.length - 3 }}</span>
-                        }
-                      </div>
-                    </td>
-                    <td>
-                      @if (project.featured) {
-                        <span class="badge badge-success">Oui</span>
-                      }
-                      @if (!project.featured) {
-                        <span class="badge">Non</span>
-                      }
-                    </td>
-                    <td>
-                      <div class="action-buttons-cell">
-                        <button type="button" (click)="openEditModal(project)" class="icon-action-btn edit" title="Modifier" [attr.aria-label]="'Modifier le projet ' + project.title">
-                          <app-icone nom="square-pen"></app-icone>
-                        </button>
-                        <button type="button" (click)="deleteProject(project.id!)" class="icon-action-btn delete" title="Supprimer" [attr.aria-label]="'Supprimer le projet ' + project.title">
-                          <app-icone nom="trash-2"></app-icone>
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                }
-              </tbody>
-            </table>
-          }
-        </div>
-    
-        <!-- CREATE / EDIT MODAL -->
-        @if (showModal) {
-          <div class="modal-backdrop" (click)="closeModal()">
-            <div class="modal-card glass-card" (click)="$event.stopPropagation()" role="dialog" aria-modal="true" aria-labelledby="project-modal-title">
-              <div class="modal-header">
-                <h3 id="project-modal-title">{{ isEditing ? 'Modifier le projet' : 'Créer un nouveau projet' }}</h3>
-                <button type="button" class="close-btn" (click)="closeModal()" aria-label="Fermer"><app-icone nom="x"></app-icone></button>
-              </div>
-              <form #projectForm="ngForm" (ngSubmit)="saveProject(projectForm)" class="modal-form">
-                <div class="form-group">
-                  <label class="form-label" for="project-title">Titre du projet *</label>
-                  <input
-                    type="text"
-                    id="project-title"
-                    [(ngModel)]="currentProject.title"
-                    name="title"
-                    required
-                    maxlength="200"
-                    class="form-input"
-                    placeholder="Ex: SaaS Analytics Dashboard"
-                    />
-                    <!-- Le slug est régénéré par le backend à partir du titre : simple information -->
-                    <span class="field-hint">
-                      Slug URL généré automatiquement à partir du titre@if (isEditing && currentProject.slug) {
-                      <span> (actuel : <code>{{ currentProject.slug }}</code>)</span>
-                      }.
+                <td>
+                  <div class="projet">
+                    @if (project.coverImage) {
+                      <img [src]="project.coverImage" alt="" class="vignette" loading="lazy" />
+                    } @else {
+                      <span class="vignette" aria-hidden="true"></span>
+                    }
+                    <span class="admin-nom">
+                      <strong>{{ project.title }}</strong>
+                      <span class="meta">{{ project.category }}</span>
                     </span>
                   </div>
-                  <div class="form-row">
-                    <div class="form-group">
-                      <label class="form-label" for="project-category">Catégorie *</label>
-                      <select id="project-category" [(ngModel)]="currentProject.category" name="category" required class="form-select">
-                        @for (cat of categoriesDisponibles; track $index) {
-                          <option [value]="cat">{{ cat }}</option>
-                        }
-                      </select>
-                    </div>
-                    <div class="form-group">
-                      <label class="form-label" for="project-tags">Tags / Technologies (séparés par virgules)</label>
-                      <input
-                        type="text"
-                        id="project-tags"
-                        maxlength="500"
-                        [ngModel]="tagsString"
-                        (ngModelChange)="onTagsChange($event)"
-                        name="tagsString"
-                        class="form-input"
-                        placeholder="Angular, Node.js, Docker, Tailwind"
-                        />
-                      </div>
-                    </div>
-                    <div class="form-group">
-                      <label class="form-label" for="project-summary">Résumé court *</label>
-                      <input
-                        type="text"
-                        id="project-summary"
-                        [(ngModel)]="currentProject.summary"
-                        name="summary"
-                        required
-                        maxlength="300"
-                        class="form-input"
-                        placeholder="Brève description de 1 à 2 phrases pour les cartes"
-                        />
-                      </div>
-                      <div class="form-group">
-                        <label class="form-label" for="project-description">Description complète</label>
-                        <textarea
-                          id="project-description"
-                          [(ngModel)]="currentProject.description"
-                          name="description"
-                          maxlength="5000"
-                          rows="4"
-                          class="form-textarea"
-                          placeholder="Détails du projet, défis rencontrés, solutions apportées..."
-                        ></textarea>
-                      </div>
-                      <!-- IMAGE UPLOAD / URL -->
-                      <div class="form-group">
-                        <label class="form-label" for="project-coverImage">Image de couverture</label>
-                        <div class="image-upload-row">
-                          <input
-                            type="text"
-                            id="project-coverImage"
-                            [(ngModel)]="currentProject.coverImage"
-                            name="coverImage"
-                            maxlength="500"
-                            class="form-input"
-                            placeholder="URL d'image ou téléversez ci-contre"
-                            />
-                            <label class="btn-secondary upload-label">
-                              <app-icone nom="cloud-upload"></app-icone>
-                              <span>{{ uploadingImage ? 'Upload...' : 'Téléverser' }}</span>
-                              <input type="file" (change)="onFileSelected($event)" [disabled]="uploadingImage" accept="image/*" class="file-input-hidden" aria-label="Téléverser une image de couverture" />
-                            </label>
-                          </div>
-                          @if (currentProject.coverImage) {
-                            <div class="image-preview-box">
-                              <img [src]="currentProject.coverImage" alt="Preview" class="preview-img" />
-                            </div>
-                          }
-                        </div>
-                        <div class="form-row">
-                          <div class="form-group">
-                            <label class="form-label" for="project-demoUrl">Lien Démo Live</label>
-                            <input
-                              type="text"
-                              id="project-demoUrl"
-                              [(ngModel)]="currentProject.demoUrl"
-                              name="demoUrl"
-                              maxlength="500"
-                              class="form-input"
-                              placeholder="https://mon-projet-demo.com"
-                              />
-                            </div>
-                            <div class="form-group">
-                              <label class="form-label" for="project-githubUrl">Lien GitHub</label>
-                              <input
-                                type="text"
-                                id="project-githubUrl"
-                                [(ngModel)]="currentProject.githubUrl"
-                                name="githubUrl"
-                                maxlength="500"
-                                class="form-input"
-                                placeholder="https://github.com/mon-compte/projet"
-                                />
-                              </div>
-                            </div>
-                            <div class="checkbox-row">
-                              <label class="checkbox-label">
-                                <input type="checkbox" [(ngModel)]="currentProject.featured" name="featured" />
-                                <span>Mettre en avant sur la page d'accueil (Featured)</span>
-                              </label>
-                            </div>
-                            <div class="modal-actions">
-                              <button type="button" (click)="closeModal()" class="btn-secondary">Annuler</button>
-                              <button type="submit" [disabled]="saving" class="btn-primary">
-                                @if (!saving) {
-                                  <span><app-icone nom="check"></app-icone> Enregistrer</span>
-                                }
-                                @if (saving) {
-                                  <span><app-icone nom="loader-circle"></app-icone> Sauvegarde...</span>
-                                }
-                              </button>
-                            </div>
-                          </form>
-                        </div>
-                      </div>
+                </td>
+                <td data-libelle="Technologies">
+                  <ul class="etiquettes">
+                    @for (tag of project.tags.slice(0, 3); track $index) {
+                      <li class="etiquette">{{ tag }}</li>
                     }
+                    @if (project.tags.length > 3) {
+                      <li class="etiquette" [attr.aria-label]="project.tags.length - 3 + ' autres technologies'">+{{ project.tags.length - 3 }}</li>
+                    }
+                  </ul>
+                </td>
+                <td data-libelle="Accueil">
+                  @if (project.featured) {
+                    <span class="etiquette etiquette-accent">Mis en avant</span>
+                  } @else {
+                    <span class="meta">Non</span>
+                  }
+                </td>
+                <td class="admin-colonne-actions">
+                  <div class="admin-actions">
+                    <button type="button" (click)="openEditModal(project)" class="bouton admin-bouton-petit" [attr.aria-label]="'Modifier le projet ' + project.title">
+                      <app-icone nom="square-pen"></app-icone>Modifier
+                    </button>
+                    <button type="button" (click)="deleteProject(project.id!)" class="bouton admin-bouton-petit admin-bouton-danger" [attr.aria-label]="'Supprimer le projet ' + project.title">
+                      <app-icone nom="trash-2"></app-icone>Supprimer
+                    </button>
                   </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+
+    <!-- FENÊTRE DE CRÉATION / MODIFICATION -->
+    @if (showModal) {
+      <div class="admin-voile" (click)="closeModal()">
+        <div class="admin-modale" appPiegeFocus (click)="$event.stopPropagation()" role="dialog" aria-modal="true" aria-labelledby="project-modal-title">
+          <div class="admin-modale-entete">
+            <h2 class="titre-3" id="project-modal-title">{{ isEditing ? 'Modifier le projet' : 'Nouveau projet' }}</h2>
+            <button type="button" class="bouton bouton-icone" (click)="closeModal()" aria-label="Fermer sans enregistrer">
+              <app-icone nom="x"></app-icone>
+            </button>
+          </div>
+          <form #projectForm="ngForm" (ngSubmit)="saveProject(projectForm)" class="admin-formulaire">
+            <p class="petit">Les champs marqués d'un astérisque (*) sont obligatoires.</p>
+            <div class="champ">
+              <label class="champ-libelle" for="project-title">Titre <span class="admin-requis" aria-hidden="true">*</span></label>
+              <input
+                type="text"
+                id="project-title"
+                [(ngModel)]="currentProject.title"
+                #titleCtrl="ngModel"
+                name="title"
+                required
+                maxlength="200"
+                class="champ-saisie"
+                placeholder="Tableaux de bord Power BI du comité de direction"
+                [attr.aria-invalid]="titleCtrl.invalid && (titleCtrl.touched || projectForm.submitted)"
+                [attr.aria-describedby]="titleCtrl.invalid && (titleCtrl.touched || projectForm.submitted) ? 'project-title-erreur project-title-aide' : 'project-title-aide'"
+              />
+              @if (titleCtrl.invalid && (titleCtrl.touched || projectForm.submitted)) {
+                <p id="project-title-erreur" class="champ-message-erreur">Indiquez le titre du projet.</p>
+              }
+              <!-- Le slug est régénéré par le backend à partir du titre : simple information -->
+              <p class="champ-aide" id="project-title-aide">
+                L'adresse de la page est générée à partir du titre@if (isEditing && currentProject.slug) {<span> (actuelle : <code>{{ currentProject.slug }}</code>)</span>}.
+              </p>
+            </div>
+            <div class="admin-rangee">
+              <div class="champ">
+                <label class="champ-libelle" for="project-category">Catégorie <span class="admin-requis" aria-hidden="true">*</span></label>
+                <select id="project-category" [(ngModel)]="currentProject.category" name="category" required class="champ-saisie">
+                  @for (cat of categoriesDisponibles; track $index) {
+                    <option [value]="cat">{{ cat }}</option>
+                  }
+                </select>
+              </div>
+              <div class="champ">
+                <label class="champ-libelle" for="project-tags">Technologies</label>
+                <input
+                  type="text"
+                  id="project-tags"
+                  maxlength="500"
+                  [ngModel]="tagsString"
+                  (ngModelChange)="onTagsChange($event)"
+                  name="tagsString"
+                  class="champ-saisie"
+                  placeholder="Power BI, DAX, SQL"
+                  aria-describedby="project-tags-aide"
+                />
+                <p class="champ-aide" id="project-tags-aide">Séparées par des virgules.</p>
+              </div>
+            </div>
+            <div class="champ">
+              <label class="champ-libelle" for="project-summary">Résumé <span class="admin-requis" aria-hidden="true">*</span></label>
+              <input
+                type="text"
+                id="project-summary"
+                [(ngModel)]="currentProject.summary"
+                #summaryCtrl="ngModel"
+                name="summary"
+                required
+                maxlength="300"
+                class="champ-saisie"
+                placeholder="Une ou deux phrases affichées sur la carte du projet"
+                [attr.aria-invalid]="summaryCtrl.invalid && (summaryCtrl.touched || projectForm.submitted)"
+                [attr.aria-describedby]="summaryCtrl.invalid && (summaryCtrl.touched || projectForm.submitted) ? 'project-summary-erreur' : null"
+              />
+              @if (summaryCtrl.invalid && (summaryCtrl.touched || projectForm.submitted)) {
+                <p id="project-summary-erreur" class="champ-message-erreur">Indiquez un résumé d'une ou deux phrases.</p>
+              }
+            </div>
+            <div class="champ">
+              <label class="champ-libelle" for="project-description">Description complète</label>
+              <textarea
+                id="project-description"
+                [(ngModel)]="currentProject.description"
+                name="description"
+                maxlength="5000"
+                rows="4"
+                class="champ-saisie"
+                placeholder="Contexte, réalisation et résultats"
+              ></textarea>
+            </div>
+            <div class="champ">
+              <label class="champ-libelle" for="project-coverImage">Image de couverture</label>
+              <div class="admin-champ-fichier">
+                <input
+                  type="text"
+                  id="project-coverImage"
+                  [(ngModel)]="currentProject.coverImage"
+                  name="coverImage"
+                  maxlength="500"
+                  class="champ-saisie"
+                  placeholder="https://… ou téléversez une image"
+                />
+                <label class="bouton admin-fichier" [class.admin-fichier-inactif]="uploadingImage">
+                  <app-icone [nom]="uploadingImage ? 'loader-circle' : 'cloud-upload'" [taille]="18"></app-icone>
+                  <span>{{ uploadingImage ? 'Envoi en cours' : 'Téléverser' }}</span>
+                  <input type="file" (change)="onFileSelected($event)" [disabled]="uploadingImage" accept="image/*" class="visuellement-masque" aria-label="Téléverser une image de couverture" />
+                </label>
+              </div>
+              @if (currentProject.coverImage) {
+                <img [src]="currentProject.coverImage" alt="Aperçu de l'image de couverture" class="apercu" />
+              }
+            </div>
+            <div class="admin-rangee">
+              <div class="champ">
+                <label class="champ-libelle" for="project-demoUrl">Lien de la démo</label>
+                <input
+                  type="text"
+                  id="project-demoUrl"
+                  [(ngModel)]="currentProject.demoUrl"
+                  name="demoUrl"
+                  maxlength="500"
+                  class="champ-saisie"
+                  placeholder="https://mon-projet.com"
+                />
+              </div>
+              <div class="champ">
+                <label class="champ-libelle" for="project-githubUrl">Lien GitHub</label>
+                <input
+                  type="text"
+                  id="project-githubUrl"
+                  [(ngModel)]="currentProject.githubUrl"
+                  name="githubUrl"
+                  maxlength="500"
+                  class="champ-saisie"
+                  placeholder="https://github.com/compte/projet"
+                />
+              </div>
+            </div>
+            <label class="admin-case">
+              <input type="checkbox" [(ngModel)]="currentProject.featured" name="featured" />
+              <span>Mettre en avant sur la page d'accueil</span>
+            </label>
+            <div class="admin-pied">
+              <button type="button" (click)="closeModal()" class="bouton">Annuler</button>
+              <button type="submit" [disabled]="saving" class="bouton bouton-principal">
+                @if (saving) {
+                  <app-icone nom="loader-circle" [taille]="18"></app-icone>Enregistrement
+                } @else {
+                  {{ isEditing ? 'Enregistrer les modifications' : 'Créer le projet' }}
+                }
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    }
     `,
   styles: [`
-    .manager-page {
+    .projet {
       display: flex;
-      flex-direction: column;
-      gap: 1.5rem;
-    }
-    .page-heading-row {
-      display: flex;
-      justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
-      gap: 1rem;
+      gap: var(--space-3);
+      min-width: 0;
     }
-    .page-title { font-size: 1.75rem; font-weight: 800; }
-    .page-subtitle { color: var(--text-muted); font-size: 0.9rem; }
-    .table-container { padding: 1rem; overflow-x: auto; }
-    .custom-table {
-      width: 100%;
-      border-collapse: collapse;
-      text-align: left;
-      font-size: 0.9rem;
-      th {
-        padding: 0.75rem 1rem;
-        color: var(--text-muted);
-        font-weight: 600;
-        border-bottom: 1px solid var(--glass-border);
-      }
-      td {
-        padding: 1rem;
-        border-bottom: 1px solid var(--glass-border);
-        vertical-align: middle;
-      }
-    }
-    .thumb-cell { width: 70px; }
-    .project-thumb {
-      width: 60px;
+    /* Vignette 16:10 ; sans capture, un aplat creux */
+    .vignette {
+      flex-shrink: 0;
+      width: 64px;
       height: 40px;
       object-fit: cover;
-      border-radius: 0.375rem;
+      background: var(--creux);
+      border: 1px solid var(--ligne);
+      border-radius: var(--radius-sm);
     }
-    .title-cell {
-      display: flex;
-      flex-direction: column;
-    }
-    .project-table-title { font-weight: 700; color: var(--text-primary); }
-    .project-table-cat { font-size: 0.75rem; color: var(--text-muted); }
-    .tags-row { display: flex; flex-wrap: wrap; gap: 0.25rem; }
-    .mini-tag {
-      font-size: 0.7rem;
-      background: rgba(99, 102, 241, 0.1);
-      color: var(--accent-primary);
-      padding: 0.15rem 0.4rem;
-      border-radius: 0.25rem;
-    }
-    .action-buttons-cell { display: flex; gap: 0.5rem; }
-    .icon-action-btn {
-      width: 2rem;
-      height: 2rem;
-      border-radius: 0.375rem;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      border: 1px solid var(--glass-border);
-      background: var(--bg-tertiary);
-      transition: all 0.2s;
-      &.edit { color: var(--accent-primary); &:hover { background: var(--accent-primary); color: var(--sur-accent); } }
-      &.delete { color: var(--accent-danger); &:hover { background: var(--accent-danger); color: var(--sur-accent); } }
-    }
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.75);
-      backdrop-filter: blur(8px);
-      z-index: 1000;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 1.5rem;
-    }
-    .modal-card {
-      max-width: 700px;
+    .apercu {
       width: 100%;
-      max-height: 90vh;
-      overflow-y: auto;
-      padding: 2rem;
+      max-width: 320px;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+      border: 1px solid var(--ligne);
+      border-radius: var(--radius-lg);
     }
-    .modal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 1.5rem;
-      h3 { font-size: 1.3rem; font-weight: 700; }
-    }
-    .close-btn {
-      background: none;
-      border: none;
-      color: var(--text-muted);
-      font-size: 1.25rem;
-      cursor: pointer;
-    }
-    .modal-form { display: flex; flex-direction: column; gap: 1.25rem; }
-    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
-    @media (max-width: 600px) { .form-row { grid-template-columns: 1fr; } }
-    .image-upload-row { display: flex; gap: 0.5rem; }
-    .upload-label { cursor: pointer; position: relative; white-space: nowrap; }
-    .file-input-hidden { display: none; }
-    .image-preview-box {
-      margin-top: 0.5rem;
-      height: 100px;
-      border-radius: 0.5rem;
-      overflow: hidden;
-      border: 1px solid var(--glass-border);
-    }
-    .preview-img { width: 100%; height: 100%; object-fit: cover; }
-    .checkbox-row { margin: 0.5rem 0; }
-    .checkbox-label {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      cursor: pointer;
-      font-size: 0.9rem;
-      color: var(--text-secondary);
-    }
-    .modal-actions {
-      display: flex;
-      justify-content: flex-end;
-      gap: 0.75rem;
-      padding-top: 1rem;
-      border-top: 1px solid var(--glass-border);
-    }
-    .loading-state, .empty-state { text-align: center; padding: 2rem; color: var(--text-muted); }
   `],
   changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false

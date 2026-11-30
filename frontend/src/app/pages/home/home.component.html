@@ -2,7 +2,7 @@
 <section class="ouverture" aria-labelledby="accueil-nom">
   <!-- API injoignable : les informations affichées sont celles enregistrées dans le site -->
   @if (erreurProfil) {
-    <div class="status-banner bandeau" role="status">
+    <div class="bandeau-etat bandeau" role="status">
       <app-icone nom="wifi-off" [taille]="18"></app-icone>
       <span>Contenu hors ligne : les informations de profil n'ont pas pu être actualisées.</span>
     </div>
@@ -113,7 +113,7 @@
   </div>
 
   @if (erreurProjets) {
-    <div class="status-banner status-error" role="status">
+    <div class="bandeau-etat bandeau-etat-erreur" role="status">
       <app-icone nom="triangle-alert" [taille]="18"></app-icone>
       <span>Impossible de charger les projets pour le moment.</span>
     </div>
@@ -136,7 +136,7 @@
   </div>
 
   @if (erreurCompetences) {
-    <div class="status-banner status-error" role="status">
+    <div class="bandeau-etat bandeau-etat-erreur" role="status">
       <app-icone nom="triangle-alert" [taille]="18"></app-icone>
       <span>Impossible de charger les compétences pour le moment.</span>
     </div>

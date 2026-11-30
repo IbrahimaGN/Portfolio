@@ -1,57 +1,73 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { AdminAlertService } from './admin-alert.service';
 
-// Notification flottante de l'administration, visible même au-dessus des modales
+// Notification flottante de l'administration, visible même au-dessus des modales.
+// L'état est porté par une icône et par le texte, jamais par la seule couleur.
 @Component({
   selector: 'app-admin-alert',
   template: `
-    <div class="admin-alert-zone" role="status" aria-live="polite">
+    <div class="zone" role="status" aria-live="polite">
       @if (alertService.alerte$ | async; as alerte) {
-        <div
-          class="admin-alert"
-          [class.alert-success]="alerte.succes"
-          [class.alert-danger]="!alerte.succes"
-          >
-          <app-icone [nom]="alerte.succes ? 'circle-check' : 'triangle-alert'"></app-icone>
-          <span class="alert-text">{{ alerte.message }}</span>
-          <button type="button" class="alert-close" (click)="alertService.fermer()" aria-label="Fermer la notification">
-            <app-icone nom="x"></app-icone>
+        <div class="alerte" [class.alerte-erreur]="!alerte.succes">
+          <app-icone [nom]="alerte.succes ? 'circle-check' : 'triangle-alert'" [taille]="18" class="alerte-icone"></app-icone>
+          <span class="alerte-texte">
+            <span class="visuellement-masque">{{ alerte.succes ? 'Succès : ' : 'Erreur : ' }}</span>{{ alerte.message }}
+          </span>
+          <button type="button" class="alerte-fermer" (click)="alertService.fermer()" aria-label="Fermer la notification">
+            <app-icone nom="x" [taille]="16"></app-icone>
           </button>
         </div>
       }
     </div>
     `,
   styles: [`
-    .admin-alert-zone {
+    .zone {
       position: fixed;
-      top: 1rem;
-      right: 1rem;
+      top: var(--space-4);
+      right: var(--space-4);
       z-index: 1100;
-      max-width: min(420px, calc(100vw - 2rem));
+      width: min(420px, calc(100vw - 2 * var(--space-4)));
     }
-    .admin-alert {
+    .alerte {
       display: flex;
-      align-items: center;
-      gap: 0.6rem;
-      padding: 0.75rem 0.85rem 0.75rem 1rem;
-      border-radius: 0.625rem;
-      font-size: 0.875rem;
-      font-weight: 500;
-      background: var(--bg-secondary);
-      border: 1px solid var(--glass-border);
-      box-shadow: var(--glass-shadow);
-      animation: fadeIn 0.25s ease-out;
+      align-items: flex-start;
+      gap: var(--space-3);
+      padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
+      font-size: 15px;
+      line-height: 22px;
+      color: var(--encre);
+      background: var(--surface);
+      border: 1px solid var(--ligne);
+      border-radius: var(--radius-md);
+      box-shadow: var(--ombre-flottant);
+      animation: apparition var(--duree-normale) ease-out;
     }
-    .alert-success { color: var(--text-success); border-color: rgba(16, 185, 129, 0.45); }
-    .alert-danger { color: var(--text-danger); border-color: rgba(239, 68, 68, 0.45); }
-    .alert-text { flex: 1; overflow-wrap: anywhere; }
-    .alert-close {
-      background: none;
-      border: none;
-      color: inherit;
+    .alerte-icone {
+      margin-top: 2px;
+      color: var(--succes);
+    }
+    .alerte-erreur {
+      background: var(--danger-doux);
+      .alerte-icone { color: var(--danger); }
+    }
+    .alerte-texte {
+      flex: 1;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+    .alerte-fermer {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      margin: -3px 0;
+      color: var(--encre-2);
+      background: transparent;
+      border: 0;
+      border-radius: var(--radius-sm);
       cursor: pointer;
-      padding: 0.25rem;
-      font-size: 0.95rem;
+      &:hover { color: var(--encre); background: var(--creux); }
     }
   `],
   changeDetection: ChangeDetectionStrategy.Eager,

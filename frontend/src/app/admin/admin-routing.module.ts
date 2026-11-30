@@ -13,10 +13,11 @@ import { ChangePasswordComponent } from './change-password/change-password.compo
 
 import { AuthGuard } from '../core/guards/auth.guard';
 
-// Routes relatives à /admin (module chargé à la demande depuis app-routing.module.ts)
+// Routes relatives à /admin (module chargé à la demande depuis app-routing.module.ts) ;
+// « title » devient le titre de l'onglet, au même format que les routes publiques
 const routes: Routes = [
   // Connexion : accessible sans authentification (déclarée avant la route protégée)
-  { path: 'login', component: AdminLoginComponent },
+  { path: 'login', component: AdminLoginComponent, title: 'Connexion · Administration' },
 
   // Back-office protégé
   {
@@ -27,13 +28,13 @@ const routes: Routes = [
     canActivateChild: [AuthGuard],
     children: [
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
-      { path: 'dashboard', component: AdminDashboardComponent },
-      { path: 'projects', component: ProjectsManagerComponent },
-      { path: 'skills', component: SkillsManagerComponent },
-      { path: 'experiences', component: ExperiencesManagerComponent },
-      { path: 'profile', component: ProfileManagerComponent },
-      { path: 'messages', component: MessagesInboxComponent },
-      { path: 'password', component: ChangePasswordComponent }
+      { path: 'dashboard', component: AdminDashboardComponent, title: 'Tableau de bord · Administration' },
+      { path: 'projects', component: ProjectsManagerComponent, title: 'Projets · Administration' },
+      { path: 'skills', component: SkillsManagerComponent, title: 'Compétences · Administration' },
+      { path: 'experiences', component: ExperiencesManagerComponent, title: 'Parcours · Administration' },
+      { path: 'profile', component: ProfileManagerComponent, title: 'Profil · Administration' },
+      { path: 'messages', component: MessagesInboxComponent, title: 'Messages · Administration' },
+      { path: 'password', component: ChangePasswordComponent, title: 'Mot de passe · Administration' }
     ]
   }
 ];

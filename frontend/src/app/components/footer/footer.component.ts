@@ -153,11 +153,8 @@ import { lienWhatsApp } from '../../core/constants/contact';
       gap: var(--space-2);
       font-size: 14px;
       line-height: 22px;
+      /* Neutre, comme le bandeau hors ligne : l'ocre reste réservé aux graphiques et aux chiffres clés */
       color: var(--encre-2);
-
-      app-icone {
-        color: var(--ocre);
-      }
     }
   `],
   changeDetection: ChangeDetectionStrategy.Eager,

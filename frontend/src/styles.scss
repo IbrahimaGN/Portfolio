@@ -5,6 +5,8 @@
    bordures plutôt que des ombres, aucun dégradé ni verre dépoli.
    ========================================================================== */
 
+@use 'sass:meta';
+
 /* --------------------------------------------------------------------------
    1. JETONS : THÈME CLAIR (par défaut)
    -------------------------------------------------------------------------- */
@@ -110,54 +112,8 @@ html.dark {
   --voile: rgba(0, 0, 0, 0.7);
 }
 
-/* --------------------------------------------------------------------------
-   3. COMPATIBILITÉ, À SUPPRIMER AU LOT 3
-   Les pages publiques (lot 2) et l'administration (lot 3) utilisent encore les
-   anciennes variables : chacune est redirigée vers un jeton de la charte.
-   Dégradés -> aplat accent ; verre -> surface ; ombres -> aucune.
-   Déclarées sur :root, elles sont recalculées avec les jetons du thème actif
-   (la classe .dark est portée par le même élément <html>).
-   -------------------------------------------------------------------------- */
-:root {
-  --bg-primary: var(--fond);
-  --bg-secondary: var(--surface);
-  --bg-tertiary: var(--creux);
-
-  --text-primary: var(--encre);
-  --text-secondary: var(--encre-2);
-  --text-muted: var(--encre-3);
-
-  --accent-primary: var(--accent);
-  --accent-secondary: var(--accent);
-  --accent-tertiary: var(--accent);
-  --accent-cyan: var(--accent);
-  --accent-purple: var(--accent);
-  --accent-success: var(--succes);
-  --accent-warning: var(--ocre);
-  --accent-danger: var(--danger);
-
-  --glass-bg: var(--surface);
-  --glass-border: var(--ligne);
-  --glass-shadow: none;
-
-  --card-bg: var(--surface);
-  --card-border: var(--ligne);
-
-  --input-bg: var(--surface);
-  --input-bg-focus: var(--surface);
-  --input-border: var(--bord);
-  --input-placeholder: var(--encre-3);
-
-  --text-danger: var(--danger);
-  --text-success: var(--succes);
-  --text-warning: var(--ocre);
-
-  --gradient-main: var(--accent);
-  --gradient-glow: var(--accent-doux);
-}
-
 /* ==========================================================================
-   4. BASE
+   3. BASE
    ========================================================================== */
 
 *,
@@ -166,7 +122,7 @@ html.dark {
   box-sizing: border-box;
 }
 
-/* Remise à zéro historique, encore attendue par les styles des pages */
+/* Remise à zéro des marges : chaque gabarit pose ses propres espacements (grille de 4px) */
 * {
   margin: 0;
   padding: 0;
@@ -233,8 +189,8 @@ h4, h5, h6 {
   h1 { font-size: 32px; line-height: 38px; }
 }
 
-/* Paragraphe limité à largeur-texte (68 caractères) ; non appliqué à tous les <p>
-   pour ne pas déplacer la mise en page des pages avant leur refonte (lot 2) */
+/* Paragraphe de lecture limité à largeur-texte (68 caractères) ; classe à poser sur les
+   paragraphes longs, les <p> courts des cartes et des formulaires gardent leur largeur */
 .texte {
   max-width: var(--largeur-texte);
   color: var(--encre-2);
@@ -299,7 +255,7 @@ code, kbd, samp, pre {
 }
 
 /* ==========================================================================
-   5. TYPOGRAPHIE (classes de l'échelle de la charte)
+   4. TYPOGRAPHIE (classes de l'échelle de la charte)
    ========================================================================== */
 
 .titre-hero, .titre-1, .titre-2, .titre-3 {
@@ -369,7 +325,7 @@ code, kbd, samp, pre {
 }
 
 /* ==========================================================================
-   6. BOUTONS
+   5. BOUTONS
    .bouton seul = secondaire ; un seul .bouton-principal par écran
    ========================================================================== */
 
@@ -441,7 +397,7 @@ code, kbd, samp, pre {
 }
 
 /* ==========================================================================
-   7. CHAMPS DE SAISIE
+   6. CHAMPS DE SAISIE
    Libellé visible au-dessus ; erreur reliée au champ par aria-describedby
    ========================================================================== */
 
@@ -503,7 +459,7 @@ textarea.champ-saisie {
 }
 
 /* ==========================================================================
-   8. ÉTIQUETTES (technologie, catégorie, statut)
+   7. ÉTIQUETTES (technologie, catégorie, statut)
    ========================================================================== */
 
 .etiquette {
@@ -550,7 +506,7 @@ textarea.champ-saisie {
 }
 
 /* ==========================================================================
-   9. CARTE : bordure ligne, radius-lg, aucune ombre
+   8. CARTE : bordure ligne, radius-lg, aucune ombre
    ========================================================================== */
 
 .carte {
@@ -567,7 +523,7 @@ textarea.champ-saisie {
 }
 
 /* ==========================================================================
-   9 bis. GABARITS DES PAGES PUBLIQUES
+   9. GABARITS DES PAGES PUBLIQUES
    Communs à l'accueil, Projets, Compétences, Parcours et Contact (le <main>
    est déjà un .container : les bandes pleine largeur sortent de ses marges)
    ========================================================================== */
@@ -703,205 +659,12 @@ textarea.champ-saisie {
 }
 
 /* ==========================================================================
-   10. CLASSES HISTORIQUES, À SUPPRIMER AU LOT 3
-   Encore utilisées par les pages et l'administration : elles prennent déjà
-   l'apparence de la charte (aucun dégradé, aucun flou, aucune ombre de carte).
+   10. BANDEAU D'ÉTAT ET APPARITION
    ========================================================================== */
 
-/* Ancien texte en dégradé : couleur accent unie */
-.text-gradient {
-  color: var(--accent);
-  background: none;
-  -webkit-text-fill-color: currentColor;
-}
-
-.glass-card,
-.glass-card-interactive {
-  background: var(--surface);
-  border: 1px solid var(--ligne);
-  border-radius: var(--radius-lg);
-  box-shadow: none;
-  transition: border-color var(--duree-rapide);
-}
-
-.glass-card-interactive:hover {
-  border-color: var(--bord);
-}
-
-.badge,
-.badge-glow {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: 2px var(--space-2);
-  font-family: var(--font-mono);
-  font-size: 13px;
-  line-height: 20px;
-  font-weight: 500;
-  color: var(--accent);
-  background: var(--accent-doux);
-  border: 1px solid transparent;
-  border-radius: var(--radius-sm);
-  box-shadow: none;
-}
-
-.badge-success {
-  color: var(--succes);
-  background: var(--succes-doux);
-  border-color: transparent;
-}
-
-/* Ancienne deuxième couleur (cyan) : ocre, réservé à une seconde catégorie */
-.badge-cyan {
-  color: var(--ocre);
-  background: var(--ocre-doux);
-  border-color: transparent;
-}
-
-.btn-primary,
-.btn-secondary,
-.btn-outline {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-2);
-  padding: 10px var(--space-4);
-  font-family: var(--font-sans);
-  font-size: 15px;
-  line-height: 20px;
-  font-weight: 600;
-  border: 1px solid var(--bord);
-  border-radius: var(--radius-md);
-  cursor: pointer;
-  text-decoration: none;
-  white-space: nowrap;
-  box-shadow: none;
-  transition: background-color var(--duree-rapide), border-color var(--duree-rapide), color var(--duree-rapide);
-
-  @media (max-width: 480px) {
-    white-space: normal;
-    text-align: center;
-  }
-
-  &:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
-}
-
-.btn-primary {
-  color: var(--sur-accent);
-  background: var(--accent);
-  border-color: var(--accent);
-
-  &:hover {
-    color: var(--sur-accent);
-    background: var(--accent-fort);
-    border-color: var(--accent-fort);
-  }
-}
-
-.btn-secondary,
-.btn-outline {
-  color: var(--encre);
-  background: var(--surface);
-
-  &:hover {
-    color: var(--encre);
-    background: var(--creux);
-    border-color: var(--encre-3);
-  }
-}
-
-.btn-danger {
-  padding: var(--space-2) var(--space-4);
-  font-family: var(--font-sans);
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--danger);
-  background: var(--danger-doux);
-  border: 1px solid var(--danger);
-  border-radius: var(--radius-md);
-  cursor: pointer;
-  transition: background-color var(--duree-rapide), color var(--duree-rapide);
-
-  &:hover {
-    color: var(--sur-accent);
-    background: var(--danger);
-  }
-}
-
-/* Formulaires historiques */
-.form-group {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  margin-bottom: var(--space-4);
-  width: 100%;
-}
-
-.form-label {
-  font-size: 15px;
-  line-height: 20px;
-  font-weight: 600;
-  color: var(--encre);
-}
-
-.form-input, .form-textarea, .form-select {
-  width: 100%;
-  padding: 10px var(--space-3);
-  font-family: var(--font-sans);
-  font-size: 16px; /* 16px : évite le zoom automatique d'iOS */
-  line-height: 24px;
-  color: var(--encre);
-  background: var(--surface);
-  border: 1px solid var(--bord);
-  border-radius: var(--radius-md);
-  transition: border-color var(--duree-rapide);
-}
-
-.form-input::placeholder, .form-textarea::placeholder {
-  color: var(--encre-3);
-  opacity: 1;
-}
-
-.form-input:disabled, .form-textarea:disabled, .form-select:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-/* Champ invalide : signalé après passage dans le champ ou tentative d'envoi */
-.form-input.ng-invalid.ng-touched, .form-textarea.ng-invalid.ng-touched, .form-select.ng-invalid.ng-touched,
-.ng-submitted .form-input.ng-invalid, .ng-submitted .form-textarea.ng-invalid, .ng-submitted .form-select.ng-invalid {
-  border-color: var(--danger);
-}
-
-.form-textarea {
-  resize: vertical;
-  min-height: 120px;
-}
-
-.field-error {
-  font-size: 14px;
-  line-height: 22px;
-  color: var(--danger);
-}
-
-.field-hint {
-  font-size: 14px;
-  line-height: 22px;
-  color: var(--encre-3);
-}
-
-.char-counter {
-  align-self: flex-end;
-  font-family: var(--font-mono);
-  font-size: 13px;
-  color: var(--encre-3);
-}
-
-/* Bandeau discret : contenu indisponible ou affiché hors ligne (données de repli) */
-.status-banner {
+/* Bandeau discret : contenu indisponible ou affiché hors ligne (données de repli).
+   Neutre : l'ocre reste réservé aux graphiques et aux chiffres clés */
+.bandeau-etat {
   display: flex;
   align-items: center;
   gap: var(--space-2);
@@ -909,15 +672,15 @@ textarea.champ-saisie {
   font-size: 14px;
   line-height: 22px;
   color: var(--encre);
-  background: var(--ocre-doux);
-  border: 1px solid var(--ligne);
+  background: var(--creux);
+  border: 1px solid var(--bord);
   border-radius: var(--radius-md);
 
   app-icone {
-    color: var(--ocre);
+    color: var(--encre-2);
   }
 
-  &.status-error {
+  &.bandeau-etat-erreur {
     background: var(--danger-doux);
 
     app-icone {
@@ -926,30 +689,10 @@ textarea.champ-saisie {
   }
 }
 
-/* Ancienne apparition des pages : supprimée (pas d'animation décorative) */
-.animate-fade-in {
-  animation: none;
-}
-
-.grid-cols-auto {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-  gap: var(--space-6);
-
-  @media (max-width: 768px) {
-    grid-template-columns: 1fr;
-  }
-}
-
-/* Encore appelées par des composants : ouverture des modales et notifications
-   (opacité et 8px de translation au plus) ; l'ancien halo pulsé est neutralisé */
-@keyframes fadeIn {
+/* Ouverture des modales et des notifications : opacité et 8px de translation au plus */
+@keyframes apparition {
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes pulseGlow {
-  from, to { box-shadow: none; }
 }
 
 /* ==========================================================================
@@ -982,3 +725,10 @@ html.defilement-bloque {
 #contenu:focus {
   outline: none;
 }
+
+/* ==========================================================================
+   12. ADMINISTRATION
+   Classes communes du back-office (préfixe admin-), chargées en dernier pour
+   passer après les classes de la charte (.bouton, .champ-saisie...)
+   ========================================================================== */
+@include meta.load-css('styles/admin');

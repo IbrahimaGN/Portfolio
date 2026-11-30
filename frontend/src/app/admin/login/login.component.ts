@@ -6,192 +6,154 @@ import { AuthService } from '../../services/auth.service';
 @Component({
   selector: 'app-admin-login',
   template: `
-    <div class="login-wrapper animate-fade-in">
-      <div class="glass-card login-card">
-        <div class="login-header">
-          <div class="login-badge">&lt;Admin /&gt;</div>
-          <h2>Connexion Administration</h2>
-          <p>Connectez-vous pour gérer votre portfolio en temps réel</p>
+    <main id="contenu" class="connexion" tabindex="-1">
+      <section class="carte connexion-carte" aria-labelledby="connexion-titre">
+        <div class="connexion-entete">
+          <p class="libelle">Administration</p>
+          <h1 class="titre-2" id="connexion-titre">Connexion</h1>
+          <p class="petit">Espace réservé à la gestion du portfolio.</p>
         </div>
-    
+
         @if (errorMessage) {
-          <div class="error-alert" role="alert">
-            <app-icone nom="circle-alert"></app-icone>
+          <div class="erreur" role="alert">
+            <app-icone nom="triangle-alert" [taille]="18"></app-icone>
             <span>{{ errorMessage }}</span>
           </div>
         }
-    
-        <form #loginForm="ngForm" (ngSubmit)="onLogin(loginForm)" class="login-form">
-          <div class="form-group">
-            <label class="form-label" for="login-email">Adresse Email</label>
-            <div class="input-with-icon">
-              <app-icone nom="mail"></app-icone>
-              <input
-                type="email"
-                id="login-email"
-                [(ngModel)]="email"
-                #emailCtrl="ngModel"
-                name="email"
-                required
-                email
-                maxlength="254"
-                autocomplete="username"
-                placeholder="admin@portfolio.com"
-                class="form-input"
-                />
-              </div>
-              @if (emailCtrl.invalid && (emailCtrl.touched || loginForm.submitted)) {
-                <span class="field-error">
-                  {{ emailCtrl.errors?.['required'] ? 'L’adresse email est obligatoire.' : 'Adresse email invalide.' }}
-                </span>
-              }
-            </div>
-    
-            <div class="form-group">
-              <label class="form-label" for="login-password">Mot de passe</label>
-              <div class="input-with-icon">
-                <app-icone nom="lock"></app-icone>
-                <input
-                  [type]="showPassword ? 'text' : 'password'"
-                  id="login-password"
-                  [(ngModel)]="password"
-                  #passwordCtrl="ngModel"
-                  name="password"
-                  required
-                  autocomplete="current-password"
-                  placeholder="••••••••••••"
-                  class="form-input"
-                  />
-                  <button
-                    type="button"
-                    (click)="showPassword = !showPassword"
-                    class="eye-toggle"
-                    [attr.aria-label]="showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'"
-                    [attr.aria-pressed]="showPassword"
-                    >
-                    <app-icone [nom]="showPassword ? 'eye-off' : 'eye'"></app-icone>
-                  </button>
-                </div>
-                @if (passwordCtrl.invalid && (passwordCtrl.touched || loginForm.submitted)) {
-                  <span class="field-error">
-                    Le mot de passe est obligatoire.
-                  </span>
-                }
-              </div>
-    
-              <button type="submit" [disabled]="loading" class="btn-primary submit-btn">
-                @if (!loading) {
-                  <span>
-                    <app-icone nom="log-in"></app-icone> Se connecter
-                  </span>
-                }
-                @if (loading) {
-                  <span>
-                    <app-icone nom="loader-circle"></app-icone> Authentification...
-                  </span>
-                }
-              </button>
-            </form>
-    
-            <div class="login-footer">
-              <a routerLink="/" class="back-link">
-                <app-icone nom="arrow-left"></app-icone> Retour au Portfolio Public
-              </a>
-            </div>
+
+        <form #loginForm="ngForm" (ngSubmit)="onLogin(loginForm)" class="admin-formulaire">
+          <div class="champ">
+            <label class="champ-libelle" for="login-email">Adresse e-mail</label>
+            <input
+              type="email"
+              id="login-email"
+              [(ngModel)]="email"
+              #emailCtrl="ngModel"
+              name="email"
+              required
+              email
+              maxlength="254"
+              autocomplete="username"
+              placeholder="nom@domaine.com"
+              class="champ-saisie"
+              [attr.aria-invalid]="emailCtrl.invalid && (emailCtrl.touched || loginForm.submitted)"
+              [attr.aria-describedby]="emailCtrl.invalid && (emailCtrl.touched || loginForm.submitted) ? 'login-email-erreur' : null"
+            />
+            @if (emailCtrl.invalid && (emailCtrl.touched || loginForm.submitted)) {
+              <p id="login-email-erreur" class="champ-message-erreur">
+                {{ emailCtrl.errors?.['required'] ? 'Indiquez votre adresse e-mail.' : 'Adresse e-mail invalide, par exemple nom@domaine.com.' }}
+              </p>
+            }
           </div>
-        </div>
+
+          <div class="champ">
+            <label class="champ-libelle" for="login-password">Mot de passe</label>
+            <div class="mot-de-passe">
+              <input
+                [type]="showPassword ? 'text' : 'password'"
+                id="login-password"
+                [(ngModel)]="password"
+                #passwordCtrl="ngModel"
+                name="password"
+                required
+                autocomplete="current-password"
+                class="champ-saisie"
+                [attr.aria-invalid]="passwordCtrl.invalid && (passwordCtrl.touched || loginForm.submitted)"
+                [attr.aria-describedby]="passwordCtrl.invalid && (passwordCtrl.touched || loginForm.submitted) ? 'login-password-erreur' : null"
+              />
+              <button
+                type="button"
+                (click)="showPassword = !showPassword"
+                class="afficher"
+                [attr.aria-label]="showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'"
+                [attr.aria-pressed]="showPassword"
+              >
+                <app-icone [nom]="showPassword ? 'eye-off' : 'eye'" [taille]="18"></app-icone>
+              </button>
+            </div>
+            @if (passwordCtrl.invalid && (passwordCtrl.touched || loginForm.submitted)) {
+              <p id="login-password-erreur" class="champ-message-erreur">Indiquez votre mot de passe.</p>
+            }
+          </div>
+
+          <button type="submit" [disabled]="loading" class="bouton bouton-principal">
+            @if (loading) {
+              <app-icone nom="loader-circle" [taille]="18"></app-icone>Connexion en cours
+            } @else {
+              Se connecter
+            }
+          </button>
+        </form>
+
+        <a routerLink="/" class="retour">
+          <app-icone nom="arrow-left" [taille]="16"></app-icone>Retour au site
+        </a>
+      </section>
+    </main>
     `,
   styles: [`
-    .login-wrapper {
-      min-height: 80vh;
+    .connexion {
+      display: grid;
+      place-items: center;
+      min-height: 100vh;
+      min-height: 100dvh;
+      padding: var(--space-6) var(--space-4);
+    }
+    .connexion-carte {
+      display: grid;
+      gap: var(--space-6);
+      width: 100%;
+      max-width: 400px;
+      padding: var(--space-8);
+      @media (max-width: 639px) { padding: var(--space-6) var(--space-4); }
+    }
+    .connexion-entete {
+      display: grid;
+      gap: var(--space-2);
+    }
+    .erreur {
       display: flex;
+      align-items: flex-start;
+      gap: var(--space-2);
+      padding: var(--space-3) var(--space-4);
+      font-size: 15px;
+      line-height: 22px;
+      color: var(--encre);
+      background: var(--danger-doux);
+      border-radius: var(--radius-md);
+      app-icone { margin-top: 2px; color: var(--danger); }
+    }
+    .mot-de-passe {
+      position: relative;
+      .champ-saisie { padding-right: 48px; }
+    }
+    .afficher {
+      position: absolute;
+      top: 50%;
+      right: var(--space-1);
+      display: inline-flex;
       align-items: center;
       justify-content: center;
-      padding: 1.5rem;
-    }
-    .login-card {
-      max-width: 440px;
-      width: 100%;
-      padding: 2.5rem 2rem;
-    }
-    .login-header {
-      text-align: center;
-      margin-bottom: 2rem;
-      h2 {
-        font-size: 1.5rem;
-        font-weight: 800;
-        margin: 0.75rem 0 0.25rem;
-      }
-      p {
-        color: var(--text-muted);
-        font-size: 0.875rem;
-      }
-    }
-    .login-badge {
-      display: inline-block;
-      background: var(--gradient-main);
-      color: var(--sur-accent);
-      font-family: var(--font-mono);
-      font-size: 0.8rem;
-      font-weight: 700;
-      padding: 0.3rem 0.75rem;
-      border-radius: 0.5rem;
-    }
-    .input-with-icon {
-      position: relative;
-      display: flex;
-      align-items: center;
-      app-icone {
-        position: absolute;
-        left: 1rem;
-        color: var(--text-muted);
-      }
-      input {
-        padding-left: 2.5rem;
-        padding-right: 2.5rem;
-      }
-    }
-    .eye-toggle {
-      position: absolute;
-      right: 0.75rem;
-      background: none;
-      border: none;
-      color: var(--text-muted);
+      width: 40px;
+      height: 36px;
+      color: var(--encre-2);
+      background: transparent;
+      border: 0;
+      border-radius: var(--radius-sm);
       cursor: pointer;
-      padding: 0.25rem;
-      app-icone {
-        position: static;
-      }
+      transform: translateY(-50%);
+      &:hover { color: var(--encre); background: var(--creux); }
     }
-    .submit-btn {
-      width: 100%;
-      margin-top: 1rem;
-      padding: 0.85rem;
-    }
-    .error-alert {
-      display: flex;
+    .bouton-principal { width: 100%; }
+    .retour {
+      display: inline-flex;
       align-items: center;
-      gap: 0.5rem;
-      padding: 0.75rem 1rem;
-      border-radius: 0.625rem;
-      background: rgba(239, 68, 68, 0.15);
-      border: 1px solid rgba(239, 68, 68, 0.3);
-      color: #f87171;
-      font-size: 0.85rem;
-      margin-bottom: 1.25rem;
-    }
-    .login-footer {
-      text-align: center;
-      margin-top: 1.75rem;
-      padding-top: 1.25rem;
-      border-top: 1px solid var(--glass-border);
-    }
-    .back-link {
-      font-size: 0.85rem;
-      color: var(--text-muted);
-      &:hover {
-        color: var(--accent-primary);
-      }
+      gap: var(--space-2);
+      justify-self: start;
+      padding-top: var(--space-4);
+      font-size: 14px;
+      color: var(--encre-2);
+      &:hover { color: var(--accent); }
     }
   `],
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -209,7 +171,7 @@ export class AdminLoginComponent {
   onLogin(form: NgForm): void {
     if (form.invalid) {
       form.control.markAllAsTouched();
-      this.errorMessage = 'Veuillez saisir une adresse email valide et votre mot de passe.';
+      this.errorMessage = 'Veuillez saisir une adresse e-mail valide et votre mot de passe.';
       return;
     }
 

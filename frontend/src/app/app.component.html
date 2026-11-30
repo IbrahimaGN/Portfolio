@@ -3,9 +3,20 @@
     <app-navbar></app-navbar>
   }
 
-  <main id="contenu" class="main-content container" tabindex="-1">
+  <!-- Hors admin, ce bloc est le contenu principal (role="main", cible #contenu du focus après navigation).
+       Sur /admin, il ne porte plus ce rôle : chaque écran pose son propre <main id="contenu">
+       (AdminLayoutComponent, page de connexion), pour que la barre et la <nav> de l'admin restent
+       hors du contenu principal. Un seul router-outlet, jamais recréé : un @if autour d'un
+       <main> changerait d'emplacement et réinstancierait la page à l'entrée ou à la sortie de l'admin. -->
+  <div
+    class="main-content"
+    [class.container]="!isAdminRoute"
+    [attr.role]="isAdminRoute ? null : 'main'"
+    [attr.id]="isAdminRoute ? null : 'contenu'"
+    [attr.tabindex]="isAdminRoute ? null : -1"
+  >
     <router-outlet></router-outlet>
-  </main>
+  </div>
 
   @if (!isAdminRoute) {
     <app-footer></app-footer>

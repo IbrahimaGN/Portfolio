@@ -15,6 +15,7 @@ import { ProfileManagerComponent } from './profile-manager/profile-manager.compo
 import { MessagesInboxComponent } from './messages-inbox/messages-inbox.component';
 import { ChangePasswordComponent } from './change-password/change-password.component';
 import { AdminAlertComponent } from './shared/admin-alert.component';
+import { PiegeFocusDirective } from './shared/piege-focus.directive';
 
 // Module d'administration chargé à la demande (route /admin) : son code n'est plus
 // embarqué dans le bundle du site public. La page de connexion en fait partie car
@@ -31,7 +32,8 @@ import { AdminAlertComponent } from './shared/admin-alert.component';
     ProfileManagerComponent,
     MessagesInboxComponent,
     ChangePasswordComponent,
-    AdminAlertComponent
+    AdminAlertComponent,
+    PiegeFocusDirective
   ],
   imports: [
     CommonModule,

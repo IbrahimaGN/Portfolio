@@ -35,15 +35,11 @@ export class NavbarComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.abonnements.add(this.themeService.isDark$.subscribe(dark => this.isDark = dark));
-    // Toute navigation (lien, retour arrière) referme le menu mobile
+    // Toute navigation (lien, retour arrière) referme le menu mobile. Les liens ne le ferment pas
+    // au clic : sinon il serait déjà fermé ici et le focus ne serait pas déplacé
     this.abonnements.add(this.router.events.subscribe(evenement => {
-      if (evenement instanceof NavigationEnd) {
-        const menuEtaitOuvert = this.menuOuvert;
-        this.fermerMenu();
-        // Le lien cliqué disparaît avec le panneau : sans cela le focus retomberait sur <body>
-        if (menuEtaitOuvert) {
-          document.getElementById('contenu')?.focus({ preventScroll: true });
-        }
+      if (evenement instanceof NavigationEnd && this.menuOuvert) {
+        this.fermerMenuVersContenu();
       }
     }));
   }
@@ -56,8 +52,18 @@ export class NavbarComponent implements OnInit, OnDestroy {
     this.menuOuvert = !this.menuOuvert;
   }
 
-  fermerMenu(): void {
+  // Lien vers la page déjà affichée : le routeur ignore cette navigation (onSameUrlNavigation
+  // par défaut) et aucun NavigationEnd n'arrive ; le menu est donc refermé ici
+  surClicLien(chemin: string): void {
+    if (this.menuOuvert && this.router.url.split(/[?#]/)[0] === chemin) {
+      this.fermerMenuVersContenu();
+    }
+  }
+
+  // Le lien cliqué disparaît avec le panneau : sans cela le focus retomberait sur <body>
+  private fermerMenuVersContenu(): void {
     this.menuOuvert = false;
+    document.getElementById('contenu')?.focus({ preventScroll: true });
   }
 
   // Échap referme le menu ouvert et rend le focus au bouton « Menu »
