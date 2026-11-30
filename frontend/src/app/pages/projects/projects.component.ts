@@ -1,6 +1,6 @@
 import { Component, ElementRef, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { ApiService } from '../../services/api.service';
-import { Project } from '../../core/models/portfolio.models';
+import { Project, lienDemo } from '../../core/models/portfolio.models';
 import { CATEGORIES_PROJETS } from '../../core/constants/categories';
 
 @Component({
@@ -17,6 +17,8 @@ export class ProjectsComponent implements OnInit, OnDestroy {
 
   // Deux rangées de la grille de trois colonnes
   readonly PAGE_SIZE = 6;
+  // Lien de démo sans doublon avec le code (modale de détail)
+  readonly lienDemo = lienDemo;
   displayCount = this.PAGE_SIZE;
 
   categories: string[] = ['Tous', ...CATEGORIES_PROJETS];
@@ -101,7 +103,6 @@ export class ProjectsComponent implements OnInit, OnDestroy {
         category: 'Business Intelligence',
         featured: true,
         tags: ['Power BI', 'DAX', 'SQL', 'Python', 'Data Modeling', 'Reporting CODIR'],
-        demoUrl: 'https://github.com/IbrahimaGN',
         githubUrl: 'https://github.com/IbrahimaGN'
       },
       {
@@ -113,7 +114,6 @@ export class ProjectsComponent implements OnInit, OnDestroy {
         category: 'Data Science & IA',
         featured: true,
         tags: ['Python', 'Data Analytics', 'EDA', 'Satisfaction Client', 'Pandas'],
-        demoUrl: 'https://github.com/IbrahimaGN/Analyse-de-satisfaction-clients',
         githubUrl: 'https://github.com/IbrahimaGN/Analyse-de-satisfaction-clients'
       },
       {
@@ -125,7 +125,6 @@ export class ProjectsComponent implements OnInit, OnDestroy {
         category: 'Mobile',
         featured: true,
         tags: ['Flutter', 'Dart', 'Mobile', 'FinTech', 'API REST'],
-        demoUrl: 'https://github.com/IbrahimaGN/zento_wallet_app',
         githubUrl: 'https://github.com/IbrahimaGN/zento_wallet_app'
       },
       {
@@ -137,7 +136,6 @@ export class ProjectsComponent implements OnInit, OnDestroy {
         category: 'Data Engineering',
         featured: true,
         tags: ['R', 'ETL', 'Data Processing', 'Statistiques', 'ggplot2'],
-        demoUrl: 'https://github.com/IbrahimaGN/Projet_R',
         githubUrl: 'https://github.com/IbrahimaGN/Projet_R'
       },
       {
@@ -149,7 +147,6 @@ export class ProjectsComponent implements OnInit, OnDestroy {
         category: 'Data Engineering',
         featured: true,
         tags: ['Python', 'Data Engineering', 'ETL', 'JSON', 'YAML', 'XML'],
-        demoUrl: 'https://github.com/IbrahimaGN/Structuration_de_donnees',
         githubUrl: 'https://github.com/IbrahimaGN/Structuration_de_donnees'
       },
       {
@@ -161,7 +158,6 @@ export class ProjectsComponent implements OnInit, OnDestroy {
         category: 'Business Intelligence',
         featured: true,
         tags: ['Python', 'Business Intelligence', 'Data Modeling', 'KPIs'],
-        demoUrl: 'https://github.com/IbrahimaGN/Business-intelligence',
         githubUrl: 'https://github.com/IbrahimaGN/Business-intelligence'
       },
       {
@@ -173,7 +169,6 @@ export class ProjectsComponent implements OnInit, OnDestroy {
         category: 'Business Intelligence',
         featured: false,
         tags: ['Power BI', 'DAX', 'Data Visualisation', 'Reporting'],
-        demoUrl: 'https://github.com/IbrahimaGN/power_bi_certification',
         githubUrl: 'https://github.com/IbrahimaGN/power_bi_certification'
       },
       {
@@ -185,7 +180,6 @@ export class ProjectsComponent implements OnInit, OnDestroy {
         category: 'Business Intelligence',
         featured: false,
         tags: ['Microsoft Excel', 'VBA', 'Power Query', 'Tableaux de bord'],
-        demoUrl: 'https://github.com/IbrahimaGN/Excel_certifications',
         githubUrl: 'https://github.com/IbrahimaGN/Excel_certifications'
       },
       {
@@ -197,7 +191,6 @@ export class ProjectsComponent implements OnInit, OnDestroy {
         category: 'Web',
         featured: false,
         tags: ['D3.js', 'JavaScript', 'Data Visualisation', 'SVG', 'HTML5'],
-        demoUrl: 'https://github.com/IbrahimaGN/D3js_viz',
         githubUrl: 'https://github.com/IbrahimaGN/D3js_viz'
       },
       {
@@ -209,7 +202,6 @@ export class ProjectsComponent implements OnInit, OnDestroy {
         category: 'Backend',
         featured: true,
         tags: ['FastAPI', 'Python', 'Swagger', 'PostgreSQL', 'REST API'],
-        demoUrl: 'https://github.com/IbrahimaGN/hotel221-fastapi',
         githubUrl: 'https://github.com/IbrahimaGN/hotel221-fastapi'
       },
       {
@@ -221,7 +213,6 @@ export class ProjectsComponent implements OnInit, OnDestroy {
         category: 'Frontend',
         featured: true,
         tags: ['Angular', 'TypeScript', 'SCSS', 'SPA', 'RxJS'],
-        demoUrl: 'https://github.com/IbrahimaGN/hotel221-tp',
         githubUrl: 'https://github.com/IbrahimaGN/hotel221-tp'
       },
       {
@@ -233,7 +224,6 @@ export class ProjectsComponent implements OnInit, OnDestroy {
         category: 'DevOps',
         featured: true,
         tags: ['Terraform', 'HCL', 'AWS', 'DevOps', 'CI/CD', 'Cloud'],
-        demoUrl: 'https://github.com/IbrahimaGN/to-devops-aws',
         githubUrl: 'https://github.com/IbrahimaGN/to-devops-aws'
       },
       {
@@ -245,7 +235,6 @@ export class ProjectsComponent implements OnInit, OnDestroy {
         category: 'Frontend',
         featured: false,
         tags: ['Angular', 'TypeScript', 'FinTech', 'Dashboard'],
-        demoUrl: 'https://github.com/IbrahimaGN/Projet_Wallet_angular',
         githubUrl: 'https://github.com/IbrahimaGN/Projet_Wallet_angular'
       },
       {
@@ -257,7 +246,6 @@ export class ProjectsComponent implements OnInit, OnDestroy {
         category: 'Backend',
         featured: false,
         tags: ['FastAPI', 'Python', 'Banque', 'SQLAlchemy'],
-        demoUrl: 'https://github.com/IbrahimaGN/GestionBanqueFastAPI',
         githubUrl: 'https://github.com/IbrahimaGN/GestionBanqueFastAPI'
       },
       {
@@ -269,7 +257,6 @@ export class ProjectsComponent implements OnInit, OnDestroy {
         category: 'Fullstack',
         featured: false,
         tags: ['FastAPI', 'Node.js', 'Express', 'Inventaire', 'CRUD'],
-        demoUrl: 'https://github.com/IbrahimaGN/StockProduit-FastApi',
         githubUrl: 'https://github.com/IbrahimaGN/StockProduit-FastApi'
       },
       {
@@ -281,7 +268,6 @@ export class ProjectsComponent implements OnInit, OnDestroy {
         category: 'Fullstack',
         featured: false,
         tags: ['Node.js', 'Express', 'JavaScript', 'Immobilier'],
-        demoUrl: 'https://github.com/IbrahimaGN/Gestion-agence-immobiliere',
         githubUrl: 'https://github.com/IbrahimaGN/Gestion-agence-immobiliere'
       },
       {
@@ -293,7 +279,6 @@ export class ProjectsComponent implements OnInit, OnDestroy {
         category: 'Web',
         featured: false,
         tags: ['HTML5', 'CSS3', 'JavaScript', 'Fitness'],
-        demoUrl: 'https://github.com/IbrahimaGN/FitTrackPro',
         githubUrl: 'https://github.com/IbrahimaGN/FitTrackPro'
       },
       {
@@ -305,7 +290,6 @@ export class ProjectsComponent implements OnInit, OnDestroy {
         category: 'Backend',
         featured: false,
         tags: ['Python', 'FastAPI', 'Bibliothèque', 'SQL'],
-        demoUrl: 'https://github.com/IbrahimaGN/Gestion_BiblioAPI',
         githubUrl: 'https://github.com/IbrahimaGN/Gestion_BiblioAPI'
       },
       {
@@ -317,7 +301,6 @@ export class ProjectsComponent implements OnInit, OnDestroy {
         category: 'Business Intelligence',
         featured: false,
         tags: ['HTML', 'JavaScript', 'KPIs', 'Télécoms', 'Vigie'],
-        demoUrl: 'https://github.com/IbrahimaGN/VIGIE',
         githubUrl: 'https://github.com/IbrahimaGN/VIGIE'
       }
     ];

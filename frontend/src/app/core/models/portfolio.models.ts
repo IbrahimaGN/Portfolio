@@ -32,6 +32,28 @@ export interface Project {
   createdAt?: string;
 }
 
+/**
+ * Lien de démo à afficher, ou null : un « lien de démo » identique au lien du code
+ * (dépôt GitHub saisi dans les deux champs) n'est pas une démo et ferait doublon avec « Code ».
+ */
+export function lienDemo(projet: Project): string | null {
+  const demo = (projet.demoUrl ?? '').trim();
+  if (!demo) return null;
+  return cleAdresse(demo) === cleAdresse(projet.githubUrl ?? '') ? null : demo;
+}
+
+// Forme comparable d'une adresse : hôte sans « www. » + chemin sans « / » final ni « .git »,
+// sans protocole, paramètres ni ancre, en minuscules (adresse invalide : texte brut nettoyé)
+function cleAdresse(url: string): string {
+  const texte = url.trim();
+  try {
+    const u = new URL(texte);
+    return (u.host.replace(/^www\./, '') + u.pathname).replace(/(\.git)?\/*$/, '').toLowerCase();
+  } catch {
+    return texte.replace(/\/+$/, '').toLowerCase();
+  }
+}
+
 export interface Skill {
   id?: string;
   name: string;

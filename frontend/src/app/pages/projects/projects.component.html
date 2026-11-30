@@ -128,15 +128,17 @@
         </div>
       }
 
-      @if (projet.demoUrl || projet.githubUrl) {
+      @let demo = lienDemo(projet);
+      @if (demo || projet.githubUrl) {
         <div class="modale-actions">
-          @if (projet.demoUrl) {
-            <a [href]="projet.demoUrl" target="_blank" rel="noopener noreferrer" class="bouton bouton-principal" [attr.aria-label]="'Voir la démo de ' + projet.title + ' (nouvel onglet)'">
+          @if (demo) {
+            <a [href]="demo" target="_blank" rel="noopener noreferrer" class="bouton bouton-principal" [attr.aria-label]="'Voir la démo de ' + projet.title + ' (nouvel onglet)'">
               <app-icone nom="external-link" [taille]="18"></app-icone>Voir la démo
             </a>
           }
           @if (projet.githubUrl) {
-            <a [href]="projet.githubUrl" target="_blank" rel="noopener noreferrer" class="bouton bouton-secondaire" [attr.aria-label]="'Code de ' + projet.title + ' sur GitHub (nouvel onglet)'">
+            <!-- Action principale quand il n'y a pas de démo -->
+            <a [href]="projet.githubUrl" target="_blank" rel="noopener noreferrer" class="bouton" [class.bouton-principal]="!demo" [class.bouton-secondaire]="!!demo" [attr.aria-label]="'Code de ' + projet.title + ' sur GitHub (nouvel onglet)'">
               <app-icone nom="github" [taille]="18"></app-icone>Voir le code
             </a>
           }

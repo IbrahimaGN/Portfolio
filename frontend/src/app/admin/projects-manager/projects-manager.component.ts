@@ -227,7 +227,9 @@ import { AdminAlertService } from '../shared/admin-alert.service';
                   maxlength="500"
                   class="champ-saisie"
                   placeholder="https://mon-projet.com"
+                  aria-describedby="project-demoUrl-aide"
                 />
+                <p class="champ-aide" id="project-demoUrl-aide">Le site en ligne du projet. Laissez vide s'il n'y en a pas : un lien identique au dépôt GitHub n'est pas affiché.</p>
               </div>
               <div class="champ">
                 <label class="champ-libelle" for="project-githubUrl">Lien GitHub</label>

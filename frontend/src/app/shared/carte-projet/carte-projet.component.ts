@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
-import { Project } from '../../core/models/portfolio.models';
+import { Project, lienDemo } from '../../core/models/portfolio.models';
 
 /**
  * Carte d'un projet (composant CarteProjet de la charte), sur l'accueil et la page Projets.
@@ -42,8 +42,8 @@ import { Project } from '../../core/models/portfolio.models';
           <button type="button" class="bouton bouton-lien" (click)="ouvrir.emit($any($event.currentTarget))"
             [attr.aria-label]="'Voir le détail du projet ' + projet.title">Voir le détail</button>
         }
-        @if (projet.demoUrl) {
-          <a class="bouton bouton-lien" [href]="projet.demoUrl" target="_blank" rel="noopener noreferrer"
+        @if (demo) {
+          <a class="bouton bouton-lien" [href]="demo" target="_blank" rel="noopener noreferrer"
             [attr.aria-label]="'Démo du projet ' + projet.title + ' (nouvel onglet)'">
             <app-icone nom="external-link" [taille]="16"></app-icone>Démo
           </a>
@@ -55,7 +55,7 @@ import { Project } from '../../core/models/portfolio.models';
           </a>
         }
         <!-- Aucune autre action possible : la carte mène au moins à la page Projets -->
-        @if (lienVersProjets && !avecDetail && !projet.demoUrl && !projet.githubUrl) {
+        @if (lienVersProjets && !avecDetail && !demo && !projet.githubUrl) {
           <a class="bouton bouton-lien" routerLink="/projects" [attr.aria-label]="'Voir le projet ' + projet.title + ' dans la page Projets'">Voir le projet</a>
         }
       </div>
@@ -146,6 +146,11 @@ export class CarteProjetComponent {
   @Input() lienVersProjets = false;
   /** Émis avec le bouton d'origine, pour lui rendre le focus à la fermeture de la modale */
   @Output() ouvrir = new EventEmitter<HTMLElement>();
+
+  /** Lien de démo distinct du code, sinon null (pas de bouton « Démo » en doublon) */
+  get demo(): string | null {
+    return lienDemo(this.projet);
+  }
 
   get idTitre(): string {
     return 'projet-' + (this.projet.id ?? this.projet.slug);
