@@ -60,10 +60,30 @@
 <!-- EXPÉRIENCES -->
 <section class="bloc" aria-labelledby="titre-experiences">
   <h2 class="titre-2" id="titre-experiences">Expériences</h2>
+  <!-- Annonce : une seule zone, toujours présente (hors de la zone aria-busy), dont le texte change -->
+  <p class="visuellement-masque" role="status">{{ loading ? 'Chargement des expériences…' : '' }}</p>
+  <!-- Seule la liste est « occupée » pendant le chargement : le titre de la section reste lisible -->
+  <div [attr.aria-busy]="loading || null">
   @if (loading) {
-    <p class="etat-chargement" role="status">
-      <app-icone nom="loader-circle" [taille]="18"></app-icone>Chargement des expériences
-    </p>
+    <!-- Chargement : trois lignes squelettes, plus hautes que l'écran restant, repoussent d'emblée
+         les sections suivantes (Certifications…) hors de la vue : l'arrivée du parcours ne les décale pas à l'écran -->
+    <ol class="chrono" aria-hidden="true">
+      @for (n of squelettes; track n) {
+        <li class="chrono-element">
+          <span class="chrono-dates"><span class="squelette-ligne squelette-dates"></span></span>
+          <span class="chrono-corps">
+            <span class="squelette-ligne squelette-titre"></span>
+            <span class="squelette-ligne squelette-meta"></span>
+            <span class="squelette-texte">
+              <span class="squelette-ligne"></span>
+              <span class="squelette-ligne"></span>
+              <span class="squelette-ligne squelette-court"></span>
+            </span>
+            <span class="squelette-ligne squelette-etiquettes"></span>
+          </span>
+        </li>
+      }
+    </ol>
   } @else if (workExperiences.length === 0) {
     <div class="etat-vide etat-vide-parcours">
       <p class="titre-3">Aucune expérience publiée pour le moment</p>
@@ -75,6 +95,7 @@
       }
     </ol>
   }
+  </div>
 </section>
 
 <!-- FORMATIONS -->

@@ -20,10 +20,13 @@ export interface CertificationItem {
   standalone: false
 })
 export class ProfileComponent implements OnInit {
+  // Profil de repli : les champs affichés ici (CV, LinkedIn) recopient le profil publié (GET /api/profile),
+  // pour que l'en-tête ne change pas à l'arrivée des données. À garder à jour avec lui.
   profile: Profile | null = {
     fullName: 'Ibrahima GNINGUE',
     title: 'Data analyst et développeur full stack',
     bio: '',
+    cvUrl: 'https://res.cloudinary.com/dklavbbkb/image/upload/v1796028778/portfolio_assets/wysu0euny74xyfiqalrh.pdf',
     email: 'gningkhalilo49@gmail.com',
     phone: '+221 78 518 75 05',
     location: 'Dakar, Sénégal',
@@ -35,6 +38,8 @@ export class ProfileComponent implements OnInit {
   workExperiences: Experience[] = [];
   educations: Experience[] = [];
   loading = true;
+  // Lignes squelettes affichées pendant le chargement du parcours
+  readonly squelettes = [0, 1, 2];
   // API injoignable : profil ou parcours de repli affichés, signalés comme contenu hors ligne
   erreurProfil = false;
   horsLigne = false;
@@ -225,7 +230,7 @@ export class ProfileComponent implements OnInit {
 
   loadProfileData(): void {
     this.loading = true;
-    this.api.getProfile().subscribe({
+    this.api.getPublicProfile().subscribe({
       next: res => {
         if (res.success && res.data) {
           this.profile = res.data;
@@ -234,7 +239,7 @@ export class ProfileComponent implements OnInit {
       error: () => this.erreurProfil = true
     });
 
-    this.api.getExperiences().subscribe({
+    this.api.getPublicExperiences().subscribe({
       next: res => {
         // Réponse valide, même vide : on affiche la base telle quelle (état vide si rien n'est publié).
         // Le parcours de repli est réservé à un serveur injoignable ou en erreur.

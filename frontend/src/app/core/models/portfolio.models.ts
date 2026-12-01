@@ -1,3 +1,10 @@
+// ==========================================================================
+// ATTENTION, CACHE LOCAL : les réponses publiques (Profile, Project, Skill, Experience) sont gardées
+// dans le navigateur des visiteurs (services/api.service.ts, stale-while-revalidate). Si l'un de ces
+// modèles change de forme (champ renommé, retiré ou de type différent), incrémenter VERSION_CACHE
+// dans api.service.ts, sinon d'anciennes réponses de l'ancienne forme seront affichées au démarrage.
+// ==========================================================================
+
 export interface Profile {
   id?: string;
   fullName: string;

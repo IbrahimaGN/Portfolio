@@ -66,6 +66,37 @@
   white-space: pre-line;
 }
 
+/* Squelette d'une ligne du parcours : hauteurs de ligne des dates (20px), du poste (28px),
+   de la structure (20px), de la description (26px) et des étiquettes (26px) */
+.squelette-dates {
+  width: 140px;
+  height: 20px;
+}
+
+.squelette-titre {
+  width: 60%;
+  height: 28px;
+}
+
+.squelette-meta {
+  width: 45%;
+  height: 20px;
+}
+
+.squelette-texte {
+  justify-self: stretch;
+  max-width: var(--largeur-texte);
+}
+
+.squelette-court {
+  width: 70%;
+}
+
+.squelette-etiquettes {
+  width: 50%;
+  margin-top: var(--space-2);
+}
+
 /* Certifications */
 .filtres {
   margin-bottom: var(--space-8);

@@ -40,6 +40,16 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;600&family=Schibsted+Grotesk:wght@600&display=swap" rel="stylesheet">
+
+    <!-- Hébergeurs des images (captures des projets, photo) : elles ne sont connues qu'après la réponse
+         de l'API, la connexion est donc ouverte d'avance. Pas de crossorigin : les <img> sont chargées
+         sans CORS. -->
+    <link rel="preconnect" href="https://images.unsplash.com">
+    <link rel="preconnect" href="https://res.cloudinary.com">
+
+    <!-- API de production (Render) : toutes les données en dépendent. crossorigin : les appels de
+         HttpClient sont des requêtes CORS sans identifiants. En local, cette connexion est simplement inutile. -->
+    <link rel="preconnect" href="https://portfolio-backend-ibgn.onrender.com" crossorigin>
   </head>
   <body>
     <app-root></app-root>

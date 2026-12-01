@@ -2,6 +2,7 @@ import { Component, ElementRef, OnDestroy, OnInit, ViewChild, ChangeDetectionStr
 import { ApiService } from '../../services/api.service';
 import { Project, lienDemo } from '../../core/models/portfolio.models';
 import { CATEGORIES_PROJETS } from '../../core/constants/categories';
+import { TAILLES_GALERIE, TAILLES_MODALE, imageResponsive } from '../../core/utils/images';
 
 @Component({
   selector: 'app-projects',
@@ -19,6 +20,12 @@ export class ProjectsComponent implements OnInit, OnDestroy {
   readonly PAGE_SIZE = 6;
   // Lien de démo sans doublon avec le code (modale de détail)
   readonly lienDemo = lienDemo;
+  // Cartes squelettes pendant le chargement : deux rangées, comme la première page de la liste
+  readonly squelettes = Array.from({ length: this.PAGE_SIZE }, (_, i) => i);
+  // Images de la modale : variantes redimensionnées (srcset) et largeurs affichées (sizes)
+  readonly imageResponsive = imageResponsive;
+  readonly taillesModale = TAILLES_MODALE;
+  readonly taillesGalerie = TAILLES_GALERIE;
   displayCount = this.PAGE_SIZE;
 
   categories: string[] = ['Tous', ...CATEGORIES_PROJETS];
@@ -33,6 +40,9 @@ export class ProjectsComponent implements OnInit, OnDestroy {
   // Modale : <dialog> natif ouvert par showModal() (focus piégé, Échap, arrière-plan inerte)
   @ViewChild('fenetre') private fenetre?: ElementRef<HTMLDialogElement>;
   @ViewChild('champRecherche') private champRecherche?: ElementRef<HTMLInputElement>;
+  @ViewChild('titrePage') private titrePage?: ElementRef<HTMLHeadingElement>;
+  // Message ponctuel de la zone role="status" (projet ouvert retiré par la revalidation)
+  private annonceFin = '';
   // Élément qui a ouvert la modale : il reprend le focus à la fermeture
   private origineModale: HTMLElement | null = null;
   // Le voile ne ferme la modale que si le clic y a commencé (pas de fermeture en glissant depuis la fenêtre)
@@ -68,7 +78,7 @@ export class ProjectsComponent implements OnInit, OnDestroy {
   loadProjects(): void {
     this.loading = true;
     this.horsLigne = false;
-    this.api.getProjects().subscribe({
+    this.api.getPublicProjects().subscribe({
       next: res => {
         // Réponse valide, même vide : on affiche la base telle quelle (état vide si aucun projet).
         // Les projets de repli sont réservés à un serveur injoignable ou en erreur.
@@ -81,6 +91,8 @@ export class ProjectsComponent implements OnInit, OnDestroy {
         this.majCategories();
         this.filterProjects();
         this.loading = false;
+        // Deuxième émission (réponse réseau après le cache local) pendant que la modale est ouverte
+        this.majProjetOuvert();
       },
       error: () => {
         this.projects = this.getDefaultProjects();
@@ -90,6 +102,33 @@ export class ProjectsComponent implements OnInit, OnDestroy {
         this.loading = false;
       }
     });
+  }
+
+  // Texte de la zone role="status" : chargement en cours, sinon message ponctuel (souvent vide).
+  // Le compteur aria-live n'est pas concerné : si la revalidation ne change pas le nombre de projets,
+  // son texte ne change pas et Angular ne touche pas au DOM, donc rien n'est annoncé.
+  get annonce(): string {
+    return this.loading ? 'Chargement des projets…' : this.annonceFin;
+  }
+
+  // Technologies d'un projet ; tolère une réponse (ou un cache) sans le champ
+  etiquettesDe(projet: Project): string[] {
+    return projet.tags ?? [];
+  }
+
+  // Après une revalidation, la modale affiche la version à jour du projet ouvert. Si ce projet
+  // n'est plus publié, elle se ferme et le focus va au titre de la page (le bouton d'origine a disparu).
+  private majProjetOuvert(): void {
+    const ouvert = this.selectedProject;
+    if (!ouvert) return;
+    const aJour = this.projects.find(p => (ouvert.id ? p.id === ouvert.id : p.slug === ouvert.slug));
+    if (aJour) {
+      this.selectedProject = aJour;
+      return;
+    }
+    this.annonceFin = 'Ce projet n’est plus publié, le détail a été fermé.';
+    this.origineModale = this.titrePage?.nativeElement ?? null;
+    this.closeProjectModal();
   }
 
   getDefaultProjects(): Project[] {
@@ -326,10 +365,11 @@ export class ProjectsComponent implements OnInit, OnDestroy {
 
     if (this.searchQuery.trim()) {
       const q = this.searchQuery.toLowerCase();
+      // Champs absents tolérés (réponse ou cache local incomplet)
       result = result.filter(p =>
-        p.title.toLowerCase().includes(q) ||
-        p.summary.toLowerCase().includes(q) ||
-        p.tags.some(t => t.toLowerCase().includes(q))
+        (p.title ?? '').toLowerCase().includes(q) ||
+        (p.summary ?? '').toLowerCase().includes(q) ||
+        this.etiquettesDe(p).some(t => t.toLowerCase().includes(q))
       );
     }
 
@@ -379,6 +419,7 @@ export class ProjectsComponent implements OnInit, OnDestroy {
 
   openProjectModal(project: Project, origine?: HTMLElement): void {
     this.origineModale = origine ?? (document.activeElement as HTMLElement | null);
+    this.annonceFin = '';
     this.selectedProject = project;
     this.bloquerDefilement(true);
     // Le <dialog> est rendu au prochain cycle ; showModal() place le focus sur le bouton « Fermer » (autofocus)

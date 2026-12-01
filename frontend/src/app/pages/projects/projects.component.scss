@@ -63,6 +63,17 @@
   margin-bottom: var(--space-4);
 }
 
+/* Titre focalisé par programme (projet retiré pendant la consultation) : pas d'anneau, comme #contenu */
+.titre-1:focus {
+  outline: none;
+}
+
+/* Compteur pendant le chargement : même hauteur de ligne que le texte (20px) */
+.compteur-squelette {
+  width: 180px;
+  height: 20px;
+}
+
 .suite {
   display: flex;
   margin-top: var(--space-8);

@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
 import { Project, lienDemo } from '../../core/models/portfolio.models';
+import { ImageResponsive, TAILLES_CARTE, imageResponsive } from '../../core/utils/images';
 
 /**
  * Carte d'un projet (composant CarteProjet de la charte), sur l'accueil et la page Projets.
@@ -12,9 +13,18 @@ import { Project, lienDemo } from '../../core/models/portfolio.models';
     <article class="carte-projet" [attr.aria-labelledby]="idTitre">
       <div class="visuel">
         @if (projet.coverImage) {
-          <img [src]="projet.coverImage" [alt]="'Capture du projet ' + projet.title" loading="lazy" width="640" height="400">
+          <!-- Carte prioritaire (première rangée visible) : chargée tout de suite, sinon à l'approche ;
+               priorité réseau haute pour la seule image candidate au LCP -->
+          <img
+            [attr.loading]="prioritaire ? 'eager' : 'lazy'"
+            [attr.fetchpriority]="prioriteHaute ? 'high' : null"
+            [attr.sizes]="image.srcset ? tailles : null"
+            [attr.srcset]="image.srcset"
+            [src]="image.src"
+            [alt]="'Capture du projet ' + projet.title"
+            width="640" height="400">
         } @else {
-          <span class="meta">{{ projet.tags[0] || projet.category }}</span>
+          <span class="meta">{{ etiquettes[0] || projet.category }}</span>
         }
         @if (signalerEnAvant && projet.featured) {
           <span class="etiquette en-avant">En avant</span>
@@ -31,7 +41,7 @@ import { Project, lienDemo } from '../../core/models/portfolio.models';
       <dl class="fiche">
         <dt class="libelle">Domaine</dt>
         <dd>{{ projet.category }}</dd>
-        @if (projet.tags.length) {
+        @if (etiquettes.length) {
           <dt class="libelle">Stack</dt>
           <dd>{{ stack }}</dd>
         }
@@ -144,8 +154,26 @@ export class CarteProjetComponent {
   @Input() niveauTitre: 2 | 3 = 3;
   /** Sans démo, code ni détail, affiche « Voir le projet » vers la page Projets (accueil) */
   @Input() lienVersProjets = false;
+  /** Carte de la première rangée visible : image en loading="eager" plutôt que "lazy" */
+  @Input() prioritaire = false;
+  /** Image candidate au LCP (première carte) : fetchpriority="high" */
+  @Input() prioriteHaute = false;
   /** Émis avec le bouton d'origine, pour lui rendre le focus à la fermeture de la modale */
   @Output() ouvrir = new EventEmitter<HTMLElement>();
+
+  /** Largeur affichée du visuel selon la grille, pour que le navigateur choisisse la variante */
+  readonly tailles = TAILLES_CARTE;
+
+  // Variantes de l'image recalculées seulement quand l'adresse change (getter appelé à chaque détection)
+  private imageCalculee: { url?: string; image: ImageResponsive } | null = null;
+
+  get image(): ImageResponsive {
+    const url = this.projet.coverImage;
+    if (!this.imageCalculee || this.imageCalculee.url !== url) {
+      this.imageCalculee = { url, image: imageResponsive(url) };
+    }
+    return this.imageCalculee.image;
+  }
 
   /** Lien de démo distinct du code, sinon null (pas de bouton « Démo » en doublon) */
   get demo(): string | null {
@@ -156,9 +184,14 @@ export class CarteProjetComponent {
     return 'projet-' + (this.projet.id ?? this.projet.slug);
   }
 
+  // Technologies du projet ; tolère une réponse (ou un cache) sans le champ
+  get etiquettes(): string[] {
+    return this.projet.tags ?? [];
+  }
+
   // Quatre premières technologies, puis « +N »
   get stack(): string {
-    const tags = this.projet.tags ?? [];
+    const tags = this.etiquettes;
     const reste = tags.length - 4;
     return tags.slice(0, 4).join(' · ') + (reste > 0 ? ` +${reste}` : '');
   }

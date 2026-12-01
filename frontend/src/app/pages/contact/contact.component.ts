@@ -48,7 +48,7 @@ export class ContactComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     // Sans callback d'erreur, l'échec de la requête remontait en « ERROR [object Object] » dans la console
-    this.api.getProfile().subscribe({
+    this.api.getPublicProfile().subscribe({
       next: res => {
         if (res.success && res.data) {
           this.profile = res.data;

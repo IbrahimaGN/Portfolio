@@ -8,6 +8,87 @@
 @use 'sass:meta';
 
 /* --------------------------------------------------------------------------
+   0. POLICES DE REPLI AJUSTÉES
+   Les polices Google Fonts arrivent en display=swap : le texte s'affiche d'abord dans une police
+   système, puis bascule. Ces familles locales reprennent les largeurs et les hauteurs des polices
+   de la charte (size-adjust, ascent/descent/line-gap-override), pour que la bascule ne change ni
+   les retours à la ligne ni la place occupée (pas de décalage de mise en page).
+   Valeurs mesurées sur les fichiers des polices : avance moyenne d'un texte français de
+   référence (size-adjust) et métriques verticales hhea/typo divisées par ce rapport.
+   Arial, Liberation Sans (Linux), Arimo (ChromeOS) et Helvetica (macOS) ont les mêmes largeurs ;
+   Roboto, seule police sans empattement d'Android, a ses propres familles. Même principe en
+   chasse fixe avec Courier New, Liberation Mono et Cousine (0,6em par caractère, comme Plex Mono).
+   -------------------------------------------------------------------------- */
+@font-face {
+  font-family: "Plex Sans Repli";
+  font-weight: 400;
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans"), local("Arimo"), local("Helvetica");
+  size-adjust: 99.88%;
+  ascent-override: 102.63%;
+  descent-override: 27.53%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Plex Sans Repli";
+  font-weight: 600;
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold"), local("Arimo Bold"), local("Arimo-Bold"), local("Helvetica Bold"), local("Helvetica-Bold");
+  size-adjust: 96.71%;
+  ascent-override: 105.98%;
+  descent-override: 28.43%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Plex Sans Repli Roboto";
+  font-weight: 400;
+  src: local("Roboto"), local("Roboto-Regular");
+  size-adjust: 101.09%;
+  ascent-override: 101.39%;
+  descent-override: 27.2%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Plex Sans Repli Roboto";
+  font-weight: 600;
+  src: local("Roboto Bold"), local("Roboto-Bold");
+  size-adjust: 102.93%;
+  ascent-override: 99.58%;
+  descent-override: 26.72%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Schibsted Repli";
+  font-weight: 600;
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold"), local("Arimo Bold"), local("Arimo-Bold"), local("Helvetica Bold"), local("Helvetica-Bold");
+  size-adjust: 99.97%;
+  ascent-override: 97.69%;
+  descent-override: 25.79%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Schibsted Repli Roboto";
+  font-weight: 600;
+  src: local("Roboto Bold"), local("Roboto-Bold");
+  size-adjust: 106.39%;
+  ascent-override: 91.79%;
+  descent-override: 24.23%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Plex Mono Repli";
+  src: local("Courier New"), local("CourierNewPSMT"), local("Liberation Mono"), local("LiberationMono"), local("Cousine");
+  size-adjust: 99.98%;
+  ascent-override: 102.52%;
+  descent-override: 27.5%;
+  line-gap-override: 0%;
+}
+
+/* --------------------------------------------------------------------------
    1. JETONS : THÈME CLAIR (par défaut)
    -------------------------------------------------------------------------- */
 :root {
@@ -64,14 +145,16 @@
   --radius-md: 6px;
   --radius-lg: 10px;
 
-  /* Familles */
-  --font-display: "Schibsted Grotesk", "Helvetica Neue", Arial, sans-serif;
-  --font-sans: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", "SFMono-Regular", Consolas, monospace;
+  /* Familles (chacune suivie de ses polices de repli ajustées, voir section 0) */
+  --font-display: "Schibsted Grotesk", "Schibsted Repli", "Schibsted Repli Roboto", "Helvetica Neue", Arial, sans-serif;
+  --font-sans: "IBM Plex Sans", "Plex Sans Repli", "Plex Sans Repli Roboto", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", "Plex Mono Repli", "SFMono-Regular", Consolas, monospace;
 
   /* Largeurs */
   --largeur-page: 1120px;
-  --largeur-texte: 68ch;
+  /* 68ch d'IBM Plex Sans (chiffre 0 = 0,6em), écrit en em : l'unité ch suit la police affichée
+     et la largeur changerait à l'arrivée de la police web (Arial : 0,556em) */
+  --largeur-texte: 40.8em;
 
   /* Durées */
   --duree-rapide: 120ms;
@@ -280,7 +363,7 @@ code, kbd, samp, pre {
   font-size: 18px;
   line-height: 30px;
   color: var(--encre-2);
-  max-width: 65ch;
+  max-width: 39em; /* 65ch d'IBM Plex Sans, en em pour ne pas varier à l'arrivée de la police */
 }
 
 .texte-fort {
@@ -645,6 +728,37 @@ textarea.champ-saisie {
   gap: var(--space-2);
   padding-block: var(--space-12);
   color: var(--encre-2);
+}
+
+/* Squelettes : place réservée pendant le chargement des données, pour que leur arrivée ne décale
+   pas la page. Aplats fixes aux couleurs de la charte, sans animation : rien ne clignote, que les
+   mouvements soient réduits ou non (un éventuel effet devra rester sous prefers-reduced-motion:
+   no-preference). Toujours dans un parent aria-hidden="true", l'annonce passe par role="status". */
+.squelette {
+  display: block;
+  background: var(--creux);
+  border-radius: var(--radius-sm);
+}
+
+/* Ligne de texte : la boîte a la hauteur de ligne du texte attendu, la barre en occupe le milieu */
+.squelette-ligne {
+  position: relative;
+  display: block;
+  height: 26px;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 22% 0;
+    background: var(--creux);
+    border-radius: var(--radius-sm);
+  }
+}
+
+/* Sur une bande « creux », le squelette prend la couleur des filets pour rester visible */
+.section-creux .squelette,
+.section-creux .squelette-ligne::before {
+  background: var(--ligne);
 }
 
 /* Message court et isolé : seul cas où le texte est centré */

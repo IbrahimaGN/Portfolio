@@ -24,6 +24,7 @@
       <h1 class="titre-hero" id="accueil-nom">{{ nom }}</h1>
       <p class="metier">{{ metier }}</p>
 
+      <!-- Le profil de repli recopie le profil publié : le premier rendu est déjà le rendu final -->
       @if (profile?.bio) {
         <p class="texte bio">{{ profile?.bio }}</p>
       }
@@ -83,7 +84,8 @@
     </div>
 
     @if (profile?.avatarUrl) {
-      <img class="photo" [src]="profile?.avatarUrl" [alt]="libellePhoto" width="320" height="320" />
+      <!-- Plus grande image de l'ouverture sur grand écran (LCP) : variantes redimensionnées, priorité haute -->
+      <img class="photo" fetchpriority="high" [attr.sizes]="photo.srcset ? taillesPhoto : null" [attr.srcset]="photo.srcset" [src]="photo.src" [alt]="libellePhoto" width="320" height="320" />
     } @else {
       <!-- Sans photo : initiales en HTML, qui suivent le thème et la police du site -->
       <div class="photo photo-repli" role="img" [attr.aria-label]="libelleInitiales">{{ initiales }}</div>
@@ -91,8 +93,20 @@
   </div>
 </section>
 
-<!-- CHIFFRES : comptés dans les données de l'API, jamais saisis à la main -->
-@if (chiffres.length) {
+<!-- CHIFFRES : comptés dans les données de l'API, jamais saisis à la main.
+     En attendant les trois requêtes, un squelette de même hauteur tient la place de la bande. -->
+@if (chiffresEnAttente) {
+  <section class="section-creux chiffres" aria-hidden="true">
+    <div class="chiffres-liste">
+      @for (n of squelettesChiffres; track n) {
+        <div class="chiffres-element">
+          <span class="squelette-ligne chiffres-squelette-libelle"></span>
+          <span class="squelette-ligne chiffres-squelette-valeur"></span>
+        </div>
+      }
+    </div>
+  </section>
+} @else if (chiffres.length) {
   <section class="section-creux chiffres" aria-label="En chiffres">
     <dl class="chiffres-liste">
       @for (c of chiffres; track c.libelle) {
@@ -105,6 +119,9 @@
   </section>
 }
 
+<!-- Annonce du chargement : une seule zone, toujours présente (hors des zones aria-busy), dont le texte change -->
+<p class="visuellement-masque" role="status">{{ annonceChargement }}</p>
+
 <!-- PROJETS MIS EN AVANT -->
 <section class="section" aria-labelledby="titre-projets">
   <div class="section-entete">
@@ -112,20 +129,32 @@
     <a routerLink="/projects" class="bouton bouton-lien">Tous les projets<app-icone nom="arrow-right" [taille]="16"></app-icone></a>
   </div>
 
-  @if (erreurProjets) {
-    <div class="bandeau-etat bandeau-etat-erreur" role="status">
-      <app-icone nom="triangle-alert" [taille]="18"></app-icone>
-      <span>Impossible de charger les projets pour le moment.</span>
-    </div>
-  }
+  <!-- Seule la liste est « occupée » pendant le chargement : le titre de la section reste lisible -->
+  <div [attr.aria-busy]="chargementProjets || null">
+    <!-- Chargement : trois cartes squelettes tiennent la place de la grille -->
+    @if (chargementProjets) {
+      <ul class="grille-cartes" aria-hidden="true">
+        @for (n of squelettesProjets; track n) {
+          <li><app-carte-projet-squelette></app-carte-projet-squelette></li>
+        }
+      </ul>
+    }
 
-  @if (featuredProjects.length) {
-    <ul class="grille-cartes">
-      @for (project of featuredProjects; track project.id ?? project.slug) {
-        <li><app-carte-projet [projet]="project" [lienVersProjets]="true"></app-carte-projet></li>
-      }
-    </ul>
-  }
+    @if (erreurProjets) {
+      <div class="bandeau-etat bandeau-etat-erreur" role="status">
+        <app-icone nom="triangle-alert" [taille]="18"></app-icone>
+        <span>Impossible de charger les projets pour le moment.</span>
+      </div>
+    }
+
+    @if (featuredProjects.length) {
+      <ul class="grille-cartes">
+        @for (project of featuredProjects; track project.id ?? project.slug) {
+          <li><app-carte-projet [projet]="project" [lienVersProjets]="true"></app-carte-projet></li>
+        }
+      </ul>
+    }
+  </div>
 </section>
 
 <!-- COMPÉTENCES PRINCIPALES -->
@@ -135,23 +164,37 @@
     <a routerLink="/skills" class="bouton bouton-lien">Toutes les compétences<app-icone nom="arrow-right" [taille]="16"></app-icone></a>
   </div>
 
-  @if (erreurCompetences) {
-    <div class="bandeau-etat bandeau-etat-erreur" role="status">
-      <app-icone nom="triangle-alert" [taille]="18"></app-icone>
-      <span>Impossible de charger les compétences pour le moment.</span>
-    </div>
-  }
+  <div [attr.aria-busy]="chargementCompetences || null">
+    <!-- Chargement : lignes squelettes aux hauteurs du nom et de la catégorie -->
+    @if (chargementCompetences) {
+      <ul class="competences" aria-hidden="true">
+        @for (n of squelettesCompetences; track n) {
+          <li class="competence">
+            <span class="squelette-ligne competence-squelette-nom"></span>
+            <span class="squelette-ligne competence-squelette-meta"></span>
+          </li>
+        }
+      </ul>
+    }
 
-  @if (featuredSkills.length) {
-    <ul class="competences">
-      @for (skill of featuredSkills; track skill.id ?? skill.name) {
-        <li class="competence">
-          <span class="competence-nom">{{ skill.name }}</span>
-          <span class="meta">{{ skill.category }} · {{ libelleNiveau(skill.level) }}</span>
-        </li>
-      }
-    </ul>
-  }
+    @if (erreurCompetences) {
+      <div class="bandeau-etat bandeau-etat-erreur" role="status">
+        <app-icone nom="triangle-alert" [taille]="18"></app-icone>
+        <span>Impossible de charger les compétences pour le moment.</span>
+      </div>
+    }
+
+    @if (featuredSkills.length) {
+      <ul class="competences">
+        @for (skill of featuredSkills; track skill.id ?? skill.name) {
+          <li class="competence">
+            <span class="competence-nom">{{ skill.name }}</span>
+            <span class="meta">{{ skill.category }} · {{ libelleNiveau(skill.level) }}</span>
+          </li>
+        }
+      </ul>
+    }
+  </div>
 </section>
 
 <!-- APPEL AU CONTACT -->

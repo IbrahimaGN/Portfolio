@@ -172,7 +172,7 @@ export class FooterComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.api.getProfile().subscribe({
+    this.api.getPublicProfile().subscribe({
       next: res => {
         if (res.success && res.data) {
           this.profile = res.data;

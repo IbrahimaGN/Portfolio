@@ -1,5 +1,6 @@
 <header class="entete-page">
-  <h1 class="titre-1">Projets</h1>
+  <!-- tabindex="-1" : reçoit le focus si le projet ouvert dans la modale n'est plus publié -->
+  <h1 class="titre-1" #titrePage tabindex="-1">Projets</h1>
   <p class="texte-intro">Mes projets en business intelligence, en data et en développement web et mobile, avec les outils utilisés pour chacun.</p>
 </header>
 
@@ -40,10 +41,22 @@
   </div>
 }
 
+<!-- Annonce : une seule zone, toujours présente (hors de la zone aria-busy), dont le texte change -->
+<p class="visuellement-masque" role="status">{{ annonce }}</p>
+
+<!-- Liste des projets, « occupée » pendant le chargement -->
+<div [attr.aria-busy]="loading || null">
+<!-- Chargement : compteur et deux rangées de cartes squelettes tiennent la place de la liste
+     (le pied de page ne remonte pas puis ne saute pas à l'arrivée des projets) -->
 @if (loading) {
-  <p class="etat-chargement" role="status">
-    <app-icone nom="loader-circle" [taille]="18"></app-icone>Chargement des projets
-  </p>
+  <div aria-hidden="true">
+    <span class="squelette-ligne compteur compteur-squelette"></span>
+    <ul class="grille-cartes">
+      @for (n of squelettes; track n) {
+        <li><app-carte-projet-squelette></app-carte-projet-squelette></li>
+      }
+    </ul>
+  </div>
 }
 
 @if (!loading && projects.length === 0) {
@@ -63,9 +76,11 @@
   <p class="compteur meta" aria-live="polite">{{ visibleProjects.length }} sur {{ filteredProjects.length }} {{ filteredProjects.length > 1 ? 'projets affichés' : 'projet affiché' }}</p>
 
   <ul class="grille-cartes">
+    <!-- Première rangée (trois colonnes sur grand écran) : images chargées tout de suite ;
+         priorité réseau haute pour la première seulement, candidate au LCP -->
     @for (project of visibleProjects; track project.id ?? project.slug) {
       <li>
-        <app-carte-projet [projet]="project" [niveauTitre]="3" [avecDetail]="true" [signalerEnAvant]="true" (ouvrir)="openProjectModal(project, $event)"></app-carte-projet>
+        <app-carte-projet [projet]="project" [niveauTitre]="3" [avecDetail]="true" [signalerEnAvant]="true" [prioritaire]="$index < 3" [prioriteHaute]="$index === 0" (ouvrir)="openProjectModal(project, $event)"></app-carte-projet>
       </li>
     }
   </ul>
@@ -79,6 +94,7 @@
     </div>
   }
 }
+</div>
 
 <!-- MODALE DE DÉTAIL : <dialog> natif (focus piégé, Échap, arrière-plan inerte) ; le focus revient au bouton d'origine -->
 @if (selectedProject; as projet) {
@@ -101,16 +117,18 @@
       <h2 class="titre-3" id="projet-detail-titre">{{ projet.title }}</h2>
 
       @if (projet.coverImage) {
-        <img class="modale-image" [src]="projet.coverImage" [alt]="'Capture du projet ' + projet.title" />
+        @let couverture = imageResponsive(projet.coverImage);
+        <img class="modale-image" [attr.sizes]="couverture.srcset ? taillesModale : null" [attr.srcset]="couverture.srcset" [src]="couverture.src" [alt]="'Capture du projet ' + projet.title" />
       }
 
       <p class="modale-texte">{{ projet.description || projet.summary }}</p>
 
-      @if (projet.tags.length) {
+      @let etiquettes = etiquettesDe(projet);
+      @if (etiquettes.length) {
         <div class="modale-bloc">
           <h3 class="libelle">Stack</h3>
           <ul class="etiquettes">
-            @for (tag of projet.tags; track $index) {
+            @for (tag of etiquettes; track $index) {
               <li class="etiquette">{{ tag }}</li>
             }
           </ul>
@@ -122,7 +140,8 @@
           <h3 class="libelle">Captures</h3>
           <div class="galerie">
             @for (img of projet.images; track $index) {
-              <img [src]="img" [alt]="'Capture ' + ($index + 1) + ' du projet ' + projet.title" loading="lazy" />
+              @let capture = imageResponsive(img);
+              <img loading="lazy" [attr.sizes]="capture.srcset ? taillesGalerie : null" [attr.srcset]="capture.srcset" [src]="capture.src" [alt]="'Capture ' + ($index + 1) + ' du projet ' + projet.title" />
             }
           </div>
         </div>

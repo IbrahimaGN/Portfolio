@@ -38,7 +38,7 @@ export class SkillsComponent implements OnInit {
   loadSkills(): void {
     this.loading = true;
     this.horsLigne = false;
-    this.api.getSkills().subscribe({
+    this.api.getPublicSkills().subscribe({
       next: res => {
         // Réponse valide, même vide : on affiche la base telle quelle (état vide si aucune compétence).
         // Les compétences de repli sont réservées à un serveur injoignable ou en erreur.

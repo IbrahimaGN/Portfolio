@@ -39,6 +39,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
+  min-height: 26px; /* hauteur de l'étiquette « Disponible » : même ligne avec ou sans elle */
   color: var(--encre-2);
 }
 
@@ -127,6 +128,17 @@
   gap: var(--space-1);
 }
 
+/* Squelette de la bande : hauteurs du libellé (16px) et du chiffre (36px) */
+.chiffres-squelette-libelle {
+  width: 96px;
+  height: 16px;
+}
+
+.chiffres-squelette-valeur {
+  width: 48px;
+  height: 36px;
+}
+
 /* Compétences principales : liste compacte en trois colonnes */
 .competences {
   display: grid;
@@ -153,6 +165,16 @@
 .competence-nom {
   font-weight: 600;
   color: var(--encre);
+}
+
+/* Squelette d'une compétence : hauteurs de ligne du nom (26px) et de la catégorie (20px) */
+.competence-squelette-nom {
+  width: 70%;
+}
+
+.competence-squelette-meta {
+  width: 50%;
+  height: 20px;
 }
 
 /* Appel au contact : dernière section, le pied de page apporte l'espace du bas */
