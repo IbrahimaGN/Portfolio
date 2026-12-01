@@ -5,6 +5,55 @@
    ========================================================================== */
 
 /* --------------------------------------------------------------------------
+   Sobriété : l'administration hérite des jetons (couleurs, ombres, rayons, focus)
+   mais pas des effets du site public. Boutons à plat (ni remplissage, ni reflet,
+   ni effet magnétique), onglets et titres à leur taille d'outil de travail.
+   :where() garde la spécificité des règles de la charte : les variantes de l'admin
+   (.admin-bouton-danger…), écrites plus bas, l'emportent toujours.
+   -------------------------------------------------------------------------- */
+:where(.admin-mode) {
+  .bouton {
+    &::before {
+      content: none;
+    }
+
+    &:hover {
+      background: var(--creux);
+      border-color: var(--encre-3);
+    }
+  }
+
+  .bouton-principal {
+    background: var(--accent);
+    box-shadow: none;
+
+    &:hover {
+      background: var(--accent-fort);
+      border-color: transparent;
+      box-shadow: none;
+    }
+  }
+
+  .bouton-lien:hover {
+    background: var(--accent-doux);
+    border-color: transparent;
+  }
+
+  .titre-1 { font-size: 40px; line-height: 46px; }
+  .titre-2 { font-size: 28px; line-height: 34px; }
+
+  @media (max-width: 639px) {
+    .titre-1 { font-size: 32px; line-height: 38px; }
+  }
+
+  .onglet[aria-pressed="true"] {
+    color: var(--accent);
+    background: var(--accent-doux);
+    box-shadow: none;
+  }
+}
+
+/* --------------------------------------------------------------------------
    Coque : liens du menu latéral (ou du menu mobile) et boutons de la barre
    -------------------------------------------------------------------------- */
 .admin-menu-lien {
@@ -122,6 +171,7 @@
   background: var(--surface);
   border: 1px solid var(--ligne);
   border-radius: var(--radius-lg);
+  box-shadow: var(--ombre-1);
 }
 
 /* --------------------------------------------------------------------------
@@ -433,7 +483,7 @@
   border: 1px solid var(--ligne);
   border-radius: var(--radius-lg);
   box-shadow: var(--ombre-flottant);
-  animation: apparition var(--duree-normale) ease-out;
+  animation: apparition var(--duree-courte) var(--courbe-sortie);
 
   @media (max-width: 639px) {
     max-height: calc(100vh - 2 * var(--space-2));

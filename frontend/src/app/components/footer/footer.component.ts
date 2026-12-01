@@ -16,11 +16,11 @@ import { lienWhatsApp } from '../../core/constants/contact';
 
           <nav aria-label="Pied de page">
             <ul class="pied-liens">
-              <li><a routerLink="/">Accueil</a></li>
-              <li><a routerLink="/projects">Projets</a></li>
-              <li><a routerLink="/skills">Compétences</a></li>
-              <li><a routerLink="/profile">Parcours</a></li>
-              <li><a routerLink="/contact">Contact</a></li>
+              <li><a routerLink="/" class="lien-anime">Accueil</a></li>
+              <li><a routerLink="/projects" class="lien-anime">Projets</a></li>
+              <li><a routerLink="/skills" class="lien-anime">Compétences</a></li>
+              <li><a routerLink="/profile" class="lien-anime">Parcours</a></li>
+              <li><a routerLink="/contact" class="lien-anime">Contact</a></li>
             </ul>
           </nav>
         </div>
@@ -29,27 +29,27 @@ import { lienWhatsApp } from '../../core/constants/contact';
           <ul class="pied-contacts" aria-label="Me contacter">
             @if (profile?.email) {
               <li>
-                <a [href]="'mailto:' + profile?.email"><app-icone nom="mail" [taille]="18"></app-icone>{{ profile?.email }}</a>
+                <a [href]="'mailto:' + profile?.email" class="lien-anime"><app-icone nom="mail" [taille]="18"></app-icone>{{ profile?.email }}</a>
               </li>
             }
             @if (profile?.githubUrl) {
               <li>
-                <a [href]="profile?.githubUrl" target="_blank" rel="noopener noreferrer" aria-label="GitHub (nouvel onglet)"><app-icone nom="github" [taille]="18"></app-icone>GitHub</a>
+                <a [href]="profile?.githubUrl" target="_blank" rel="noopener noreferrer" aria-label="GitHub (nouvel onglet)" class="lien-anime"><app-icone nom="github" [taille]="18"></app-icone>GitHub</a>
               </li>
             }
             @if (profile?.linkedinUrl) {
               <li>
-                <a [href]="profile?.linkedinUrl" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn (nouvel onglet)"><app-icone nom="linkedin" [taille]="18"></app-icone>LinkedIn</a>
+                <a [href]="profile?.linkedinUrl" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn (nouvel onglet)" class="lien-anime"><app-icone nom="linkedin" [taille]="18"></app-icone>LinkedIn</a>
               </li>
             }
             @if (profile?.twitterUrl) {
               <li>
-                <a [href]="profile?.twitterUrl" target="_blank" rel="noopener noreferrer" aria-label="X (nouvel onglet)"><app-icone nom="logo-x" [taille]="18"></app-icone>X</a>
+                <a [href]="profile?.twitterUrl" target="_blank" rel="noopener noreferrer" aria-label="X (nouvel onglet)" class="lien-anime"><app-icone nom="logo-x" [taille]="18"></app-icone>X</a>
               </li>
             }
             <!-- Lien construit depuis le téléphone du profil, numéro de repli sinon (core/constants/contact.ts) -->
             <li>
-              <a [href]="lienWhatsApp" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp (nouvel onglet)"><app-icone nom="whatsapp" [taille]="18"></app-icone>WhatsApp</a>
+              <a [href]="lienWhatsApp" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp (nouvel onglet)" class="lien-anime"><app-icone nom="whatsapp" [taille]="18"></app-icone>WhatsApp</a>
             </li>
           </ul>
 
@@ -65,10 +65,19 @@ import { lienWhatsApp } from '../../core/constants/contact';
     </footer>
   `,
   styles: [`
+    /* Pied de page : surface, filet supérieur en dégradé de marque */
     .pied {
+      position: relative;
       margin-top: var(--space-24);
       background: var(--surface);
-      border-top: 1px solid var(--ligne);
+
+      &::before {
+        content: "";
+        position: absolute;
+        inset: 0 0 auto;
+        block-size: 2px;
+        background: var(--degrade-marque);
+      }
 
       @media (max-width: 639px) {
         margin-top: var(--space-16);
@@ -137,8 +146,6 @@ import { lienWhatsApp } from '../../core/constants/contact';
 
         &:hover {
           color: var(--accent-fort);
-          text-decoration: underline;
-          text-underline-offset: 3px;
         }
       }
     }

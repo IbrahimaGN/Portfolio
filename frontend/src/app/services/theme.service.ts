@@ -71,7 +71,7 @@ export class ThemeService {
       document.head.appendChild(balise);
     }
     balise.removeAttribute('media');
-    balise.content = sombre ? '#0E1115' : '#F4F5F7';
+    balise.content = sombre ? '#0B0E13' : '#F4F5F7';
   }
 
   private systemeSombre(): boolean {

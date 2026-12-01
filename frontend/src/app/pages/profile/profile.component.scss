@@ -12,9 +12,6 @@
   margin-left: calc(-1 * var(--space-2));
 }
 
-.bandeau-etat {
-  margin-bottom: var(--space-8);
-}
 
 .bloc {
   padding-bottom: var(--space-24);
@@ -24,36 +21,155 @@
   }
 }
 
-/* Liste chronologique : dates en mono à gauche, contenu à droite */
+/* Frise chronologique : dates en mono à gauche, ligne verticale avec un point par étape,
+   carte à droite. Sous 768px, la ligne passe à gauche et les dates au-dessus de la carte. */
 .etat-vide-parcours {
   margin-top: var(--space-8);
 }
 
 .chrono {
+  /* Abscisse de la ligne : au milieu de l'écart entre la colonne des dates et les cartes */
+  --x-ligne: calc(200px + var(--space-8) / 2);
+  /* Révélation en translation seule : la première description est candidate au LCP sur grand écran */
+  --apparition-depart: 1;
+  --apparition-flou: 0px;
+
+  position: relative;
+  display: grid;
+  gap: var(--space-6);
   margin-top: var(--space-8);
   list-style: none;
-}
-
-.chrono-element {
-  display: grid;
-  grid-template-columns: 200px minmax(0, 1fr);
-  gap: var(--space-2) var(--space-8);
-  padding-block: var(--space-6);
-  border-top: 1px solid var(--ligne);
 
   @media (max-width: 767px) {
-    grid-template-columns: minmax(0, 1fr);
+    --x-ligne: 7px;
+  }
+
+  /* Ligne grise, puis tracé en dégradé qui la recouvre de haut en bas */
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    inset-block: var(--space-6);
+    inset-inline-start: calc(var(--x-ligne) - 1px);
+    inline-size: 2px;
+    border-radius: 2px;
+  }
+
+  &::before {
+    background: var(--ligne);
+  }
+
+  &::after {
+    background: linear-gradient(to bottom, var(--accent), var(--violet), var(--cyan));
+    transform-origin: top;
+    scale: 1 0;
   }
 }
 
-.chrono-dates {
-  padding-top: var(--space-1);
+@media (prefers-reduced-motion: no-preference) {
+  /* Tracé lié au défilement de la frise, sans JavaScript */
+  @supports (animation-timeline: view()) {
+    .chrono {
+      view-timeline: --frise block;
+    }
+
+    .chrono::after {
+      animation: trace-frise linear both;
+      animation-timeline: --frise;
+      animation-range: entry 10% cover 60%;
+    }
+  }
+
+  /* Repli : tracé d'un seul geste dès qu'une étape est apparue */
+  @supports not (animation-timeline: view()) {
+    .chrono::after {
+      transition: scale var(--duree-lente) var(--courbe-sortie);
+    }
+
+    .chrono:has(.apparu)::after {
+      scale: 1 1;
+    }
+  }
 }
 
+/* Mouvements réduits : la frise est tracée d'emblée */
+@media (prefers-reduced-motion: reduce) {
+  .chrono::after {
+    scale: 1 1;
+  }
+}
+
+@keyframes trace-frise {
+  to { scale: 1 1; }
+}
+
+.chrono-element {
+  position: relative;
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: var(--space-2) var(--space-8);
+
+  @media (max-width: 767px) {
+    grid-template-columns: minmax(0, 1fr);
+    padding-inline-start: var(--space-8);
+  }
+
+  /* Point de l'étape, aligné sur le titre de la carte ; il s'allume à l'apparition de l'étape */
+  &::before {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    inset-inline-start: calc(var(--x-ligne) - 7px);
+    inset-block-start: 31px;
+    inline-size: 14px;
+    block-size: 14px;
+    border-radius: 50%;
+    background: var(--surface);
+    border: 2px solid var(--bord);
+
+    @media (max-width: 767px) {
+      inset-block-start: 3px;
+    }
+  }
+
+  &.apparu::before {
+    background: var(--accent);
+    border-color: var(--surface);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent), 0 0 18px color-mix(in srgb, var(--accent) 60%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .chrono-element.apparu::before {
+    animation: allumage var(--duree-longue) var(--courbe-ressort) backwards;
+    animation-delay: calc(200ms + var(--i, 0) * 80ms);
+  }
+}
+
+@keyframes allumage {
+  from { scale: 0.3; background: var(--surface); border-color: var(--bord); box-shadow: none; }
+}
+
+.chrono-dates {
+  padding-top: calc(var(--space-6) + 4px);
+  text-align: end;
+
+  @media (max-width: 767px) {
+    padding-top: 0;
+    text-align: start;
+  }
+}
+
+/* Carte de l'étape */
 .chrono-corps {
   display: grid;
   justify-items: start;
   gap: var(--space-2);
+  padding: var(--space-6);
+  background: var(--surface);
+  border: 1px solid var(--ligne);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--ombre-1);
 
   .etiquettes {
     margin-top: var(--space-2);
@@ -71,6 +187,11 @@
 .squelette-dates {
   width: 140px;
   height: 20px;
+  margin-inline-start: auto; /* dates alignées à droite, comme le texte qu'elles remplacent */
+
+  @media (max-width: 767px) {
+    margin-inline-start: 0;
+  }
 }
 
 .squelette-titre {
@@ -121,7 +242,7 @@
   letter-spacing: 0;
 }
 
-/* Compétences humaines et langues : deux listes sobres côte à côte */
+/* Compétences humaines et langues : deux listes sobres côte à côte, qui apparaissent l'une après l'autre */
 .humain {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

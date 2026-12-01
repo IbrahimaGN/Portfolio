@@ -10,7 +10,8 @@ import { ImageResponsive, TAILLES_CARTE, imageResponsive } from '../../core/util
 @Component({
   selector: 'app-carte-projet',
   template: `
-    <article class="carte-projet" [attr.aria-labelledby]="idTitre">
+    <!-- carte-vivante et appInclinaison : bordure en dégradé, lueur et inclinaison au survol (site public) -->
+    <article class="carte-projet carte-vivante" appInclinaison [attr.aria-labelledby]="idTitre">
       <div class="visuel">
         @if (projet.coverImage) {
           <!-- Carte prioritaire (première rangée visible) : chargée tout de suite, sinon à l'approche ;
@@ -82,9 +83,8 @@ import { ImageResponsive, TAILLES_CARTE, imageResponsive } from '../../core/util
       background: var(--surface);
       border: 1px solid var(--ligne);
       border-radius: var(--radius-lg);
-      transition: border-color var(--duree-rapide);
+      box-shadow: var(--ombre-1);
     }
-    .carte-projet:hover { border-color: var(--bord); }
     .visuel {
       position: relative;
       display: grid;
@@ -103,6 +103,11 @@ import { ImageResponsive, TAILLES_CARTE, imageResponsive } from '../../core/util
       width: 100%;
       height: 100%;
       object-fit: cover;
+      transition: scale var(--duree-lente) var(--courbe-sortie);
+    }
+    /* Zoom doux de la capture au survol de la carte */
+    @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+      .carte-projet:hover .visuel img { scale: 1.06; }
     }
     .en-avant {
       position: absolute;

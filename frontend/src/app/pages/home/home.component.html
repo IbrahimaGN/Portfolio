@@ -1,5 +1,14 @@
-<!-- OUVERTURE : nom, métier, présentation, deux actions, liens et photo -->
-<section class="ouverture" aria-labelledby="accueil-nom">
+<!-- OUVERTURE : nom, métier, présentation, deux actions, liens et photo.
+     appParallaxe : sur grand écran, formes et photo descendent plus lentement que la page au défilement. -->
+<section class="ouverture" aria-labelledby="accueil-nom" appParallaxe>
+  <!-- Décor : formes colorées (une entrée lente, puis immobiles) et trame de points -->
+  <div class="ouverture-decor" aria-hidden="true">
+    <span class="forme forme-1" data-parallaxe></span>
+    <span class="forme forme-2" data-parallaxe></span>
+    <span class="forme forme-3" data-parallaxe></span>
+    <span class="trame"></span>
+  </div>
+
   <!-- API injoignable : les informations affichées sont celles enregistrées dans le site -->
   @if (erreurProfil) {
     <div class="bandeau-etat bandeau" role="status">
@@ -8,10 +17,11 @@
     </div>
   }
 
+  <!-- Entrée en cascade : --i donne le rang de chaque élément -->
   <div class="ouverture-grille">
     <div class="ouverture-texte">
       @if (statut; as s) {
-        <p class="statut">
+        <p class="statut" style="--i: 0">
           @if (s.disponible) {
             <span class="etiquette etiquette-succes">Disponible</span>
           }
@@ -21,16 +31,16 @@
         </p>
       }
 
-      <h1 class="titre-hero" id="accueil-nom">{{ nom }}</h1>
-      <p class="metier">{{ metier }}</p>
+      <h1 class="titre-hero texte-degrade" id="accueil-nom" style="--i: 1">{{ nom }}</h1>
+      <p class="metier" style="--i: 2">{{ metier }}</p>
 
       <!-- Le profil de repli recopie le profil publié : le premier rendu est déjà le rendu final -->
       @if (profile?.bio) {
-        <p class="texte bio">{{ profile?.bio }}</p>
+        <p class="texte bio" style="--i: 3">{{ profile?.bio }}</p>
       }
 
-      <div class="actions">
-        <a routerLink="/projects" class="bouton bouton-principal">Voir les projets</a>
+      <div class="actions" style="--i: 4">
+        <a routerLink="/projects" class="bouton bouton-principal" appMagnetique>Voir les projets<app-icone nom="arrow-right" [taille]="18"></app-icone></a>
         @if (profile?.cvUrl) {
           <button type="button" (click)="downloadCv()" class="bouton bouton-secondaire">
             <app-icone nom="file-down" [taille]="18"></app-icone>Télécharger le CV
@@ -40,7 +50,7 @@
         }
       </div>
 
-      <ul class="reseaux" aria-label="Me retrouver en ligne">
+      <ul class="reseaux" aria-label="Me retrouver en ligne" style="--i: 5">
         @if (profile?.githubUrl) {
           <li>
             <a [href]="profile?.githubUrl" target="_blank" rel="noopener noreferrer" class="bouton bouton-icone" aria-label="GitHub (nouvel onglet)">
@@ -77,19 +87,22 @@
       </ul>
 
       @if (profile?.location) {
-        <p class="lieu meta">
+        <p class="lieu meta" style="--i: 6">
           <app-icone nom="map-pin" [taille]="16"></app-icone>{{ profile?.location }}
         </p>
       }
     </div>
 
-    @if (profile?.avatarUrl) {
-      <!-- Plus grande image de l'ouverture sur grand écran (LCP) : variantes redimensionnées, priorité haute -->
-      <img class="photo" fetchpriority="high" [attr.sizes]="photo.srcset ? taillesPhoto : null" [attr.srcset]="photo.srcset" [src]="photo.src" [alt]="libellePhoto" width="320" height="320" />
-    } @else {
-      <!-- Sans photo : initiales en HTML, qui suivent le thème et la police du site -->
-      <div class="photo photo-repli" role="img" [attr.aria-label]="libelleInitiales">{{ initiales }}</div>
-    }
+    <!-- Cadre en dégradé : il porte la parallaxe (--parallaxe, grand écran), la photo porte l'entrée -->
+    <div class="photo-cadre" data-parallaxe>
+      @if (profile?.avatarUrl) {
+        <!-- Plus grande image de l'ouverture sur grand écran (LCP) : variantes redimensionnées, priorité haute -->
+        <img class="photo" fetchpriority="high" [attr.sizes]="photo.srcset ? taillesPhoto : null" [attr.srcset]="photo.srcset" [src]="photo.src" [alt]="libellePhoto" width="320" height="320" />
+      } @else {
+        <!-- Sans photo : initiales en HTML, qui suivent le thème et la police du site -->
+        <div class="photo photo-repli" role="img" [attr.aria-label]="libelleInitiales">{{ initiales }}</div>
+      }
+    </div>
   </div>
 </section>
 
@@ -99,7 +112,7 @@
   <section class="section-creux chiffres" aria-hidden="true">
     <div class="chiffres-liste">
       @for (n of squelettesChiffres; track n) {
-        <div class="chiffres-element">
+        <div class="chiffres-element carte">
           <span class="squelette-ligne chiffres-squelette-libelle"></span>
           <span class="squelette-ligne chiffres-squelette-valeur"></span>
         </div>
@@ -108,11 +121,15 @@
   </section>
 } @else if (chiffres.length) {
   <section class="section-creux chiffres" aria-label="En chiffres">
-    <dl class="chiffres-liste">
+    <dl class="chiffres-liste" appApparition="enfants">
       @for (c of chiffres; track c.libelle) {
-        <div class="chiffres-element">
+        <div class="chiffres-element carte">
           <dt class="libelle">{{ c.libelle }}</dt>
-          <dd class="chiffre">{{ c.valeur }}</dd>
+          <!-- Valeur finale lue par les lecteurs d'écran ; le compteur animé n'est que visuel -->
+          <dd class="chiffre">
+            <span class="visuellement-masque">{{ c.valeur }}</span>
+            <span class="chiffre-compteur texte-degrade" aria-hidden="true" [style.min-inline-size]="largeurChiffre(c.valeur)" [appCompteur]="c.valeur"></span>
+          </dd>
         </div>
       }
     </dl>
@@ -125,7 +142,10 @@
 <!-- PROJETS MIS EN AVANT -->
 <section class="section" aria-labelledby="titre-projets">
   <div class="section-entete">
-    <h2 class="titre-2" id="titre-projets">Projets mis en avant</h2>
+    <div class="titre-groupe">
+      <span class="surtitre" aria-hidden="true">Réalisations</span>
+      <h2 class="titre-2" id="titre-projets">Projets mis en avant</h2>
+    </div>
     <a routerLink="/projects" class="bouton bouton-lien">Tous les projets<app-icone nom="arrow-right" [taille]="16"></app-icone></a>
   </div>
 
@@ -148,24 +168,55 @@
     }
 
     @if (featuredProjects.length) {
-      <ul class="grille-cartes">
+      <ul class="grille-cartes" appApparition="enfants">
         @for (project of featuredProjects; track project.id ?? project.slug) {
           <li><app-carte-projet [projet]="project" [lienVersProjets]="true"></app-carte-projet></li>
         }
       </ul>
     }
   </div>
+
+  <!-- Technologies des projets : bandeau qui défile (CSS seul), en pause au survol, au focus ou sur
+       demande. La liste est lue une fois ; sa copie, qui assure la boucle, est masquée aux lecteurs d'écran.
+       Mouvements réduits : liste fixe, sur plusieurs lignes. -->
+  @if (technologies.length) {
+    <div class="defilant" [class.en-pause]="defilementEnPause">
+      <div class="defilant-entete">
+        <h3 class="libelle" id="titre-technologies">Technologies utilisées dans les projets</h3>
+        <button type="button" class="bouton bouton-lien defilant-pause" (click)="defilementEnPause = !defilementEnPause">
+          <app-icone [nom]="defilementEnPause ? 'play' : 'pause'" [taille]="16"></app-icone>{{ defilementEnPause ? 'Reprendre le défilement' : 'Mettre en pause' }}
+        </button>
+      </div>
+      <div class="defilant-fenetre">
+        <div class="defilant-piste">
+          <ul class="defilant-liste" aria-labelledby="titre-technologies">
+            @for (techno of technologies; track techno) {
+              <li>{{ techno }}</li>
+            }
+          </ul>
+          <ul class="defilant-liste" aria-hidden="true">
+            @for (techno of technologies; track techno) {
+              <li>{{ techno }}</li>
+            }
+          </ul>
+        </div>
+      </div>
+    </div>
+  }
 </section>
 
 <!-- COMPÉTENCES PRINCIPALES -->
 <section class="section section-creux" aria-labelledby="titre-competences">
   <div class="section-entete">
-    <h2 class="titre-2" id="titre-competences">Compétences principales</h2>
+    <div class="titre-groupe">
+      <span class="surtitre" aria-hidden="true">Savoir-faire</span>
+      <h2 class="titre-2" id="titre-competences">Compétences principales</h2>
+    </div>
     <a routerLink="/skills" class="bouton bouton-lien">Toutes les compétences<app-icone nom="arrow-right" [taille]="16"></app-icone></a>
   </div>
 
   <div [attr.aria-busy]="chargementCompetences || null">
-    <!-- Chargement : lignes squelettes aux hauteurs du nom et de la catégorie -->
+    <!-- Chargement : tuiles squelettes aux hauteurs du nom et de la catégorie -->
     @if (chargementCompetences) {
       <ul class="competences" aria-hidden="true">
         @for (n of squelettesCompetences; track n) {
@@ -185,7 +236,7 @@
     }
 
     @if (featuredSkills.length) {
-      <ul class="competences">
+      <ul class="competences" appApparition="enfants">
         @for (skill of featuredSkills; track skill.id ?? skill.name) {
           <li class="competence">
             <span class="competence-nom">{{ skill.name }}</span>
@@ -198,8 +249,11 @@
 </section>
 
 <!-- APPEL AU CONTACT -->
-<section class="section contact" aria-labelledby="titre-contact">
-  <h2 class="titre-2" id="titre-contact">Un poste ou une mission en data</h2>
-  <p class="texte">Décrivez le contexte, le besoin et le délai en quelques lignes. Je réponds sous 48 heures ouvrées.</p>
-  <a routerLink="/contact" class="bouton bouton-principal">Écrire un message</a>
+<section class="section appel" aria-labelledby="titre-contact" appApparition>
+  <div class="appel-carte">
+    <span class="surtitre" aria-hidden="true">Échanger</span>
+    <h2 class="titre-2" id="titre-contact">Un poste ou une mission en data</h2>
+    <p class="texte">Décrivez le contexte, le besoin et le délai en quelques lignes. Je réponds sous 48 heures ouvrées.</p>
+    <a routerLink="/contact" class="bouton bouton-principal" appMagnetique>Écrire un message<app-icone nom="arrow-right" [taille]="18"></app-icone></a>
+  </div>
 </section>

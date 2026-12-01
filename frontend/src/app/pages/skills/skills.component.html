@@ -1,4 +1,5 @@
 <header class="entete-page">
+  <span class="surtitre" aria-hidden="true">Savoir-faire</span>
   <h1 class="titre-1">Compétences</h1>
   <p class="texte-intro">Les outils et les langages que j'utilise, regroupés par domaine, avec le niveau que je leur attribue.</p>
 </header>
@@ -36,7 +37,8 @@
         <h2 class="titre-2" [id]="'groupe-' + i">{{ groupe.categorie }}</h2>
         <span class="meta">{{ groupe.competences.length }} {{ groupe.competences.length > 1 ? 'compétences' : 'compétence' }}</span>
       </div>
-      <ul class="competences">
+      <!-- Tuiles révélées en cascade ; la jauge se remplit à l'apparition de sa tuile -->
+      <ul class="competences" appApparition="enfants">
         @for (skill of groupe.competences; track skill.id ?? skill.name) {
           <li class="competence">
             <div class="competence-ligne">
@@ -52,10 +54,15 @@
   }
 }
 
-<!-- MÉTHODES DE TRAVAIL -->
+<!-- MÉTHODES DE TRAVAIL : contenu statique, affiché tout de suite. Pendant le chargement, l'état
+     « Chargement » occupe au moins la hauteur de l'écran : cette section reste hors de la vue et
+     l'arrivée des compétences ne la décale pas à l'écran (CLS). -->
 <section class="section methodes" aria-labelledby="titre-methodes">
-  <h2 class="titre-2" id="titre-methodes">Méthodes de travail</h2>
-  <dl class="methodes-liste">
+  <div class="titre-groupe">
+    <span class="surtitre" aria-hidden="true">Façon de travailler</span>
+    <h2 class="titre-2" id="titre-methodes">Méthodes de travail</h2>
+  </div>
+  <dl class="methodes-liste" appApparition="enfants">
     <div>
       <dt>Code et tests</dt>
       <dd>Tests automatisés, architecture découplée et code lisible par l'équipe qui le reprend.</dd>

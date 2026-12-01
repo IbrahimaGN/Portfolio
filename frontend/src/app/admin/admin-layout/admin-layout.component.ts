@@ -176,7 +176,7 @@ interface LienAdmin {
         background: var(--surface);
         border-bottom: 1px solid var(--ligne);
         box-shadow: var(--ombre-flottant);
-        &.ouvert { display: flex; animation: apparition var(--duree-normale) ease-out; }
+        &.ouvert { display: flex; animation: apparition var(--duree-courte) var(--courbe-sortie); }
       }
       .contenu { padding: var(--space-6) var(--space-4) var(--space-12); }
     }

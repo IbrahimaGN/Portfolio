@@ -55,12 +55,15 @@
   }
 }
 
-.bandeau-etat {
-  margin-bottom: var(--space-6);
-}
 
 .compteur {
   margin-bottom: var(--space-4);
+}
+
+/* Révélation des cartes en translation seule : la première image est candidate au LCP */
+.grille-projets {
+  --apparition-depart: 1;
+  --apparition-flou: 0px;
 }
 
 /* Titre focalisé par programme (projet retiré pendant la consultation) : pas d'anneau, comme #contenu */
@@ -80,7 +83,7 @@
 }
 
 /* Modale : <dialog> plein écran transparent (un clic sur lui touche le voile), fenêtre en surface,
-   ombre-flottant, radius-lg ; ouverture en opacité et 8px de translation */
+   ombre-flottant, radius-xl ; entrée en échelle et fondu avec un léger ressort, voile flouté */
 .modale-dialogue {
   width: 100%;
   max-width: none;
@@ -99,7 +102,10 @@
   }
 
   &::backdrop {
-    background: var(--voile);
+    background: var(--voile, rgb(18 22 29 / 0.45));
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    animation: fondu var(--duree-moyenne, 420ms) ease-out;
   }
 
   @media (max-width: 639px) {
@@ -118,9 +124,9 @@
   padding: var(--space-8);
   background: var(--surface);
   border: 1px solid var(--ligne);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   box-shadow: var(--ombre-flottant);
-  animation: apparition var(--duree-normale) ease-out;
+  animation: entree-modale var(--duree-moyenne) var(--courbe-ressort);
 
   @media (max-width: 639px) {
     max-height: calc(100vh - 2 * var(--space-4));

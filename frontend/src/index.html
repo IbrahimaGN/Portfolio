@@ -17,13 +17,15 @@
     <meta name="twitter:card" content="summary">
 
     <meta name="theme-color" content="#F4F5F7" media="(prefers-color-scheme: light)">
-    <meta name="theme-color" content="#0E1115" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#0B0E13" media="(prefers-color-scheme: dark)">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
 
     <!-- Thème appliqué avant le démarrage d'Angular (pas de flash) : choix enregistré
-         par ThemeService (clé portfolio-theme), sinon préférence du système -->
+         par ThemeService (clé portfolio-theme), sinon préférence du système.
+         Classe « js » : les révélations au défilement ne masquent le contenu que si le JavaScript tourne. -->
     <script>
       (function () {
+        document.documentElement.classList.add('js');
         var sombre;
         try {
           var choix = localStorage.getItem('portfolio-theme');

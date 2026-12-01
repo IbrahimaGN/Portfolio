@@ -6,14 +6,19 @@
   overflow-x: clip; /* clip plutôt que hidden : garde la barre de navigation « sticky » */
 }
 
-/* La barre de navigation est « sticky » : le contenu commence juste en dessous */
+/* La barre de navigation est « sticky » : le contenu commence juste en dessous.
+   Au moins la hauteur de l'écran : pendant l'image où la page n'est pas encore rendue (la navigation
+   initiale attend une tâche, transitions de vue activées), le pied de page reste sous l'écran et
+   l'arrivée de la page ne le décale pas à la vue (CLS). */
 .main-content {
   flex: 1;
   width: 100%;
+  min-height: 100vh;
   padding-top: var(--space-6);
 }
 
-/* Administration : pas de barre de navigation publique, le back-office gère ses marges */
+/* Administration : pas de barre de navigation publique ni de pied de page, le back-office gère ses marges */
 .admin-mode .main-content {
+  min-height: 0;
   padding-top: 0;
 }

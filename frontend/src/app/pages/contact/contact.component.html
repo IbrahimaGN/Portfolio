@@ -1,4 +1,5 @@
 <header class="entete-page">
+  <span class="surtitre" aria-hidden="true">Échanger</span>
   <h1 class="titre-1">Contact</h1>
   <p class="texte-intro">Je réponds sous 48 heures ouvrées.</p>
 </header>
@@ -11,7 +12,7 @@
   </div>
 }
 
-<div class="contact">
+<div class="contact" appApparition="enfants">
   <!-- FORMULAIRE -->
   <section class="carte formulaire" aria-labelledby="titre-formulaire">
     <h2 class="titre-3" id="titre-formulaire">Envoyer un message</h2>
@@ -135,7 +136,7 @@
 
       <!-- Bouton actif même si le formulaire est incomplet : la soumission affiche les erreurs champ par champ -->
       <div>
-        <button type="submit" [disabled]="submitting" class="bouton bouton-principal">
+        <button type="submit" [disabled]="submitting" class="bouton bouton-principal" appMagnetique>
           @if (submitting) {
             <app-icone nom="loader-circle" [taille]="18"></app-icone>Envoi en cours
           } @else {
@@ -188,26 +189,26 @@
     <ul class="reseaux" aria-labelledby="titre-reseaux">
       @if (profile?.githubUrl) {
         <li>
-          <a [href]="profile?.githubUrl" target="_blank" rel="noopener noreferrer" aria-label="GitHub (nouvel onglet)">
+          <a [href]="profile?.githubUrl" target="_blank" rel="noopener noreferrer" aria-label="GitHub (nouvel onglet)" class="lien-anime">
             <app-icone nom="github" [taille]="18"></app-icone>GitHub
           </a>
         </li>
       }
       @if (profile?.linkedinUrl) {
         <li>
-          <a [href]="profile?.linkedinUrl" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn (nouvel onglet)">
+          <a [href]="profile?.linkedinUrl" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn (nouvel onglet)" class="lien-anime">
             <app-icone nom="linkedin" [taille]="18"></app-icone>LinkedIn
           </a>
         </li>
       }
       <li>
-        <a [href]="lienWhatsApp" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp (nouvel onglet)">
+        <a [href]="lienWhatsApp" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp (nouvel onglet)" class="lien-anime">
           <app-icone nom="whatsapp" [taille]="18"></app-icone>WhatsApp
         </a>
       </li>
       @if (profile?.twitterUrl) {
         <li>
-          <a [href]="profile?.twitterUrl" target="_blank" rel="noopener noreferrer" aria-label="X (nouvel onglet)">
+          <a [href]="profile?.twitterUrl" target="_blank" rel="noopener noreferrer" aria-label="X (nouvel onglet)" class="lien-anime">
             <app-icone nom="logo-x" [taille]="18"></app-icone>X
           </a>
         </li>

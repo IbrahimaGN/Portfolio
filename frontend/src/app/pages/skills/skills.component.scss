@@ -1,11 +1,15 @@
-/* Page Compétences : groupes par domaine, niveau en barre fine, méthodes en liste */
+/* Page Compétences : groupes par domaine en tuiles, jauge de niveau qui se remplit à l'apparition,
+   méthodes en cartes numérotées */
 
 .filtres {
   margin-bottom: var(--space-12);
 }
 
-.bandeau-etat {
-  margin-bottom: var(--space-8);
+
+/* Chargement : au moins un écran de haut, voir le commentaire des méthodes dans le gabarit */
+.etat-chargement {
+  align-items: flex-start;
+  min-block-size: 100vh;
 }
 
 .groupe + .groupe {
@@ -18,13 +22,13 @@
   align-items: baseline;
   justify-content: space-between;
   gap: var(--space-2) var(--space-6);
-  margin-bottom: var(--space-4);
+  margin-bottom: var(--space-6);
 }
 
 .competences {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0 var(--space-6);
+  gap: var(--space-3);
   list-style: none;
 
   @media (max-width: 1023px) {
@@ -38,9 +42,13 @@
 
 .competence {
   display: grid;
-  gap: var(--space-2);
-  padding-block: var(--space-4);
-  border-top: 1px solid var(--ligne);
+  align-content: start;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: var(--surface);
+  border: 1px solid var(--ligne);
+  border-radius: var(--radius-md);
+  box-shadow: var(--ombre-1);
 }
 
 .competence-ligne {
@@ -59,30 +67,48 @@
   flex-shrink: 0;
 }
 
-/* Piste creux, remplissage accent, 6px de haut */
+/* Piste creux, remplissage en dégradé de marque, 8px de haut */
 .jauge {
-  height: 6px;
+  height: 8px;
   overflow: hidden;
   background: var(--creux);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-rond);
 
   span {
     display: block;
     height: 100%;
-    background: var(--accent);
-    border-radius: var(--radius-sm);
+    background: linear-gradient(90deg, var(--accent), var(--violet));
+    border-radius: inherit;
+    transform-origin: left;
   }
 }
 
-/* Méthodes : liste sobre en deux colonnes ; le pied de page apporte l'espace du bas */
+/* Remplissage : la jauge reste vide tant que sa tuile est cachée, puis se remplit après elle */
+@media (prefers-reduced-motion: no-preference) {
+  :host-context(html.js) .apparition-cible:not(.apparu) .jauge span {
+    scale: 0 1;
+  }
+
+  .apparu .jauge span {
+    animation: remplissage var(--duree-lente) var(--courbe-sortie) backwards;
+    animation-delay: calc(250ms + var(--i, 0) * 80ms);
+  }
+}
+
+@keyframes remplissage {
+  from { scale: 0 1; }
+}
+
+/* Méthodes : cartes numérotées en deux colonnes ; le pied de page apporte l'espace du bas */
 .methodes {
   padding-bottom: 0;
+  counter-reset: methode;
 }
 
 .methodes-liste {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0 var(--space-12);
+  gap: var(--space-4);
   margin-top: var(--space-8);
 
   @media (max-width: 767px) {
@@ -90,11 +116,34 @@
   }
 
   div {
-    padding-block: var(--space-4);
-    border-top: 1px solid var(--ligne);
+    display: grid;
+    align-content: start;
+    gap: var(--space-2);
+    padding: var(--space-6);
+    background: var(--surface);
+    border: 1px solid var(--ligne);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--ombre-1);
+    counter-increment: methode;
+
+    /* Numéro décoratif en mono ; le texte de remplacement vide le tait aux lecteurs d'écran
+       (navigateurs qui ne le comprennent pas : première déclaration) */
+    &::before {
+      content: counter(methode, decimal-leading-zero);
+      content: counter(methode, decimal-leading-zero) / "";
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 16px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      color: var(--accent);
+    }
   }
 
   dt {
+    font-family: var(--font-display);
+    font-size: 20px;
+    line-height: 28px;
     font-weight: 600;
     color: var(--encre);
   }

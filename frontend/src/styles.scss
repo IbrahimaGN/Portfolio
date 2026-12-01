@@ -1,11 +1,14 @@
 /* ==========================================================================
    CHARTE GRAPHIQUE DU PORTFOLIO
-   Jetons repris à l'identique de la charte (tokens.json). Une seule couleur de
-   marque (accent), l'ocre réservé aux graphiques et aux chiffres clés, des
-   bordures plutôt que des ombres, aucun dégradé ni verre dépoli.
+   Identité conservée (bleu de marque, Schibsted Grotesk, IBM Plex Sans et Mono,
+   thèmes clair et sombre), rendue plus expressive : accents violet et cyan,
+   dégradés de marque, ombres en profondeur, rayons généreux et animations.
+   Le site public porte les effets (révélations, inclinaison, formes animées) ;
+   l'administration hérite des jetons mais reste sobre (voir styles/_admin.scss).
    ========================================================================== */
 
 @use 'sass:meta';
+
 
 /* --------------------------------------------------------------------------
    0. POLICES DE REPLI AJUSTÉES
@@ -89,10 +92,22 @@
 }
 
 /* --------------------------------------------------------------------------
-   1. JETONS : THÈME CLAIR (par défaut)
+   1. PROPRIÉTÉS ENREGISTRÉES (@property)
+   Typées pour pouvoir être animées : l'angle du dégradé conique tourne
+   autour des cartes survolées.
+   -------------------------------------------------------------------------- */
+@property --angle-bordure {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+/* --------------------------------------------------------------------------
+   2. JETONS : THÈME CLAIR (par défaut)
    -------------------------------------------------------------------------- */
 :root {
   color-scheme: light;
+  accent-color: var(--accent);
 
   /* Fonds */
   --fond: #F4F5F7;
@@ -108,11 +123,24 @@
   --encre-2: #3F4856;
   --encre-3: #5A6474;
 
-  /* Marque */
+  /* Marque : bleu principal, violet et cyan en accents secondaire et tertiaire.
+     Les trois portent du texte blanc à plus de 5,8:1 et s'affichent à plus de 5:1 sur fond et creux. */
   --accent: #2747C4;
   --accent-fort: #1C3593;
   --accent-doux: #E6EBFA;
   --sur-accent: #FFFFFF;
+  --violet: #6A35C9;
+  --cyan: #0A6F80;
+
+  /* Intensité des lueurs colorées (formes de l'accueil, fond) : bornée pour garder le texte
+     posé dessus au-dessus de 4,5:1 (encre-3 sur une lueur de 10 % : 4,6:1) */
+  --lueur-force: 10%;
+
+  /* Dégradés de marque */
+  --degrade-marque: linear-gradient(120deg, var(--accent) 0%, var(--violet) 55%, var(--cyan) 100%);
+  --degrade-bouton: linear-gradient(120deg, var(--accent) 0%, var(--violet) 100%);
+  --degrade-texte: linear-gradient(100deg, var(--encre) 0%, var(--accent) 48%, var(--violet) 100%);
+  --degrade-bande: linear-gradient(180deg, var(--creux), color-mix(in srgb, var(--accent-doux) 60%, var(--creux)));
 
   /* Graphiques et chiffres clés */
   --ocre: #9A5204;
@@ -124,10 +152,15 @@
   --danger: #B42318;
   --danger-doux: #FCE9E7;
 
-  /* Ombre unique, pour ce qui flotte (menus, menu mobile, modales, notifications) */
-  --ombre-flottant: 0 8px 24px rgba(18, 22, 29, 0.12);
+  /* Ombres en profondeur, et lueur colorée réservée au survol */
+  --ombre-1: 0 1px 2px rgb(18 22 29 / 0.06), 0 1px 1px rgb(18 22 29 / 0.04);
+  --ombre-2: 0 2px 4px rgb(18 22 29 / 0.04), 0 10px 24px -8px rgb(18 22 29 / 0.14);
+  --ombre-3: 0 4px 10px rgb(18 22 29 / 0.05), 0 24px 48px -16px rgb(18 22 29 / 0.22);
+  --ombre-lueur: 0 20px 44px -16px color-mix(in srgb, var(--accent) 55%, transparent), 0 8px 18px -10px color-mix(in srgb, var(--violet) 45%, transparent);
+  /* Ce qui flotte : menus, menu mobile, modales, notifications */
+  --ombre-flottant: 0 2px 6px rgb(18 22 29 / 0.06), 0 18px 40px -10px rgb(18 22 29 / 0.24);
   /* Voile posé derrière une modale (::backdrop) */
-  --voile: rgba(18, 22, 29, 0.5);
+  --voile: rgb(18 22 29 / 0.45);
 
   /* Espacements (grille de 4px) */
   --space-1: 4px;
@@ -140,10 +173,12 @@
   --space-16: 64px;
   --space-24: 96px;
 
-  /* Rayons (pas de pilules) */
-  --radius-sm: 4px;
-  --radius-md: 6px;
-  --radius-lg: 10px;
+  /* Rayons */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-rond: 999px;
 
   /* Familles (chacune suivie de ses polices de repli ajustées, voir section 0) */
   --font-display: "Schibsted Grotesk", "Schibsted Repli", "Schibsted Repli Roboto", "Helvetica Neue", Arial, sans-serif;
@@ -156,22 +191,33 @@
      et la largeur changerait à l'arrivée de la police web (Arial : 0,556em) */
   --largeur-texte: 40.8em;
 
-  /* Durées */
-  --duree-rapide: 120ms;
-  --duree-normale: 200ms;
+  /* Échelle d'animation : durées */
+  --duree-eclair: 120ms;   /* couleurs au survol */
+  --duree-courte: 220ms;   /* menus, focus, petits déplacements */
+  --duree-moyenne: 420ms;  /* cartes, modales, transitions de page */
+  --duree-longue: 750ms;   /* révélations au défilement, entrée de l'accueil */
+  --duree-lente: 1400ms;   /* compteurs, jauges, frise */
+
+  /* Échelle d'animation : courbes */
+  --courbe-standard: cubic-bezier(0.2, 0, 0, 1);
+  --courbe-sortie: cubic-bezier(0.16, 1, 0.3, 1);
+  --courbe-entree: cubic-bezier(0.7, 0, 0.84, 0);
+  --courbe-ressort: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --courbe-douce: cubic-bezier(0.45, 0, 0.55, 1);
 }
 
 /* --------------------------------------------------------------------------
-   2. JETONS : THÈME SOMBRE (classe posée sur <html> par ThemeService)
+   3. JETONS : THÈME SOMBRE (classe posée sur <html> par ThemeService)
+   Fond plus profond, lueurs plus présentes
    -------------------------------------------------------------------------- */
 html.dark {
   color-scheme: dark;
 
-  --fond: #0E1115;
-  --surface: #151920;
-  --creux: #1C2129;
+  --fond: #0B0E13;
+  --surface: #141820;
+  --creux: #1B2029;
 
-  --ligne: #29303A;
+  --ligne: #272E38;
   --bord: #68727F;
 
   --encre: #E8ECF1;
@@ -181,7 +227,12 @@ html.dark {
   --accent: #7D9BFF;
   --accent-fort: #A7BBFF;
   --accent-doux: #1A2444;
-  --sur-accent: #0E1115;
+  --sur-accent: #0B0E13;
+  --violet: #B79CFF;
+  --cyan: #5CD0E3;
+
+  /* encre-3 sur une lueur de 18 % : 5:1 */
+  --lueur-force: 18%;
 
   --ocre: #E9A23B;
   --ocre-doux: #33240F;
@@ -191,12 +242,16 @@ html.dark {
   --danger: #F27B6E;
   --danger-doux: #3A1814;
 
-  --ombre-flottant: 0 8px 24px rgba(0, 0, 0, 0.55);
-  --voile: rgba(0, 0, 0, 0.7);
+  --ombre-1: 0 1px 2px rgb(0 0 0 / 0.4);
+  --ombre-2: 0 2px 4px rgb(0 0 0 / 0.3), 0 12px 28px -10px rgb(0 0 0 / 0.6);
+  --ombre-3: 0 4px 10px rgb(0 0 0 / 0.35), 0 28px 56px -18px rgb(0 0 0 / 0.75);
+  --ombre-lueur: 0 22px 50px -18px color-mix(in srgb, var(--accent) 50%, transparent), 0 0 0 1px color-mix(in srgb, var(--accent) 18%, transparent);
+  --ombre-flottant: 0 2px 6px rgb(0 0 0 / 0.4), 0 22px 48px -12px rgb(0 0 0 / 0.75);
+  --voile: rgb(0 0 0 / 0.6);
 }
 
 /* ==========================================================================
-   3. BASE
+   4. BASE
    ========================================================================== */
 
 *,
@@ -215,10 +270,10 @@ html {
   width: 100%;
   overflow-x: clip; /* clip et non hidden : hidden casserait la barre « sticky » */
   -webkit-text-size-adjust: 100%;
-}
+  /* La barre de navigation collante mesure 64px : les ancres et le focus s'arrêtent dessous */
+  scroll-padding-top: 80px;
 
-@media (prefers-reduced-motion: no-preference) {
-  html {
+  @media (prefers-reduced-motion: no-preference) {
     scroll-behavior: smooth;
   }
 }
@@ -227,7 +282,10 @@ body {
   min-height: 100vh;
   width: 100%;
   overflow-x: clip; /* clip et non hidden : hidden casserait la barre « sticky » */
-  background-color: var(--fond);
+  /* Une lueur discrète en haut à droite, qui défile avec la page ; peinte sur 900px seulement */
+  background:
+    radial-gradient(1100px 620px at 88% -180px, color-mix(in srgb, var(--accent) calc(var(--lueur-force) * 0.5), transparent), transparent 70%) 0 0 / 100% 900px no-repeat,
+    var(--fond);
   color: var(--encre);
   font-family: var(--font-sans);
   font-size: 16px;
@@ -248,17 +306,22 @@ p, h1, h2, h3, h4, h5, h6, span, a {
   word-break: normal;
 }
 
-/* Titres : Schibsted Grotesk 600, jamais en capitales */
-h1, h2, h3 {
+/* Paragraphes : pas de mot isolé en fin de paragraphe */
+p, dd, li {
+  text-wrap: pretty;
+}
+
+/* Titres : Schibsted Grotesk 600, jamais en capitales, lignes équilibrées */
+h1, h2, h3, .titre-hero, .titre-1, .titre-2, .titre-3 {
   font-family: var(--font-display);
   font-weight: 600;
   color: var(--encre);
   text-wrap: balance;
 }
 
-h1 { font-size: 40px; line-height: 46px; letter-spacing: -0.015em; }
-h2 { font-size: 28px; line-height: 34px; letter-spacing: -0.01em; }
-h3 { font-size: 20px; line-height: 28px; letter-spacing: -0.005em; }
+h1, .titre-1 { font-size: clamp(36px, 26px + 2.6vw, 56px); line-height: 1.08; letter-spacing: -0.025em; }
+h2, .titre-2 { font-size: clamp(28px, 22px + 1.4vw, 40px); line-height: 1.12; letter-spacing: -0.02em; }
+h3, .titre-3 { font-size: 20px; line-height: 28px; letter-spacing: -0.005em; }
 
 h4, h5, h6 {
   font-family: var(--font-sans);
@@ -266,10 +329,6 @@ h4, h5, h6 {
   font-size: 16px;
   line-height: 26px;
   color: var(--encre);
-}
-
-@media (max-width: 639px) {
-  h1 { font-size: 32px; line-height: 38px; }
 }
 
 /* Paragraphe de lecture limité à largeur-texte (68 caractères) ; classe à poser sur les
@@ -282,18 +341,49 @@ h4, h5, h6 {
 a {
   color: var(--accent);
   text-decoration: none;
-  transition: color var(--duree-rapide), background-color var(--duree-rapide), border-color var(--duree-rapide);
+  transition: color var(--duree-eclair), background-color var(--duree-eclair), border-color var(--duree-eclair), text-decoration-color var(--duree-courte);
 }
 
 a:hover {
   color: var(--accent-fort);
 }
 
-/* Lien dans un paragraphe : souligné pour ne pas reposer sur la seule couleur */
-p a,
-.lien {
+/* Lien dans un paragraphe : souligné pour ne pas reposer sur la seule couleur ;
+   le trait prend la couleur du violet au survol */
+p a {
   text-decoration: underline;
+  text-decoration-thickness: 1px;
   text-underline-offset: 3px;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+
+  &:hover {
+    text-decoration-color: var(--violet);
+    text-decoration-thickness: 2px;
+  }
+}
+
+/* Lien seul sur sa ligne (pied de page, réseaux) : soulignement qui se dessine de gauche à droite */
+.lien-anime {
+  position: relative;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: -2px;
+    block-size: 2px;
+    border-radius: 2px;
+    background: var(--degrade-marque);
+    scale: 0 1;
+    transform-origin: right;
+    transition: scale var(--duree-moyenne) var(--courbe-sortie);
+  }
+
+  &:hover::after,
+  &:focus-visible::after {
+    scale: 1 1;
+    transform-origin: left;
+  }
 }
 
 code, kbd, samp, pre {
@@ -303,7 +393,7 @@ code, kbd, samp, pre {
 /* Focus clavier : anneau plein accent, au moins 3:1 sur fond, surface et creux */
 :focus-visible {
   outline: 2px solid var(--accent);
-  outline-offset: 2px;
+  outline-offset: 3px;
 }
 
 ::selection {
@@ -338,25 +428,57 @@ code, kbd, samp, pre {
 }
 
 /* ==========================================================================
-   4. TYPOGRAPHIE (classes de l'échelle de la charte)
+   5. TYPOGRAPHIE
    ========================================================================== */
 
-.titre-hero, .titre-1, .titre-2, .titre-3 {
-  font-family: var(--font-display);
-  font-weight: 600;
-  color: var(--encre);
-  text-wrap: balance;
+/* Une seule fois, sur l'accueil : très grand, fluide, en texte dégradé */
+.titre-hero {
+  font-size: clamp(44px, 24px + 5.4vw, 92px);
+  line-height: 0.98;
+  letter-spacing: -0.04em;
 }
 
-/* Une seule fois, sur l'accueil */
-.titre-hero { font-size: 56px; line-height: 60px; letter-spacing: -0.02em; }
-.titre-1 { font-size: 40px; line-height: 46px; letter-spacing: -0.015em; }
-.titre-2 { font-size: 28px; line-height: 34px; letter-spacing: -0.01em; }
-.titre-3 { font-size: 20px; line-height: 28px; letter-spacing: -0.005em; }
+/* Texte dégradé : la couleur pleine reste en repli (navigateur sans background-clip: text,
+   mode de contraste forcé) ; chaque teinte du dégradé dépasse 5:1 sur le fond */
+.texte-degrade {
+  color: var(--encre);
 
-@media (max-width: 639px) {
-  .titre-hero { font-size: 40px; line-height: 44px; }
-  .titre-1 { font-size: 32px; line-height: 38px; }
+  @supports ((background-clip: text) or (-webkit-background-clip: text)) {
+    background-image: var(--degrade-texte);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    /* Les jambages dépassent la boîte de ligne : un peu de marge pour qu'ils restent peints */
+    padding-block-end: 0.08em;
+    margin-block-end: -0.08em;
+  }
+
+  @media (forced-colors: active) {
+    -webkit-text-fill-color: currentColor;
+    background: none;
+  }
+}
+
+/* Sur-titre mono en accent, précédé d'un trait en dégradé (décoratif : aria-hidden dans les gabarits) */
+.surtitre {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+
+  &::before {
+    content: "";
+    inline-size: 24px;
+    block-size: 2px;
+    border-radius: 2px;
+    background: var(--degrade-marque);
+  }
 }
 
 .texte-intro {
@@ -408,16 +530,21 @@ code, kbd, samp, pre {
 }
 
 /* ==========================================================================
-   5. BOUTONS
-   .bouton seul = secondaire ; un seul .bouton-principal par écran
+   6. BOUTONS
+   .bouton seul = secondaire ; un seul .bouton-principal par écran.
+   Le calque ::before porte le remplissage (secondaire) ou le reflet (principal) ;
+   --magnetique-x/y sont posées par la directive appMagnetique.
    ========================================================================== */
 
 .bouton {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
-  padding: 10px var(--space-4);
+  padding: 10px 18px;
   font-family: var(--font-sans);
   font-size: 15px;
   line-height: 20px;
@@ -429,29 +556,81 @@ code, kbd, samp, pre {
   cursor: pointer;
   text-decoration: none;
   white-space: nowrap;
-  transition: background-color var(--duree-rapide), border-color var(--duree-rapide), color var(--duree-rapide);
+  translate: var(--magnetique-x, 0) var(--magnetique-y, 0);
+  transition:
+    color var(--duree-eclair),
+    background-color var(--duree-eclair),
+    border-color var(--duree-courte),
+    box-shadow var(--duree-moyenne) var(--courbe-standard),
+    translate var(--duree-moyenne) var(--courbe-ressort),
+    scale var(--duree-courte) var(--courbe-ressort);
+
+  /* Remplissage animé, de gauche à droite */
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--accent-doux);
+    scale: 0 1;
+    transform-origin: left;
+    transition: scale var(--duree-moyenne) var(--courbe-sortie), translate var(--duree-longue) var(--courbe-sortie);
+  }
 
   &:hover {
     color: var(--encre);
-    background: var(--creux);
-    border-color: var(--encre-3);
+    border-color: var(--accent);
+
+    &::before {
+      scale: 1 1;
+    }
   }
 
-  app-icone svg {
-    width: 18px;
-    height: 18px;
+  app-icone {
+    transition: translate var(--duree-moyenne) var(--courbe-ressort), rotate var(--duree-moyenne) var(--courbe-ressort), scale var(--duree-moyenne) var(--courbe-ressort);
+
+    svg {
+      width: 18px;
+      height: 18px;
+    }
+  }
+
+  /* Pression, et icônes qui glissent au survol dans le sens de l'action */
+  @media (prefers-reduced-motion: no-preference) {
+    &:active {
+      scale: 0.97;
+    }
+
+    &:hover app-icone[nom="arrow-right"] { translate: 4px 0; }
+    &:hover app-icone:is([nom="external-link"], [nom="send"]) { translate: 2px -2px; }
+    &:hover app-icone:is([nom="file-down"], [nom="chevron-down"]) { translate: 0 2px; }
+    &:hover app-icone[nom="chevron-up"] { translate: 0 -2px; }
+    &:hover app-icone:is([nom="github"], [nom="linkedin"], [nom="whatsapp"], [nom="logo-x"], [nom="mail"]) { scale: 1.15; rotate: -6deg; }
   }
 }
 
+/* Principal : dégradé de marque (texte blanc à plus de 7:1 en clair, texte sombre à plus de 7:1 en sombre),
+   reflet qui balaie le bouton au survol et lueur colorée */
 .bouton-principal {
   color: var(--sur-accent);
-  background: var(--accent);
-  border-color: var(--accent);
+  background: var(--degrade-bouton);
+  border-color: transparent;
+  box-shadow: var(--ombre-2);
+
+  &::before {
+    background: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / 0.2) 50%, transparent 70%);
+    scale: 1 1;
+    translate: -110% 0;
+  }
 
   &:hover {
     color: var(--sur-accent);
-    background: var(--accent-fort);
-    border-color: var(--accent-fort);
+    border-color: transparent;
+    box-shadow: var(--ombre-lueur);
+
+    &::before {
+      translate: 110% 0;
+    }
   }
 }
 
@@ -460,16 +639,29 @@ code, kbd, samp, pre {
   color: var(--encre);
 }
 
+/* Lien d'action : pas de cadre, soulignement qui se dessine au survol */
 .bouton-lien {
   color: var(--accent);
   background: transparent;
   border-color: transparent;
   padding-inline: var(--space-2);
 
+  &::before {
+    inset: auto var(--space-2) 7px;
+    block-size: 2px;
+    border-radius: 2px;
+    background: currentColor;
+    transform-origin: right;
+  }
+
   &:hover {
     color: var(--accent-fort);
-    background: var(--accent-doux);
+    background: transparent;
     border-color: transparent;
+
+    &::before {
+      transform-origin: left;
+    }
   }
 }
 
@@ -477,16 +669,25 @@ code, kbd, samp, pre {
 .bouton[aria-disabled="true"] {
   opacity: 0.5;
   cursor: not-allowed;
+
+  &::before {
+    content: none;
+  }
 }
 
 /* ==========================================================================
-   6. CHAMPS DE SAISIE
-   Libellé visible au-dessus ; erreur reliée au champ par aria-describedby
+   7. CHAMPS DE SAISIE
+   Libellé visible au-dessus ; erreur reliée au champ par aria-describedby.
+   Au focus, un halo accent s'ouvre autour du champ et le libellé prend l'accent.
    ========================================================================== */
 
 .champ {
   display: grid;
   gap: var(--space-2);
+
+  &:has(.champ-saisie:focus) .champ-libelle {
+    color: var(--accent);
+  }
 }
 
 .champ-libelle {
@@ -494,6 +695,7 @@ code, kbd, samp, pre {
   line-height: 20px;
   font-weight: 600;
   color: var(--encre);
+  transition: color var(--duree-courte);
 }
 
 .champ-saisie {
@@ -506,11 +708,21 @@ code, kbd, samp, pre {
   background: var(--surface);
   border: 1px solid var(--bord);
   border-radius: var(--radius-md);
-  transition: border-color var(--duree-rapide);
+  box-shadow: var(--ombre-1), 0 0 0 0 transparent;
+  transition: border-color var(--duree-courte), box-shadow var(--duree-moyenne) var(--courbe-sortie);
 
   &::placeholder {
     color: var(--encre-3);
     opacity: 1;
+  }
+
+  &:hover {
+    border-color: var(--encre-3);
+  }
+
+  &:focus {
+    border-color: var(--accent);
+    box-shadow: var(--ombre-1), 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent);
   }
 
   &:disabled {
@@ -536,19 +748,18 @@ textarea.champ-saisie {
   color: var(--danger);
 }
 
-.champ-erreur .champ-saisie,
 .champ-saisie[aria-invalid="true"] {
   border-color: var(--danger);
 }
 
 /* ==========================================================================
-   7. ÉTIQUETTES (technologie, catégorie, statut)
+   8. ÉTIQUETTES (technologie, catégorie, statut)
    ========================================================================== */
 
 .etiquette {
   display: inline-flex;
   align-items: center;
-  padding: 2px var(--space-2);
+  padding: 2px 10px;
   font-family: var(--font-mono);
   font-size: 13px;
   line-height: 20px;
@@ -556,7 +767,7 @@ textarea.champ-saisie {
   color: var(--encre-2);
   background: var(--surface);
   border: 1px solid var(--ligne);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-rond);
 }
 
 .etiquette-accent {
@@ -565,13 +776,7 @@ textarea.champ-saisie {
   border-color: transparent;
 }
 
-.etiquette-ocre {
-  color: var(--ocre);
-  background: var(--ocre-doux);
-  border-color: transparent;
-}
-
-/* Réservée au statut « Disponible », avec son point */
+/* Réservée au statut « Disponible », avec son point qui émet trois ondes */
 .etiquette-succes {
   color: var(--succes);
   background: var(--succes-doux);
@@ -585,11 +790,23 @@ textarea.champ-saisie {
     margin-right: 6px;
     border-radius: 50%;
     background: currentColor;
+    box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 50%, transparent);
+
+    @media (prefers-reduced-motion: no-preference) {
+      animation: onde 1.8s var(--courbe-sortie) 1s 2;
+    }
   }
 }
 
+@keyframes onde {
+  to { box-shadow: 0 0 0 7px transparent; }
+}
+
 /* ==========================================================================
-   8. CARTE : bordure ligne, radius-lg, aucune ombre
+   9. CARTES
+   .carte : surface élevée. .carte-vivante (site public) : bordure en dégradé conique qui tourne,
+   lueur et soulèvement au survol ; --inclinaison-x/y sont posées par la directive appInclinaison.
+   La transformation n'existe qu'au survol (pas de calque composité permanent par carte).
    ========================================================================== */
 
 .carte {
@@ -597,16 +814,74 @@ textarea.champ-saisie {
   background: var(--surface);
   border: 1px solid var(--ligne);
   border-radius: var(--radius-lg);
-  transition: border-color var(--duree-rapide);
+  box-shadow: var(--ombre-1);
+  transition: border-color var(--duree-courte), box-shadow var(--duree-moyenne) var(--courbe-standard);
 }
 
-/* Survol : la bordure se renforce, sans déplacement */
-.carte-interactive:hover {
-  border-color: var(--bord);
+.carte-vivante {
+  position: relative;
+  transition:
+    border-color var(--duree-courte),
+    box-shadow var(--duree-moyenne) var(--courbe-standard),
+    transform var(--duree-moyenne) var(--courbe-sortie);
+
+  /* Anneau en dégradé : seule la bordure est visible (masque qui retire la boîte de contenu) */
+  &::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    padding: 1.5px;
+    border-radius: inherit;
+    /* Écrit ici et non dans un jeton : --angle-bordure doit être lu sur la carte, où il est animé */
+    background: conic-gradient(from var(--angle-bordure), var(--accent), var(--violet), var(--cyan), var(--accent));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--duree-moyenne) var(--courbe-standard);
+  }
+
+  /* Focus clavier sur un lien de la carte : même anneau, sans mouvement */
+  &:has(:focus-visible) {
+    border-color: transparent;
+    box-shadow: var(--ombre-lueur);
+
+    &::after {
+      opacity: 1;
+    }
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      border-color: transparent;
+      box-shadow: var(--ombre-lueur);
+
+      &::after {
+        opacity: 1;
+      }
+    }
+  }
+
+  /* Soulèvement, inclinaison et un seul tour de l'anneau (l'angle animé repeint la carte : pas en boucle) */
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    &:hover {
+      transform: perspective(1000px) translateY(-6px) rotateX(var(--inclinaison-x, 0deg)) rotateY(var(--inclinaison-y, 0deg));
+      transition-duration: var(--duree-courte), var(--duree-moyenne), 180ms;
+
+      &::after {
+        animation: rotation-bordure 1.2s var(--courbe-sortie);
+      }
+    }
+  }
+}
+
+@keyframes rotation-bordure {
+  to { --angle-bordure: 360deg; }
 }
 
 /* ==========================================================================
-   9. GABARITS DES PAGES PUBLIQUES
+   10. GABARITS DES PAGES PUBLIQUES
    Communs à l'accueil, Projets, Compétences, Parcours et Contact (le <main>
    est déjà un .container : les bandes pleine largeur sortent de ses marges)
    ========================================================================== */
@@ -620,11 +895,12 @@ textarea.champ-saisie {
   }
 }
 
-/* Bande « creux » pleine largeur ; le contenu reste aligné sur le conteneur */
+/* Bande pleine largeur en léger dégradé ; le contenu reste aligné sur le conteneur */
 .section-creux {
   margin-inline: calc(50% - 50vw);
   padding-inline: calc(50vw - 50%);
-  background: var(--creux);
+  background: var(--degrade-bande);
+  box-shadow: inset 0 1px 0 var(--ligne), inset 0 -1px 0 var(--ligne);
 }
 
 /* Dernière bande d'une page : elle rejoint le pied de page (qui a sa propre marge haute) */
@@ -636,15 +912,30 @@ textarea.champ-saisie {
   }
 }
 
-/* En-tête de page : titre-1 et chapeau alignés à gauche, space-8 avant le contenu */
+/* En-tête de page : sur-titre, titre-1 et chapeau alignés à gauche, space-12 avant le contenu.
+   Entrée en cascade, en translation seule : le titre et le chapeau sont candidats au LCP. */
 .entete-page {
   display: grid;
-  gap: var(--space-3);
+  justify-items: start;
+  gap: var(--space-4);
   padding-top: var(--space-12);
-  margin-bottom: var(--space-8);
+  margin-bottom: var(--space-12);
 
   @media (max-width: 639px) {
     padding-top: var(--space-8);
+    margin-bottom: var(--space-8);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    > * {
+      animation: entree-lcp var(--duree-longue) var(--courbe-sortie) backwards;
+    }
+
+    @for $i from 2 through 4 {
+      > :nth-child(#{$i}) {
+        animation-delay: #{($i - 1) * 90}ms;
+      }
+    }
   }
 }
 
@@ -652,13 +943,20 @@ textarea.champ-saisie {
 .section-entete {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: flex-end;
   justify-content: space-between;
   gap: var(--space-2) var(--space-6);
   margin-bottom: var(--space-8);
 }
 
-/* Onglets de filtre : actif en accent sur accent-doux (aria-pressed) */
+/* Sur-titre et titre de section empilés */
+.titre-groupe {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+}
+
+/* Onglets de filtre en pastilles : actif en dégradé de marque (aria-pressed) */
 .onglets {
   display: flex;
   flex-wrap: wrap;
@@ -666,27 +964,34 @@ textarea.champ-saisie {
 }
 
 .onglet {
-  padding: 6px var(--space-3);
+  padding: 6px 14px;
   font-family: var(--font-sans);
   font-size: 15px;
   line-height: 24px;
   color: var(--encre-2);
   background: var(--surface);
   border: 1px solid var(--ligne);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-rond);
   cursor: pointer;
-  transition: color var(--duree-rapide), background-color var(--duree-rapide), border-color var(--duree-rapide);
+  transition: color var(--duree-eclair), border-color var(--duree-courte), box-shadow var(--duree-moyenne) var(--courbe-standard), scale var(--duree-courte) var(--courbe-ressort);
 
   &:hover {
     color: var(--encre);
-    border-color: var(--bord);
+    border-color: var(--accent);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    &:active {
+      scale: 0.96;
+    }
   }
 
   &[aria-pressed="true"] {
     font-weight: 600;
-    color: var(--accent);
-    background: var(--accent-doux);
+    color: var(--sur-accent);
+    background: var(--degrade-bouton);
     border-color: transparent;
+    box-shadow: var(--ombre-2);
   }
 }
 
@@ -731,9 +1036,8 @@ textarea.champ-saisie {
 }
 
 /* Squelettes : place réservée pendant le chargement des données, pour que leur arrivée ne décale
-   pas la page. Aplats fixes aux couleurs de la charte, sans animation : rien ne clignote, que les
-   mouvements soient réduits ou non (un éventuel effet devra rester sous prefers-reduced-motion:
-   no-preference). Toujours dans un parent aria-hidden="true", l'annonce passe par role="status". */
+   pas la page. Toujours dans un parent aria-hidden="true", l'annonce passe par role="status".
+   Pulsation lente de l'opacité, seulement si les mouvements ne sont pas réduits. */
 .squelette {
   display: block;
   background: var(--creux);
@@ -755,7 +1059,18 @@ textarea.champ-saisie {
   }
 }
 
-/* Sur une bande « creux », le squelette prend la couleur des filets pour rester visible */
+@media (prefers-reduced-motion: no-preference) {
+  .squelette,
+  .squelette-ligne::before {
+    animation: pulsation 1.4s var(--courbe-douce) infinite alternate;
+  }
+}
+
+@keyframes pulsation {
+  to { opacity: 0.55; }
+}
+
+/* Sur une bande en dégradé, le squelette prend la couleur des filets pour rester visible */
 .section-creux .squelette,
 .section-creux .squelette-ligne::before {
   background: var(--ligne);
@@ -768,13 +1083,10 @@ textarea.champ-saisie {
   gap: var(--space-3);
   padding: var(--space-12) var(--space-6);
   text-align: center;
-  border: 1px solid var(--ligne);
+  background: var(--surface);
+  border: 1px dashed var(--bord);
   border-radius: var(--radius-lg);
 }
-
-/* ==========================================================================
-   10. BANDEAU D'ÉTAT ET APPARITION
-   ========================================================================== */
 
 /* Bandeau discret : contenu indisponible ou affiché hors ligne (données de repli).
    Neutre : l'ocre reste réservé aux graphiques et aux chiffres clés */
@@ -789,6 +1101,7 @@ textarea.champ-saisie {
   background: var(--creux);
   border: 1px solid var(--bord);
   border-radius: var(--radius-md);
+  margin-bottom: var(--space-8);
 
   app-icone {
     color: var(--encre-2);
@@ -803,14 +1116,102 @@ textarea.champ-saisie {
   }
 }
 
-/* Ouverture des modales et des notifications : opacité et 8px de translation au plus */
+/* ==========================================================================
+   11. ANIMATIONS
+   ========================================================================== */
+
+/* Ouverture des modales et des notifications : opacité et 8px de translation */
 @keyframes apparition {
   from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Entrée d'un élément candidat au LCP (titres, présentation) : translation seule. Mesuré dans Chrome :
+   avec un fondu, même depuis une opacité de 0,1, le LCP n'est enregistré qu'à la fin de l'animation. */
+@keyframes entree-lcp {
+  from { transform: translateY(28px); }
+}
+
+/* Entrée des autres éléments */
+@keyframes entree {
+  from { opacity: 0; transform: translateY(24px); }
+}
+
+@keyframes fondu {
+  from { opacity: 0; }
+}
+
+/* Modale du site public : échelle et fondu, avec un léger ressort */
+@keyframes entree-modale {
+  from { opacity: 0; transform: translateY(16px) scale(0.94); }
+}
+
+/* Révélation au défilement (directive appApparition) : translation, fondu et léger flou.
+   L'état caché n'existe que si le JavaScript tourne (classe « js » posée par index.html) et
+   que les mouvements ne sont pas réduits : sans cela le contenu reste visible.
+   Listes dont un élément peut être candidat au LCP (première image des projets, frise) :
+   --apparition-depart: 1 et --apparition-flou: 0px, soit une translation seule (voir entree-lcp). */
+@keyframes revelation {
+  from { opacity: var(--apparition-depart, 0); translate: 0 32px; filter: blur(var(--apparition-flou, 8px)); }
+}
+
+/* Sans flou sur mobile : le filtre coûte cher à peindre */
+@media (max-width: 767px) {
+  :root {
+    --apparition-flou: 0px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html.js .apparition-cible:not(.apparu) {
+    opacity: var(--apparition-depart, 0);
+    translate: 0 32px;
+  }
+
+  html.js .apparition-cible.apparu {
+    animation: revelation var(--duree-longue) var(--courbe-sortie) backwards;
+    animation-delay: calc(var(--i, 0) * 80ms);
+  }
+}
+
+@media print {
+  html.js .apparition-cible {
+    opacity: 1 !important;
+    animation: none !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Transitions entre les pages (API View Transitions, activée par le routeur).
+   La barre de navigation garde sa place (nommée dans son composant) ; la page sortante
+   s'efface vers le haut, la page entrante monte en fondu. Pas d'animation vers ou depuis
+   l'administration (classe posée par le routeur) ni si les mouvements sont réduits.
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(root) {
+    animation: page-sortie var(--duree-courte) var(--courbe-entree) both;
+  }
+
+  ::view-transition-new(root) {
+    animation: page-entree var(--duree-moyenne) var(--courbe-sortie) both;
+  }
+}
+
+@keyframes page-sortie {
+  to { opacity: 0; transform: translateY(-12px); }
+}
+
+@keyframes page-entree {
+  from { opacity: 0; transform: translateY(20px); }
+}
+
+html.sans-transition::view-transition-group(*),
+html.sans-transition::view-transition-old(*),
+html.sans-transition::view-transition-new(*) {
+  animation: none !important;
 }
 
 /* ==========================================================================
-   11. ACCESSIBILITÉ : MOUVEMENTS RÉDUITS
+   12. ACCESSIBILITÉ : MOUVEMENTS RÉDUITS
    ========================================================================== */
 
 @media (prefers-reduced-motion: reduce) {
@@ -822,11 +1223,12 @@ textarea.champ-saisie {
     transition-delay: 0s !important;
     scroll-behavior: auto !important;
   }
-}
 
-/* La barre de navigation collante mesure environ 65px : les ancres et le focus s'arrêtent dessous */
-html {
-  scroll-padding-top: 80px;
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
 }
 
 /* Modale ouverte : le défilement est bloqué sur <html>, qui porte le débordement du viewport
@@ -841,7 +1243,13 @@ html.defilement-bloque {
 }
 
 /* ==========================================================================
-   12. ADMINISTRATION
+   13. BARRE DE NAVIGATION, DÉCOR ANIMÉ ET BANDEAU DÉFILANT (site public)
+   ========================================================================== */
+@include meta.load-css('styles/navigation');
+@include meta.load-css('styles/decor');
+
+/* ==========================================================================
+   14. ADMINISTRATION
    Classes communes du back-office (préfixe admin-), chargées en dernier pour
    passer après les classes de la charte (.bouton, .champ-saisie...)
    ========================================================================== */

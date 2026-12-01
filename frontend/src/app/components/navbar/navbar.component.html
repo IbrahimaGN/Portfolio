@@ -1,4 +1,7 @@
 <header class="barre">
+  <!-- Progression de la lecture : décorative, animée par le défilement (CSS) là où c'est possible -->
+  <div class="progression-lecture" aria-hidden="true"></div>
+
   <nav class="container barre-interieur" aria-label="Navigation principale">
     <!-- Le nom tient lieu de logo et renvoie à l'accueil -->
     <a
@@ -8,17 +11,23 @@
       [routerLinkActiveOptions]="{ exact: true }"
       ariaCurrentWhenActive="page"
       (click)="surClicLien('/')"
-    >Ibrahima GNINGUE</a>
+    ><span class="barre-monogramme" aria-hidden="true">IG</span><span class="barre-nom-texte">Ibrahima GNINGUE</span></a>
 
     <div class="barre-actions">
       <button
         type="button"
         class="barre-bouton barre-theme"
+        [class.anime]="themeBascule"
         (click)="basculerTheme()"
         aria-label="Thème sombre"
         [attr.aria-pressed]="isDark"
       >
-        <app-icone [nom]="isDark ? 'sun' : 'moon'"></app-icone>
+        <!-- Une icône recréée à chaque bascule : son entrée (rotation) rejoue à chaque fois -->
+        @if (isDark) {
+          <app-icone nom="sun" class="icone-theme"></app-icone>
+        } @else {
+          <app-icone nom="moon" class="icone-theme"></app-icone>
+        }
       </button>
 
       <button
@@ -37,13 +46,13 @@
            eux-mêmes : NavigationEnd s'en charge et place le focus sur le contenu -->
       <ul id="menu-principal" class="barre-liens" [class.ouvert]="menuOuvert">
         @for (lien of liens; track lien.chemin) {
-          <li>
+          <li [style.--i]="$index">
             <a
               [routerLink]="lien.chemin"
               routerLinkActive
               ariaCurrentWhenActive="page"
               (click)="surClicLien(lien.chemin)"
-            >{{ lien.libelle }}</a>
+            >{{ lien.libelle }}<span class="barre-indicateur" aria-hidden="true"></span></a>
           </li>
         }
       </ul>

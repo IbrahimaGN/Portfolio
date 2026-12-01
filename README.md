@@ -106,18 +106,19 @@ Portfolio professionnel moderne développé en **Angular 22** (frontend) et **No
 
 ## 🎨 Design et accessibilité
 
-Charte graphique sobre, sans effets décoratifs : un seul accent cobalt, l'ocre réservé aux chiffres clés, des bordures plutôt que des ombres, ni dégradé ni effet de verre.
+Look expressif sur le site public : accent cobalt complété par un violet et un cyan, dégradés de marque (titre d'accueil, boutons principaux), lueurs de fond, barre de navigation en verre dépoli une fois la page défilée, cartes en relief. L'administration reprend les mêmes couleurs mais reste sobre (pas d'effets ni d'animations décoratives).
 
 | Élément | Choix |
 |---|---|
 | **Polices** | Schibsted Grotesk (titres), IBM Plex Sans (texte), IBM Plex Mono (données, dates) |
 | **Thèmes** | Clair et sombre, mêmes jetons de couleur (`--fond`, `--surface`, `--encre`, `--accent`…) redéfinis sous `html.dark` ; un script dans `index.html` applique le thème avant le démarrage d'Angular (pas de flash) |
 | **Icônes** | SVG intégrés via le composant `app-icone` ([Lucide](https://lucide.dev), licence ISC, et [Simple Icons](https://simpleicons.org), CC0), sans police d'icônes |
-| **Espacements** | Grille de 4 px, rayons de 4, 6 et 10 px |
+| **Espacements** | Grille de 4 px, rayons de 6 à 24 px |
+| **Animations** | Révélation en cascade au défilement, compteurs, parallaxe de l'en-tête, inclinaison et effet magnétique au survol (souris uniquement), bandeau de technologies avec bouton pause, transitions entre pages (View Transitions), barre de progression de lecture. Directives dans `src/app/shared/animations/`, uniquement `transform`/`opacity` (pas de décalage de mise en page) |
 
 **Responsive** : menu repliable sous 768 px (site public et administration), grilles fluides, tableaux de l'administration présentés en fiches dans les conteneurs étroits (requêtes de conteneur), messagerie en deux colonnes à partir de 1024 px.
 
-**Accessibilité** : navigation complète au clavier (focus visible, focus déplacé vers le contenu après une navigation depuis le menu mobile, fenêtres modales qui gardent le focus et le rendent à la fermeture), libellés reliés à chaque champ et erreurs annoncées sous le champ, contrastes d'au moins 4,5:1 dans les deux thèmes, animations désactivées si le système demande moins de mouvement.
+**Accessibilité** : navigation complète au clavier (focus visible, focus déplacé vers le contenu après une navigation depuis le menu mobile, fenêtres modales qui gardent le focus et le rendent à la fermeture), libellés reliés à chaque champ et erreurs annoncées sous le champ, contrastes d'au moins 4,5:1 dans les deux thèmes (mesurés sur le rendu réel, lueurs comprises), toutes les animations désactivées si le système demande moins de mouvement, contenu visible sans JavaScript, aucun mouvement de plus de 5 s sans moyen de l'arrêter.
 
 ---
 

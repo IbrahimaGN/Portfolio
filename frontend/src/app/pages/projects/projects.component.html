@@ -1,4 +1,5 @@
 <header class="entete-page">
+  <span class="surtitre" aria-hidden="true">Réalisations</span>
   <!-- tabindex="-1" : reçoit le focus si le projet ouvert dans la modale n'est plus publié -->
   <h1 class="titre-1" #titrePage tabindex="-1">Projets</h1>
   <p class="texte-intro">Mes projets en business intelligence, en data et en développement web et mobile, avec les outils utilisés pour chacun.</p>
@@ -75,7 +76,8 @@
   <h2 class="visuellement-masque">Liste des projets</h2>
   <p class="compteur meta" aria-live="polite">{{ visibleProjects.length }} sur {{ filteredProjects.length }} {{ filteredProjects.length > 1 ? 'projets affichés' : 'projet affiché' }}</p>
 
-  <ul class="grille-cartes">
+  <!-- Cartes révélées en cascade, en translation seule (la première image est candidate au LCP) -->
+  <ul class="grille-cartes grille-projets" appApparition="enfants">
     <!-- Première rangée (trois colonnes sur grand écran) : images chargées tout de suite ;
          priorité réseau haute pour la première seulement, candidate au LCP -->
     @for (project of visibleProjects; track project.id ?? project.slug) {

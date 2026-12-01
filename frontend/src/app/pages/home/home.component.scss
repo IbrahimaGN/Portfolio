@@ -1,25 +1,25 @@
-/* Accueil : ouverture à la hauteur du contenu, puis bandes alternées fond / creux */
+/* Accueil : ouverture expressive (décor animé, titre dégradé, entrée en cascade, parallaxe),
+   bande de chiffres animés, puis sections alternées. Mouvements seulement sous no-preference.
+   Le décor (formes, trame, parallaxe) et le bandeau défilant sont dans styles/_decor.scss. */
 
 .ouverture {
-  padding-block: var(--space-12) var(--space-16);
+  position: relative;
+  isolation: isolate;
+  padding-block: var(--space-16) var(--space-24);
 
   @media (max-width: 639px) {
-    padding-block: var(--space-8) var(--space-12);
+    padding-block: var(--space-8) var(--space-16);
   }
-}
-
-.bandeau {
-  margin-bottom: var(--space-8);
 }
 
 .ouverture-grille {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 320px;
+  grid-template-columns: minmax(0, 1fr) 332px;
   align-items: center;
   gap: var(--space-12);
 
   @media (max-width: 1023px) {
-    grid-template-columns: minmax(0, 1fr) 240px;
+    grid-template-columns: minmax(0, 1fr) 252px;
     gap: var(--space-8);
   }
 
@@ -44,8 +44,9 @@
 }
 
 .metier {
-  font-size: 20px;
-  line-height: 28px;
+  font-family: var(--font-display);
+  font-size: clamp(20px, 16px + 1vw, 26px);
+  line-height: 1.25;
   font-weight: 600;
   color: var(--encre-2);
 }
@@ -77,18 +78,30 @@
   gap: var(--space-1);
 }
 
+/* Photo dans un cadre en dégradé, légèrement penché, avec une lueur */
+.photo-cadre {
+  padding: 6px;
+  background: var(--degrade-marque);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--ombre-lueur);
+  rotate: 2deg;
+
+  @media (max-width: 767px) {
+    inline-size: 212px;
+  }
+
+  @media (min-width: 768px) {
+    --parallaxe: 48px;
+  }
+}
+
 .photo {
   width: 100%;
   height: auto; /* l'attribut height="320" sert à réserver la place, pas à fixer la taille */
   aspect-ratio: 1;
   object-fit: cover;
   background: var(--creux);
-  border: 1px solid var(--ligne);
-  border-radius: var(--radius-lg);
-
-  @media (max-width: 767px) {
-    width: 200px;
-  }
+  border-radius: calc(var(--radius-xl) - 6px);
 }
 
 .photo-repli {
@@ -106,44 +119,80 @@
   }
 }
 
-/* Sans bande de chiffres (API injoignable), la section suivante ne double pas l'espace */
-.ouverture + .section {
-  padding-top: 0;
+/* Entrée en cascade de l'ouverture (décor animé et parallaxe : styles/_decor.scss).
+   Titre, présentation et photo (candidats au LCP) entrent sans fondu, en transformation seule. */
+@media (prefers-reduced-motion: no-preference) {
+  .ouverture-texte > * {
+    animation: entree var(--duree-longue) var(--courbe-sortie) backwards;
+    animation-delay: calc(100ms + var(--i, 0) * 90ms);
+  }
+
+  /* Même spécificité que la règle précédente (l'encapsulation ajoute un attribut par sélecteur simple) */
+  .ouverture-texte > .titre-hero,
+  .ouverture-texte > .bio {
+    animation-name: entree-lcp;
+  }
+
+  .photo {
+    animation: entree-photo 1s var(--courbe-sortie) 300ms backwards;
+  }
 }
 
-/* Bande des chiffres réels */
+@keyframes entree-photo {
+  from { transform: scale(0.9) rotate(-4deg); }
+}
+
+/* Bande des chiffres réels : trois cartes côte à côte, à toutes les largeurs */
 .chiffres {
   padding-block: var(--space-12);
 }
 
 .chiffres-liste {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-8) var(--space-16);
+  display: grid;
+  /* Trois colonnes dès qu'elles tiennent (140px chacune), sinon 2 + 1 : les libellés ne débordent pas */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
+  gap: clamp(var(--space-2), 2vw, var(--space-6));
 }
 
 .chiffres-element {
   display: flex;
   flex-direction: column-reverse;
+  justify-content: flex-end;
   gap: var(--space-1);
+  padding: clamp(var(--space-3), 3vw, var(--space-6));
 }
 
-/* Squelette de la bande : hauteurs du libellé (16px) et du chiffre (36px) */
+.chiffres .chiffre {
+  font-size: clamp(36px, 28px + 2vw, 52px);
+  line-height: 56px;
+}
+
+/* Compteur : largeur des chiffres finaux réservée (min-inline-size en ch, posée par le gabarit) */
+.chiffre-compteur {
+  display: inline-block;
+}
+
+/* Squelette de la bande : hauteurs du libellé (16px) et du chiffre (56px) */
 .chiffres-squelette-libelle {
-  width: 96px;
+  width: min(96px, 100%);
   height: 16px;
 }
 
 .chiffres-squelette-valeur {
   width: 48px;
-  height: 36px;
+  height: 56px;
 }
 
-/* Compétences principales : liste compacte en trois colonnes */
+/* Technologies des projets (bandeau défilant : styles/_decor.scss) */
+.defilant {
+  margin-top: var(--space-12);
+}
+
+/* Compétences principales : tuiles en trois colonnes */
 .competences {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  column-gap: var(--space-6);
+  gap: var(--space-3);
   list-style: none;
 
   @media (max-width: 1023px) {
@@ -158,8 +207,11 @@
 .competence {
   display: grid;
   gap: var(--space-1);
-  padding-block: var(--space-3);
-  border-top: 1px solid var(--ligne);
+  padding: var(--space-3) var(--space-4);
+  background: var(--surface);
+  border: 1px solid var(--ligne);
+  border-radius: var(--radius-md);
+  box-shadow: var(--ombre-1);
 }
 
 .competence-nom {
@@ -177,14 +229,26 @@
   height: 20px;
 }
 
-/* Appel au contact : dernière section, le pied de page apporte l'espace du bas */
-.contact {
-  display: grid;
-  justify-items: start;
-  gap: var(--space-4);
+/* Appel au contact : carte large aux lueurs de marque ; le pied de page apporte l'espace du bas */
+.appel {
   padding-bottom: 0;
 }
 
-.bandeau-etat {
-  margin-bottom: var(--space-6);
+.appel-carte {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-4);
+  padding: clamp(var(--space-6), 5vw, var(--space-16));
+  background:
+    radial-gradient(70% 120% at 100% 0, color-mix(in srgb, var(--violet) var(--lueur-force), transparent), transparent),
+    radial-gradient(60% 100% at 0 100%, color-mix(in srgb, var(--cyan) var(--lueur-force), transparent), transparent),
+    var(--surface);
+  border: 1px solid var(--ligne);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--ombre-3);
+
+  .bouton {
+    margin-top: var(--space-2);
+  }
 }
+

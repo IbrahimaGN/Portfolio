@@ -30,7 +30,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
   `,
   styles: [`
     :host { display: block; height: 100%; }
-    /* Mêmes retrait, espacements et bordure que .carte-projet */
+    /* Mêmes retrait, espacements, bordure et ombre que .carte-projet */
     .carte-squelette {
       display: flex;
       flex-direction: column;
@@ -40,6 +40,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
       background: var(--surface);
       border: 1px solid var(--ligne);
       border-radius: var(--radius-lg);
+      box-shadow: var(--ombre-1);
     }
     .visuel {
       aspect-ratio: 16 / 10;

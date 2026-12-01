@@ -1,4 +1,4 @@
-import { Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ElementRef, HostListener, NgZone, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { ThemeService } from '../../services/theme.service';
@@ -26,12 +26,20 @@ export class NavbarComponent implements OnInit, OnDestroy {
 
   menuOuvert = false;
   isDark = false;
+  // Vrai après un premier clic sur le bouton de thème : l'icône ne tourne pas au chargement de la page
+  themeBascule = false;
 
   @ViewChild('boutonMenu') private boutonMenu?: ElementRef<HTMLButtonElement>;
 
   private abonnements = new Subscription();
+  private defilee = false;
 
-  constructor(public themeService: ThemeService, private router: Router) {}
+  constructor(
+    public themeService: ThemeService,
+    private router: Router,
+    private hote: ElementRef<HTMLElement>,
+    private zone: NgZone
+  ) {}
 
   ngOnInit(): void {
     this.abonnements.add(this.themeService.isDark$.subscribe(dark => this.isDark = dark));
@@ -42,11 +50,24 @@ export class NavbarComponent implements OnInit, OnDestroy {
         this.fermerMenuVersContenu();
       }
     }));
+    // Page défilée : barre compacte et ombrée. Écouteur passif, hors de la zone Angular (aucune
+    // détection de changements au défilement) ; la classe n'est touchée que si l'état change.
+    this.zone.runOutsideAngular(() => window.addEventListener('scroll', this.surDefilement, { passive: true }));
+    this.surDefilement();
   }
 
   ngOnDestroy(): void {
     this.abonnements.unsubscribe();
+    window.removeEventListener('scroll', this.surDefilement);
   }
+
+  private surDefilement = (): void => {
+    const defilee = window.scrollY > 8;
+    if (defilee !== this.defilee) {
+      this.defilee = defilee;
+      this.hote.nativeElement.classList.toggle('defilee', defilee);
+    }
+  };
 
   basculerMenu(): void {
     this.menuOuvert = !this.menuOuvert;
@@ -76,6 +97,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
   }
 
   basculerTheme(): void {
+    this.themeBascule = true;
     this.themeService.toggle();
   }
 }

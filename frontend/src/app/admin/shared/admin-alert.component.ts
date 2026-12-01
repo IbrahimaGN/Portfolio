@@ -40,7 +40,7 @@ import { AdminAlertService } from './admin-alert.service';
       border: 1px solid var(--ligne);
       border-radius: var(--radius-md);
       box-shadow: var(--ombre-flottant);
-      animation: apparition var(--duree-normale) ease-out;
+      animation: apparition var(--duree-courte) var(--courbe-sortie);
     }
     .alerte-icone {
       margin-top: 2px;

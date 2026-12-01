@@ -42,6 +42,9 @@ export class HomeComponent implements OnInit {
 
   featuredProjects: Project[] = [];
   featuredSkills: Skill[] = [];
+  // Technologies du bandeau défilant : outils des projets publiés, les plus fréquents d'abord
+  technologies: string[] = [];
+  defilementEnPause = false;
 
   // Chiffres réels, comptés dans les données reçues de l'API (rien n'est affiché sans elles)
   nombreProjets: number | null = null;
@@ -91,6 +94,7 @@ export class HomeComponent implements OnInit {
       next: res => {
         if (res.success && res.data) {
           this.nombreProjets = res.data.length;
+          this.technologies = this.technologiesDe(res.data);
           this.featuredProjects = res.data.filter(p => p.featured).slice(0, 3);
           if (this.featuredProjects.length === 0) {
             this.featuredProjects = res.data.slice(0, 3);
@@ -138,6 +142,30 @@ export class HomeComponent implements OnInit {
         this.terminer('experiences');
       }
     });
+  }
+
+  // Outils cités dans les projets, sans doublon de casse, classés par nombre de projets (16 au plus)
+  private technologiesDe(projets: Project[]): string[] {
+    const compte = new Map<string, { libelle: string; n: number }>();
+    for (const projet of projets) {
+      for (const tag of projet.tags ?? []) {
+        const libelle = tag.trim();
+        const cle = libelle.toLowerCase();
+        if (!cle) continue;
+        const entree = compte.get(cle);
+        if (entree) entree.n++;
+        else compte.set(cle, { libelle, n: 1 });
+      }
+    }
+    return [...compte.values()]
+      .sort((a, b) => b.n - a.n || a.libelle.localeCompare(b.libelle, 'fr'))
+      .slice(0, 16)
+      .map(entree => entree.libelle);
+  }
+
+  // Largeur réservée au compteur animé : autant de chiffres que la valeur finale (chiffres tabulaires)
+  largeurChiffre(valeur: number): string {
+    return String(valeur).length + 'ch';
   }
 
   private terminer(requete: 'projets' | 'competences' | 'experiences'): void {

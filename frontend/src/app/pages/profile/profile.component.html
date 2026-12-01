@@ -1,4 +1,5 @@
 <header class="entete-page">
+  <span class="surtitre" aria-hidden="true">Expériences et formations</span>
   <h1 class="titre-1">Parcours</h1>
   <p class="texte-intro">Mes expériences en entreprise, mes formations et les certifications que j'ai obtenues.</p>
   @if (profile?.cvUrl || profile?.linkedinUrl) {
@@ -30,7 +31,7 @@
   </div>
 }
 
-<!-- Ligne d'un parcours : dates à gauche, poste, structure et description à droite -->
+<!-- Ligne d'un parcours : dates à gauche, point sur la frise, puis carte (poste, structure, description) -->
 <ng-template #ligne let-exp>
   <li class="chrono-element">
     <p class="meta chrono-dates">{{ periode(exp) }}</p>
@@ -59,7 +60,10 @@
 
 <!-- EXPÉRIENCES -->
 <section class="bloc" aria-labelledby="titre-experiences">
-  <h2 class="titre-2" id="titre-experiences">Expériences</h2>
+  <div class="titre-groupe">
+    <span class="surtitre" aria-hidden="true">En entreprise</span>
+    <h2 class="titre-2" id="titre-experiences">Expériences</h2>
+  </div>
   <!-- Annonce : une seule zone, toujours présente (hors de la zone aria-busy), dont le texte change -->
   <p class="visuellement-masque" role="status">{{ loading ? 'Chargement des expériences…' : '' }}</p>
   <!-- Seule la liste est « occupée » pendant le chargement : le titre de la section reste lisible -->
@@ -89,7 +93,8 @@
       <p class="titre-3">Aucune expérience publiée pour le moment</p>
     </div>
   } @else {
-    <ol class="chrono">
+    <!-- Frise : la ligne se dessine au défilement, chaque point s'allume à l'apparition de sa ligne -->
+    <ol class="chrono" appApparition="enfants">
       @for (exp of workExperiences; track exp.id ?? $index) {
         <ng-container *ngTemplateOutlet="ligne; context: { $implicit: exp }"></ng-container>
       }
@@ -101,8 +106,11 @@
 <!-- FORMATIONS -->
 @if (!loading && educations.length) {
   <section class="section section-creux" aria-labelledby="titre-formations">
-    <h2 class="titre-2" id="titre-formations">Formations</h2>
-    <ol class="chrono">
+    <div class="titre-groupe">
+      <span class="surtitre" aria-hidden="true">Diplômes</span>
+      <h2 class="titre-2" id="titre-formations">Formations</h2>
+    </div>
+    <ol class="chrono" appApparition="enfants">
       @for (edu of educations; track edu.id ?? $index) {
         <ng-container *ngTemplateOutlet="ligne; context: { $implicit: edu }"></ng-container>
       }
@@ -113,7 +121,10 @@
 <!-- CERTIFICATIONS -->
 <section class="section" aria-labelledby="titre-certifications">
   <div class="section-entete">
-    <h2 class="titre-2" id="titre-certifications">Certifications</h2>
+    <div class="titre-groupe">
+      <span class="surtitre" aria-hidden="true">Attestations</span>
+      <h2 class="titre-2" id="titre-certifications">Certifications</h2>
+    </div>
     <span class="meta" aria-live="polite">{{ filteredCertifications.length }} {{ filteredCertifications.length > 1 ? 'certifications' : 'certification' }}</span>
   </div>
 
@@ -123,9 +134,9 @@
     }
   </div>
 
-  <ul class="grille-cartes">
+  <ul class="grille-cartes" appApparition="enfants">
     @for (cert of filteredCertifications; track cert.name) {
-      <li class="carte certification">
+      <li class="carte certification" [class.carte-vivante]="!!cert.credentialUrl" appInclinaison>
         <h3 class="certification-nom">{{ cert.name }}</h3>
         <p class="meta">{{ cert.issuer }} · {{ cert.date }}</p>
         @if (cert.credentialUrl) {
@@ -139,7 +150,7 @@
 </section>
 
 <!-- COMPÉTENCES HUMAINES ET LANGUES -->
-<section class="section section-creux section-finale humain">
+<section class="section section-creux section-finale humain" appApparition="enfants">
   <div role="group" aria-labelledby="titre-humain">
     <h2 class="titre-2" id="titre-humain">Compétences humaines</h2>
     <ul class="liste">

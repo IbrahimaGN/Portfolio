@@ -1,0 +1,212 @@
+/* ==========================================================================
+   DÉCOR ANIMÉ ET BANDEAU DÉFILANT (site public, accueil)
+   Décoratif : toujours dans un parent aria-hidden, sauf la liste du bandeau, lue une fois.
+   ========================================================================== */
+
+/* Décor pleine largeur, remonté sous la barre de navigation (64px + marge du contenu), rogné à
+   l'ouverture : il ne déborde pas sur la bande des chiffres (pas de masque, coûteux à peindre) */
+.ouverture-decor {
+  position: absolute;
+  z-index: -1;
+  inset-block: calc(-1 * (64px + var(--space-6))) 0;
+  inset-inline: calc(50% - 50vw);
+  overflow: clip;
+  pointer-events: none;
+  /* Absent du premier rendu (non peint tant qu'il est caché) : ses grands dégradés retardaient
+     l'affichage de la présentation (LCP) ; il apparaît en fondu juste après */
+  animation: decor-differe 900ms ease-out 400ms backwards;
+}
+
+@keyframes decor-differe {
+  from { visibility: hidden; opacity: 0; }
+}
+
+/* --------------------------------------------------------------------------
+   Formes : dégradés radiaux (pas de filtre flou). Intensité bornée par --lueur-force,
+   et la forme forte reste centrée sur la photo, loin de la colonne de texte.
+   --parallaxe : descente sur les 800 premiers pixels de défilement.
+   -------------------------------------------------------------------------- */
+.forme {
+  --force: var(--lueur-force);
+
+  position: absolute;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--teinte) var(--force), transparent), transparent);
+}
+
+/* Centre de la colonne photo : bord droit du conteneur (1168px au plus), moins gouttière et demi-photo */
+.forme-1 {
+  --teinte: var(--accent);
+  --parallaxe: 120px;
+
+  inline-size: min(560px, 90vw);
+  inset-block-start: 160px;
+  inset-inline-start: calc(50% + min(100vw, 1168px) / 2 - 190px - min(280px, 45vw));
+
+  @media (min-width: 1024px) {
+    --force: calc(var(--lueur-force) * 2.2);
+  }
+
+  @media (max-width: 767px) {
+    inset-inline-start: auto;
+    inset-inline-end: -30vw;
+    inset-block-start: -10vw;
+  }
+}
+
+.forme-2 {
+  --teinte: var(--violet);
+  --parallaxe: 60px;
+
+  inline-size: min(520px, 80vw);
+  inset-block-start: 4%;
+  inset-inline-start: -16%;
+}
+
+.forme-3 {
+  --teinte: var(--cyan);
+  --parallaxe: 160px;
+
+  inline-size: min(440px, 70vw);
+  inset-block-end: -20%;
+  inset-inline-start: 38%;
+}
+
+/* Trame de points, seulement autour de la photo (grand écran) */
+.trame {
+  position: absolute;
+  inset-block: 0 25%;
+  inset-inline: 55% 0;
+  background-image: radial-gradient(circle, color-mix(in srgb, var(--encre) 16%, transparent) 1px, transparent 1.6px);
+  background-size: 22px 22px;
+  mask-image: radial-gradient(closest-side, #000 30%, transparent);
+
+  @media (max-width: 767px) {
+    display: none;
+  }
+}
+
+/* Mouvement (grand écran, mouvements acceptés) : une seule entrée lente, de moins de 5 s,
+   puis les formes restent immobiles (WCAG 2.2.2) ; la parallaxe suit le défilement. */
+@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+  .forme-1 { animation: derive-1 4.5s var(--courbe-sortie) both; }
+  .forme-2 { animation: derive-2 4.5s var(--courbe-sortie) both; }
+  .forme-3 { animation: derive-3 4.5s var(--courbe-sortie) both; }
+
+  /* Parallaxe sans JavaScript (sinon : repli de appParallaxe). Les formes cumulent l'entrée
+     (transform) et la parallaxe (translate). */
+  @supports (animation-timeline: scroll()) {
+    [data-parallaxe] {
+      animation: parallaxe linear both;
+    }
+
+    .forme-1 { animation: derive-1 4.5s var(--courbe-sortie) both, parallaxe linear both; }
+    .forme-2 { animation: derive-2 4.5s var(--courbe-sortie) both, parallaxe linear both; }
+    .forme-3 { animation: derive-3 4.5s var(--courbe-sortie) both, parallaxe linear both; }
+
+    /* Après le raccourci « animation », qui remet la chronologie à auto */
+    [data-parallaxe] {
+      animation-timeline: scroll(root);
+      animation-range: 0 800px;
+    }
+
+    .forme {
+      animation-timeline: auto, scroll(root);
+      animation-range: normal, 0 800px;
+    }
+  }
+}
+
+/* Sous 768px : ni entrée, ni parallaxe (le repli JavaScript lit --parallaxe à 0) */
+@media (max-width: 767px) {
+  [data-parallaxe] {
+    --parallaxe: 0px;
+  }
+}
+
+@keyframes derive-1 {
+  from { transform: translate(6%, -8%) scale(0.85); }
+}
+
+@keyframes derive-2 {
+  from { transform: translate(-10%, 6%) scale(0.85); }
+}
+
+@keyframes derive-3 {
+  from { transform: translate(8%, 10%) scale(0.85); }
+}
+
+@keyframes parallaxe {
+  to { translate: 0 var(--parallaxe, 0); }
+}
+
+/* --------------------------------------------------------------------------
+   Bandeau défilant : deux copies de la liste à la suite, la piste glisse de la moitié
+   de sa largeur et boucle. En pause au survol de la piste ou par le bouton.
+   -------------------------------------------------------------------------- */
+.defilant {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.defilant-entete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+}
+
+.defilant-fenetre {
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+
+.defilant-piste {
+  display: flex;
+  inline-size: max-content;
+}
+
+.defilant-liste {
+  display: flex;
+  gap: var(--space-3);
+  padding-inline-end: var(--space-3);
+  list-style: none;
+
+  li {
+    padding: var(--space-2) var(--space-4);
+    font-family: var(--font-mono);
+    font-size: 15px;
+    line-height: 24px;
+    color: var(--encre);
+    white-space: nowrap;
+    background: var(--surface);
+    border: 1px solid var(--ligne);
+    border-radius: var(--radius-rond);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .defilant-piste {
+    animation: defilement 45s linear infinite;
+  }
+
+  .defilant-fenetre:hover .defilant-piste,
+  .en-pause .defilant-piste {
+    animation-play-state: paused;
+  }
+}
+
+/* Mouvements réduits : liste fixe sur plusieurs lignes, sans copie ni bouton de pause */
+@media (prefers-reduced-motion: reduce) {
+  .defilant-fenetre { mask-image: none; }
+  .defilant-piste { inline-size: auto; }
+  .defilant-liste { flex-wrap: wrap; }
+  .defilant-liste[aria-hidden="true"],
+  .defilant-pause { display: none; }
+}
+
+@keyframes defilement {
+  to { translate: -50% 0; }
+}

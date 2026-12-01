@@ -1,0 +1,172 @@
+/* ==========================================================================
+   BARRE DE NAVIGATION DU SITE PUBLIC : effets (la mise en page reste dans le composant)
+   L'hôte garde toujours 64px : la version compacte n'est qu'une transformation.
+   ========================================================================== */
+
+/* Sticky sur l'hôte ; nommée pour rester en place pendant une transition de page */
+app-navbar {
+  --retrait-compact: 0px;
+
+  display: block;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  view-transition-name: barre-site;
+
+  /* Page défilée : 12px libérés en bas, qui laissent passer les clics vers la page */
+  &.defilee {
+    --retrait-compact: 6px;
+
+    pointer-events: none;
+  }
+
+  .barre {
+    position: relative;
+    isolation: isolate;
+
+    /* Fond (::before) et ombre (::after) en calques, réduits en hauteur une fois la page défilée */
+    &::before,
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      transform-origin: top;
+      transition: scale var(--duree-moyenne) var(--courbe-sortie), opacity var(--duree-moyenne), background-color var(--duree-courte);
+    }
+
+    &::before {
+      z-index: -1;
+      pointer-events: auto;
+      background: color-mix(in srgb, var(--fond) 80%, transparent);
+    }
+
+    &::after {
+      z-index: -2;
+      box-shadow: var(--ombre-2);
+      opacity: 0;
+    }
+  }
+
+  /* Verre dépoli seulement une fois défilée (sinon le flou serait recalculé au-dessus du décor) :
+     voile à 88 %, qui garde le texte de la barre lisible quel que soit le contenu dessous */
+  &.defilee .barre {
+    &::before,
+    &::after {
+      scale: 1 0.8125; /* 52px sur 64 */
+    }
+
+    &::before {
+      background-color: color-mix(in srgb, var(--surface) 88%, transparent);
+      -webkit-backdrop-filter: blur(14px) saturate(160%);
+      backdrop-filter: blur(14px) saturate(160%);
+      box-shadow: inset 0 -1px 0 var(--ligne);
+
+      @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+        background-color: var(--surface);
+      }
+    }
+
+    &::after {
+      opacity: 1;
+    }
+  }
+
+  /* Monogramme décoratif (le nom complet reste le nom accessible du lien) */
+  .barre-monogramme {
+    display: inline-grid;
+    place-items: center;
+    inline-size: 32px;
+    block-size: 32px;
+    font-size: 14px;
+    letter-spacing: 0;
+    color: var(--sur-accent);
+    background: var(--degrade-bouton);
+    border-radius: var(--radius-md);
+    transition: rotate var(--duree-moyenne) var(--courbe-ressort), scale var(--duree-moyenne) var(--courbe-ressort);
+  }
+
+  /* Trait du lien actif : un seul porte le nom de transition, le navigateur le fait glisser */
+  .barre-indicateur {
+    position: absolute;
+    inset-inline: var(--space-3);
+    inset-block-end: 1px;
+    block-size: 2px;
+    border-radius: 2px;
+    background: var(--degrade-marque);
+    opacity: 0;
+    scale: 0 1;
+    transition: opacity var(--duree-courte), scale var(--duree-moyenne) var(--courbe-sortie);
+
+    @media (max-width: 767px) {
+      inset-inline: var(--space-4) auto;
+      inline-size: 24px;
+      inset-block-end: 6px;
+    }
+  }
+
+  [aria-current="page"] > .barre-indicateur {
+    opacity: 1;
+    scale: 1 1;
+    view-transition-name: indicateur-nav;
+  }
+
+  .icone-theme {
+    display: block;
+  }
+
+  /* Progression de la lecture : seulement si le défilement peut la piloter en CSS */
+  .progression-lecture {
+    display: none;
+  }
+
+  @supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .progression-lecture {
+        display: block;
+        position: absolute;
+        inset: 0 0 auto;
+        z-index: 1;
+        block-size: 3px;
+        background: var(--degrade-marque);
+        transform-origin: left;
+        scale: 0 1;
+        animation: progression-lecture linear both;
+        animation-timeline: scroll(root block);
+      }
+    }
+  }
+
+  /* Mouvements au survol et au clic, si les mouvements ne sont pas réduits */
+  @media (prefers-reduced-motion: no-preference) {
+    .barre-nom:hover .barre-monogramme {
+      rotate: -8deg;
+      scale: 1.08;
+    }
+
+    .barre-liens a::before {
+      scale: 0.85;
+    }
+
+    .barre-liens a:hover::before {
+      scale: 1;
+    }
+
+    /* Le soleil ou la lune entre en tournant après un clic (pas au chargement) */
+    .barre-theme.anime .icone-theme {
+      animation: rotation-theme var(--duree-longue) var(--courbe-ressort);
+    }
+  }
+}
+
+/* Pendant une transition de page, la barre est capturée seule : elle devient opaque */
+:active-view-transition app-navbar .barre::before {
+  background: var(--surface);
+}
+
+@keyframes progression-lecture {
+  to { scale: 1 1; }
+}
+
+@keyframes rotation-theme {
+  from { opacity: 0; transform: rotate(-140deg) scale(0.4); }
+}
